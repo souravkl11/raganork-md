@@ -566,7 +566,7 @@
       "ANDROID_NOTICE": "_Lihat sekali hanya berfungsi dengan browser android, dan saat ini belum diatur, jadi belum ada yang akan disimpan._\n\n_Untuk beralih, {}, lalu mulai ulang bot._",
       "DESC": "Menyimpan setiap pesan lihat sekali saat tiba, ke chat yang dipilih",
       "USAGE": ".autovv here | <jid/number> | chat | off | status",
-      "STATUS": "_*Lihat sekali otomatis*_\n\n_Setiap pesan lihat sekali yang kamu terima akan dikirim ke chat yang dipilih saat tiba. Ini membutuhkan browser android._\n\n_Status: {}_\n_Browser: {}_\n\n_Cara pakai:_\n`.autovv here` - _gunakan chat ini_\n`.autovv <jid/number>` - _gunakan chat kustom_\n`.autovv off` - _nonaktifkan_",
+      "STATUS": "_*Lihat sekali otomatis*_\n\n_Setiap pesan lihat sekali yang kamu terima akan dikirim ke chat yang dipilih saat tiba. Ini membutuhkan browser android._\n\n_Status: {}_\n_Browser: {}_\n\n_Cara pakai:_\n`.autovv here` - _gunakan chat ini_\n`.autovv <jid/number>` - _gunakan chat kustom_\n`.autovv chat` - _kirim kembali ke chat asalnya_\n`.autovv off` - _nonaktifkan_",
       "STATUS_ON": "aktif ✅ → {}",
       "STATUS_OFF": "nonaktif ❌",
       "STATUS_CHAT": "aktif ✅ → chat yang sama, mengutipnya",

@@ -567,7 +567,7 @@
       "ANDROID_NOTICE": "_Auto view once android browser-il mathram pravarthikkum, ippol athu set aayittilla, athukondu ippol onnum save aakilla._\n\n_Maattan, {} cheythu bot restart cheyyuka._",
       "DESC": "View once message vannaal udan thanne thiranjedutha chat-ilekku save cheyyum",
       "USAGE": ".autovv here | <jid/number> | chat | off | status",
-      "STATUS": "_*Auto view once*_\n\n_Ningalkku kittunna oro view once message-um udan thanne thiranjedutha chat-ilekku ayakkum. Ithinu android browser venam._\n\n_Status: {}_\n_Browser: {}_\n\n_Upayogam:_\n`.autovv here` - _ee chat upayogikkuka_\n`.autovv <jid/number>` - _custom chat upayogikkuka_\n`.autovv off` - _off aakkuka_",
+      "STATUS": "_*Auto view once*_\n\n_Ningalkku kittunna oro view once message-um udan thanne thiranjedutha chat-ilekku ayakkum. Ithinu android browser venam._\n\n_Status: {}_\n_Browser: {}_\n\n_Upayogam:_\n`.autovv here` - _ee chat upayogikkuka_\n`.autovv <jid/number>` - _custom chat upayogikkuka_\n`.autovv chat` - _vanna chat-ilekku thanne thirichu ayakkuka_\n`.autovv off` - _off aakkuka_",
       "STATUS_ON": "undu ✅ → {}",
       "STATUS_OFF": "illa ❌",
       "STATUS_CHAT": "on ✅ → athe chatil, quote cheythu",

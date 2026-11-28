@@ -566,7 +566,7 @@
       "ANDROID_NOTICE": "_Ver una vez automático solo funciona con el navegador de android, y ahora no está configurado, así que todavía no se guardará nada._\n\n_Para cambiarlo, {}, luego reinicia el bot._",
       "DESC": "Guarda cada mensaje de ver una vez en cuanto llega, en un chat elegido",
       "USAGE": ".autovv here | <jid/número> | chat | off | status",
-      "STATUS": "_*Ver una vez automático*_\n\n_Cada mensaje de ver una vez que recibas se enviará a un chat elegido en cuanto llegue. Esto requiere el navegador de android._\n\n_Estado: {}_\n_Navegador: {}_\n\n_Uso:_\n`.autovv here` - _usa este chat_\n`.autovv <jid/número>` - _usa otro chat_\n`.autovv off` - _desactivar_",
+      "STATUS": "_*Ver una vez automático*_\n\n_Cada mensaje de ver una vez que recibas se enviará a un chat elegido en cuanto llegue. Esto requiere el navegador de android._\n\n_Estado: {}_\n_Navegador: {}_\n\n_Uso:_\n`.autovv here` - _usa este chat_\n`.autovv <jid/número>` - _usa otro chat_\n`.autovv chat` - _lo envía de vuelta al chat de origen_\n`.autovv off` - _desactivar_",
       "STATUS_ON": "activado ✅ → {}",
       "STATUS_OFF": "desactivado ❌",
       "STATUS_CHAT": "activado ✅ → el mismo chat, citándolo",

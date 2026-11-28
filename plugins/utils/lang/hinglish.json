@@ -566,7 +566,7 @@
       "ANDROID_NOTICE": "_Auto view once sirf android browser mein kaam karta hai, aur abhi set nahi hai, isliye abhi kuch save nahi hoga._\n\n_Switch karne ke liye, {}, phir bot restart karo._",
       "DESC": "Har view once message ko aate hi chune hue chat mein save karta hai",
       "USAGE": ".autovv here | <jid/number> | chat | off | status",
-      "STATUS": "_*Auto view once*_\n\n_Aapko aane wala har view once message turant chune hue chat mein bheja jata hai. Iske liye android browser chahiye._\n\n_Status: {}_\n_Browser: {}_\n\n_Usage:_\n`.autovv here` - _is chat ko use karo_\n`.autovv <jid/number>` - _custom chat use karo_\n`.autovv off` - _band karo_",
+      "STATUS": "_*Auto view once*_\n\n_Aapko aane wala har view once message turant chune hue chat mein bheja jata hai. Iske liye android browser chahiye._\n\n_Status: {}_\n_Browser: {}_\n\n_Usage:_\n`.autovv here` - _is chat ko use karo_\n`.autovv <jid/number>` - _custom chat use karo_\n`.autovv chat` - _jis chat se aaya usi mein wapas bhejo_\n`.autovv off` - _band karo_",
       "STATUS_ON": "chalu ✅ → {}",
       "STATUS_OFF": "band ❌",
       "STATUS_CHAT": "on ✅ → usi chat mein, quote karke",
