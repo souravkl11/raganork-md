@@ -28,6 +28,9 @@ const {
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 
+const isJpegOrPng = (buf) =>
+  ["ffd8ff", "89504e"].includes(buf.subarray(0, 3).toString("hex"));
+
 const getFileType = async (buffer) => {
   try {
     const fileType = require("file-type");
@@ -95,31 +98,18 @@ Module(
     let count = clampInt(splitInput[1], 1, 10, 5);
     await message.send(Lang.SEARCHING_FOR_IMAGES.format(count));
 
-    const buffer = Math.ceil(count * 0.5);
-    let results = await gis(splitInput[0], count + buffer);
+    const results = await gis(splitInput[0], count * 3);
     if (results.length < 1) return await message.send(Lang.NO_RESULTS_FOUND);
 
-    let successCount = 0;
-    let i = 0;
     const imagesToSend = [];
-
-    while (successCount < count && i < results.length) {
+    for (let i = 0; i < results.length && imagesToSend.length < count; i++) {
       try {
         const imageBuffer = await getBuffer(results[i]);
+        if (!isJpegOrPng(imageBuffer)) throw new Error("not a jpeg/png");
         imagesToSend.push({ image: imageBuffer });
-        successCount++;
       } catch (e) {
         console.log(`Failed to buffer image ${i + 1}:`, e.message);
-        if (i === results.length - 1 && successCount < count) {
-          let moreResults = await gis(splitInput[0], buffer, {
-            page: Math.floor(i / 10) + 1,
-          });
-          if (moreResults.length > 0) {
-            results = results.concat(moreResults);
-          }
-        }
       }
-      i++;
     }
 
     if (imagesToSend.length === 0) {
@@ -143,9 +133,9 @@ Module(
       }
     }
 
-    if (successCount < count) {
+    if (imagesToSend.length < count) {
       await message.send(
-        Lang.ONLY_ABLE_TO_DOWNLOAD_IMAGES.format(successCount, count)
+        Lang.ONLY_ABLE_TO_DOWNLOAD_IMAGES.format(imagesToSend.length, count)
       );
     }
   }

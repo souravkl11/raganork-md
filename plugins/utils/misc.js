@@ -156,7 +156,22 @@ async function processOnwa(message, match) {
 
 const findMusic = (file) => priv.identifyMusic(file);
 const downloadGram = (url) => priv.instagram(url);
-const pinterestDl = (url) => priv.pinterestDl(url);
+async function pinterestDl(url) {
+  const res = await priv.pinterestDl(url);
+  const guess = String(res?.result).match(/^(.+\/videos\/\w+\/)720p\/(.+)\.mp4$/);
+  if (!guess) return res;
+  for (const candidate of [res.result, `${guess[1]}expMp4/${guess[2]}_720w.mp4`]) {
+    try {
+      const probe = await fetch(candidate, {
+        headers: { Range: "bytes=0-0" },
+        signal: AbortSignal.timeout(15000),
+      });
+      await probe.body?.cancel();
+      if (probe.ok) return { ...res, result: candidate };
+    } catch {}
+  }
+  return res;
+}
 const pinterestSearch = (query, limit) => priv.pinterestSearch(query, limit);
 const lyrics = (query) => priv.lyrics(query);
 const fb = (url) => priv.facebook(url);
