@@ -5,7 +5,7 @@ const { handleCall } = require("./features/calls");
 const { wireVoicemail } = require("./features/voicemail");
 const { callsFor } = require("../calls/manager");
 const { ANTI_DELETE_MODES } = require("./features/antidelete");
-const { readEncryptedEdit, trackOwnEdits, isOwnEdit } = require("./features/message-edit");
+const { readEncryptedEdit, rememberEditSecret, trackOwnEdits, isOwnEdit } = require("./features/message-edit");
 const { bridgeStatusStanzas, logGroupFrames } = require("./features/status-stanza");
 const { debugOn } = require("../helpers");
 const { trackOwnChannelPosts, markOwnChannelPost, patchChannelSend } = require("./features/channels");
@@ -62,6 +62,7 @@ function wireEvents(bot) {
     for (const message of upsert.messages) {
       markOwnChannelPost(message, bot.sock);
       forgetRevoked(bot, message);
+      rememberEditSecret(bot, message);
       if (message.key && message.key.id && message.key.remoteJid) {
         const cacheKey = `${message.key.remoteJid}_${message.key.id}`;
         bot.messageCache.set(cacheKey, message);

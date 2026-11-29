@@ -25,6 +25,12 @@ function secretOf(message) {
   return buf.length ? buf : null;
 }
 
+function rememberEditSecret(bot, msg) {
+  const id = msg?.key?.id;
+  const secret = id && secretOf(msg.message);
+  if (secret && !bot.editSecrets.has(id)) bot.editSecrets.set(id, secret);
+}
+
 function decryptEdit({ encPayload, encIv }, { origId, origSender, editor, secret }) {
   const info = Buffer.concat([
     Buffer.from(origId),
@@ -57,9 +63,12 @@ async function readEncryptedEdit(bot, msg) {
   if (!isEdit) return null;
 
   const target = envelope.targetMessageKey;
-  const original = target?.id && bot.messageCache.get(`${msg.key.remoteJid}_${target.id}`)?.message;
-  const secret = original && secretOf(original);
-  if (!secret || !envelope.encPayload || !envelope.encIv) return { edited: null, reason: "original not available" };
+  const secret = target?.id && bot.editSecrets.get(target.id);
+  if (!secret) {
+    const seen = bot.messageCache.get(`${msg.key.remoteJid}_${target?.id}`);
+    return { edited: null, reason: seen ? "original has no secret" : "original not seen" };
+  }
+  if (!envelope.encPayload || !envelope.encIv) return { edited: null, reason: "empty edit" };
 
   for (const author of authorCandidates(msg.key, bot.sock)) {
     try {
@@ -124,4 +133,4 @@ function trackOwnEdits(bot) {
   };
 }
 
-module.exports = { readEncryptedEdit, decryptEdit, trackOwnEdits, isOwnEdit };
+module.exports = { readEncryptedEdit, rememberEditSecret, decryptEdit, trackOwnEdits, isOwnEdit };

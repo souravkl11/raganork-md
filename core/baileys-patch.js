@@ -1,27 +1,46 @@
-// edits installed baileys on disk: without it group status image/video/audio never show
 const fs = require("fs");
 const path = require("path");
 
-const BROKEN = "const mediaType = getMediaType(message);";
-const FIXED = "const mediaType = getMediaType(normalizeMessageContent(message) || message);";
+const FIXES = [
+  {
+    file: "Socket/messages-send.js",
+    broken: "const mediaType = getMediaType(message);",
+    fixed: "const mediaType = getMediaType(normalizeMessageContent(message) || message);",
+    lost: "group status media will not show",
+  },
+  {
+    file: "Utils/decode-wa-message.js",
+    broken: "msg = msg.deviceSentMessage?.message || msg;",
+    fixed:
+      "const outerContext = msg.messageContextInfo; msg = msg.deviceSentMessage?.message || msg; if (outerContext) msg.messageContextInfo = Object.assign(outerContext, msg.messageContextInfo);",
+    lost: "edits of your own messages will not be read",
+  },
+];
 
 let result = null;
 
-function patchBaileys() {
-  if (result !== null) return result;
-  try {
-    const file = path.join(path.dirname(require.resolve("baileys")), "Socket", "messages-send.js");
-    const source = fs.readFileSync(file, "utf8");
-    if (source.includes(FIXED)) return (result = true);
-    if (!source.includes(BROKEN)) throw new Error("mediatype line not found");
-    const temp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(temp, source.replace(BROKEN, FIXED));
-    fs.renameSync(temp, file);
-    return (result = true);
-  } catch (err) {
-    console.warn(`baileys media fix not applied, group status media will not show: ${err.message}`);
-    return (result = false);
-  }
+function apply({ file, broken, fixed }) {
+  const target = path.join(path.dirname(require.resolve("baileys")), file);
+  const source = fs.readFileSync(target, "utf8");
+  if (source.includes(fixed)) return;
+  if (source.split(broken).length !== 2) throw new Error(`expected line not found in ${file}`);
+  const temp = `${target}.${process.pid}.tmp`;
+  fs.writeFileSync(temp, source.replace(broken, () => fixed));
+  fs.renameSync(temp, target);
 }
 
-module.exports = { patchBaileys, FIXED };
+function patchBaileys() {
+  if (result !== null) return result;
+  result = true;
+  for (const fix of FIXES) {
+    try {
+      apply(fix);
+    } catch (err) {
+      console.warn(`baileys fix not applied, ${fix.lost}: ${err.message}`);
+      result = false;
+    }
+  }
+  return result;
+}
+
+module.exports = { patchBaileys };
