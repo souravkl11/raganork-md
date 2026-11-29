@@ -83,6 +83,8 @@ function createScreen(bot, call) {
   let nudged = false;
   let callerSpoke = false;
   let onFirstAudio = null;
+  let closeReason = "";
+  let error = "";
   const timers = new Set();
 
   const later = (ms, fn) => {
@@ -90,6 +92,11 @@ function createScreen(bot, call) {
     timer.unref?.();
     timers.add(timer);
     return timer;
+  };
+
+  const fail = (reason) => {
+    error ||= String(reason).replace(/key=[^&\s]+/gi, "key=***").slice(0, 200);
+    logger.warn({ reason: error }, "call screening unavailable");
   };
 
   const play = (pcm) => {
@@ -170,6 +177,7 @@ function createScreen(bot, call) {
       later(12000, hangupAfterPlayback);
     },
     close: (reason) => {
+      closeReason = reason;
       logger.warn({ reason }, "call screening session closed");
       onFirstAudio?.(false);
       if (live) hangupAfterPlayback();
@@ -221,7 +229,7 @@ function createScreen(bot, call) {
         return session;
       })
       .catch((err) => {
-        logger.warn({ err: err?.message }, "call screening unavailable");
+        fail(err?.message || err);
         return null;
       });
     return connecting;
@@ -238,6 +246,7 @@ function createScreen(bot, call) {
     });
     session.sendText("The call just connected. Greet the caller.");
     if (!(await spoke) || stopped) {
+      if (!stopped) fail(closeReason || "Gemini sent no audio within 8 seconds");
       stop();
       return false;
     }
@@ -259,6 +268,9 @@ function createScreen(bot, call) {
   return {
     connect,
     start,
+    get error() {
+      return error;
+    },
     get report() {
       return report;
     },

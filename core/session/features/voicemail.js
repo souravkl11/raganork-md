@@ -132,16 +132,18 @@ function handleVoicemail(bot, call) {
     if (!call.answered) return;
     const pcm = Buffer.concat(recording);
     const hasAudio = audio.pcmSeconds(pcm) >= 1;
-    if (!screened && !hasAudio) return;
+    const failure = screened ? "" : screen?.error;
+    if (!screened && !hasAudio && !failure) return;
     try {
       const { jidNormalizedUser } = await loadBaileys();
       const owner = jidNormalizedUser(bot.sock.user.id);
       const number = await callerNumber(bot, call);
       const duration = Math.round(screened ? (Date.now() - call.activeAt) / 1000 || 0 : audio.pcmSeconds(pcm));
-      const text = screened
-        ? screenReport(Lang, number, duration, screen)
-        : Lang.VOICEMAIL_FROM.format(number, duration);
-      await bot.sock.sendMessage(owner, { text });
+      const parts = [];
+      if (screened) parts.push(screenReport(Lang, number, duration, screen));
+      else if (hasAudio) parts.push(Lang.VOICEMAIL_FROM.format(number, duration));
+      if (failure) parts.push(Lang.SCREEN_FAILED.format(number, failure));
+      await bot.sock.sendMessage(owner, { text: parts.join("\n\n") });
       if (!hasAudio) return;
       const voice = await audio.pcmToVoiceNote(pcm);
       await bot.sock.sendMessage(owner, { audio: voice, mimetype: "audio/ogg; codecs=opus", ptt: true });
