@@ -117,6 +117,7 @@ function Module(info, func) {
   hidden("source", currentSource);
   if (typeof info.name === "string" && info.name.trim()) hidden("name", info.name.trim());
   if (info.bypassQueue) hidden("bypassQueue", true);
+  if (info.status) hidden("status", true);
   if (commandInfo.pattern !== undefined) {
     hidden("rawPattern", info.pattern);
     hidden("useHandler", info.handler ?? true);

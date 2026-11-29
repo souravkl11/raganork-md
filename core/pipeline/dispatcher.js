@@ -55,7 +55,7 @@ const queue = createQueue({
 
 function matches(cmd, env, pattern = cmd.pattern) {
   const { msg, text, parsedText, jid } = env;
-  if (cmd.on && (isStatus(jid) || jid.endsWith("@newsletter"))) return false;
+  if (cmd.on && (jid.endsWith("@newsletter") || (isStatus(jid) && !cmd.status))) return false;
   if (cmd.on && cmd.on !== "group-update" && isControlMessage(msg.message)) return false;
   const patternOk = pattern === undefined || pattern.test(parsedText);
   return Boolean(
