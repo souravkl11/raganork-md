@@ -12,6 +12,7 @@ const RING_TIMEOUT_MS = 60_000;
 const live = new Map();
 media.on("event", (key, event, detail) => live.get(key)?._media(event, detail));
 media.on("pcm", (key, pcm) => live.get(key)?._audio(pcm));
+media.on("video", (key, frame) => live.get(key)?._video(frame));
 media.on("log", (level, msg) => logger[level]?.(msg));
 media.on("exit", () => {
   for (const call of live.values()) if (call.mediaStarted) call._media("ended", "media engine exited");
@@ -38,7 +39,8 @@ class Call extends EventEmitter {
     this.creator = null;
     this.from = null;
     this.acceptPending = false;
-    this.answered = direction === "out";
+    this.answered = false;
+    this.isVideo = false;
     this.pendingActive = false;
     this.mediaStarted = false;
     this.timer = null;
@@ -62,6 +64,10 @@ class Call extends EventEmitter {
 
   play(pcm) {
     if (!this.ended) media.play(this.key, pcm);
+  }
+
+  playVideo(h264) {
+    if (!this.ended) media.playVideo(this.key, h264);
   }
 
   stopPlayback() {
@@ -102,6 +108,9 @@ class Call extends EventEmitter {
       case "played":
         this._emit("played");
         break;
+      case "stats":
+        logger.debug({ callId: this.id, stats: detail }, "call media stats");
+        break;
       case "error":
         logger.warn({ callId: this.id, detail }, "call media error");
         break;
@@ -115,8 +124,21 @@ class Call extends EventEmitter {
     }
   }
 
+  // media can be flowing before the call is picked up
+  _answered() {
+    this.answered = true;
+    if (!this.pendingActive || this.ended) return;
+    this.pendingActive = false;
+    this._setState("active");
+    this._emit("ready");
+  }
+
   _audio(pcm) {
     if (!this.ended) this._emit("audio", pcm);
+  }
+
+  _video(frame) {
+    if (!this.ended) this._emit("video", frame);
   }
 }
 
@@ -209,7 +231,7 @@ class CallManager {
     return jidNormalizedUser(lid);
   }
 
-  async call(target) {
+  async call(target, { video = false } = {}) {
     const { encodeSignedDeviceIdentity, generateMessageIDV2 } = await loadBaileys();
     const sock = this.sock;
     const self = this._selfLid();
@@ -233,6 +255,7 @@ class CallManager {
     const id = crypto.randomBytes(16).toString("hex").toUpperCase();
     const call = new Call(this, { id, peer, direction: "out" });
     Object.assign(call, { callKey, selfLid: self, peerLid: peer, creator: self, from: peer, candidates: devices });
+    call.isVideo = video;
     this._track(call);
 
     const offer = S.buildOffer({
@@ -240,6 +263,7 @@ class CallManager {
       to: peer,
       creator: self,
       encs: nodes,
+      video,
       privacyToken: tc?.token?.length ? Buffer.from(tc.token) : null,
       deviceIdentity: shouldIncludeDeviceIdentity ? encodeSignedDeviceIdentity(sock.authState.creds.account, true) : null,
       id: generateMessageIDV2(sock.user?.id),
@@ -301,6 +325,9 @@ class CallManager {
           );
         }
         break;
+      case "video":
+        if (call.isVideo) this._ackVideo(node);
+        break;
       case "terminate":
         this._finish(call, act.attrs?.reason || "ended");
         break;
@@ -308,6 +335,15 @@ class CallManager {
         this._finish(call, "rejected");
         break;
     }
+  }
+
+  // baileys' own ack has no type, which the peer reads as refusing the video
+  _ackVideo(node) {
+    const { id, from, participant, recipient } = node.attrs;
+    const attrs = { class: "call", type: "video", id, to: from };
+    if (participant) attrs.participant = participant;
+    if (recipient) attrs.recipient = recipient;
+    this.sock.sendNode({ tag: "ack", attrs }).catch((err) => logger.debug({ err }, "video ack failed"));
   }
 
   async _onOffer(node, act) {
@@ -376,6 +412,7 @@ class CallManager {
     }
     if (call.state === "calling" || call.state === "ringing") call._setState("connecting");
     call._emit("accepted");
+    call._answered();
     this._maybeStartMedia(call);
   }
 
@@ -435,13 +472,9 @@ class CallManager {
 
   async _answer(call) {
     if (call.ended || call.direction !== "in" || call.answered) return;
-    call.answered = true;
     call.acceptPending = true;
     call._setState("connecting");
-    if (call.pendingActive) {
-      call._setState("active");
-      call._emit("ready");
-    }
+    call._answered();
     this._maybeStartMedia(call);
   }
 

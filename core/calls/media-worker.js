@@ -53,6 +53,9 @@ globalThis.mcHost = {
   pcm(callId, data) {
     parentPort.postMessage({ type: "pcm", callId, data }, [data.buffer]);
   },
+  video(callId, data, timestamp, orientation) {
+    parentPort.postMessage({ type: "video", callId, data, timestamp, orientation }, [data.buffer]);
+  },
 };
 
 function handle(msg) {
@@ -71,6 +74,9 @@ function handle(msg) {
       break;
     case "play":
       media.play(msg.callId, msg.data);
+      break;
+    case "playVideo":
+      media.playVideo(msg.callId, msg.data);
       break;
     case "clear":
       media.clear(msg.callId);

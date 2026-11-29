@@ -4,6 +4,7 @@ const config = require("../config");
 const context = require("../core/context");
 const { callsFor } = require("../core/calls/manager");
 const audio = require("../core/calls/audio");
+const video = require("../core/calls/video");
 const { helpPrefix } = require("../core/plugins/registry");
 const { setVar } = require("./manage");
 const { getString } = require("./utils/lang");
@@ -11,6 +12,7 @@ const { saveMedia, deleteMedia, mediaRef } = require("../core/db/models/media");
 const Lang = getString("call");
 
 const MAX_RECORD_BYTES = 10 * 60 * audio.SAMPLE_RATE * 2;
+const MAX_VIDEO_BYTES = 32 * 1024 * 1024;
 
 const p = (text) => text.replaceAll("{p}", helpPrefix());
 
@@ -54,8 +56,23 @@ Module(
     if (!target) return await message.sendReply(p(Lang.NO_TARGET));
 
     let playback = null;
+    let clip = null;
     const reply = message.reply_message;
-    if (reply && (reply.audio || reply.video || (reply.document && /^(audio|video)\//.test(reply.mimetype)))) {
+    const isVideo = Boolean(reply?.video || (reply?.document && /^video\//.test(reply.mimetype)));
+    if (isVideo) {
+      let buffer;
+      try {
+        buffer = await reply.download("buffer");
+        clip = await video.toCallVideo(buffer);
+      } catch (err) {
+        config.logger.warn({ err }, "call video could not be encoded");
+        return await message.sendReply(Lang.BAD_VIDEO);
+      }
+      const sound = await audio.toCallPcm(buffer).catch(() => Buffer.alloc(0));
+      // silence out to the video's length, so "played" means both are done
+      playback = Buffer.alloc(Math.ceil(clip.seconds * audio.SAMPLE_RATE) * 2);
+      sound.copy(playback);
+    } else if (reply && (reply.audio || (reply.document && /^audio\//.test(reply.mimetype)))) {
       try {
         playback = await audio.toCallPcm(await reply.download("buffer"));
       } catch {
@@ -65,7 +82,7 @@ Module(
 
     let call;
     try {
-      call = await manager.call(target);
+      call = await manager.call(target, { video: Boolean(clip) });
     } catch (err) {
       const reasons = {
         NOT_ON_WA: Lang.NOT_ON_WA.format(display(target)),
@@ -76,27 +93,44 @@ Module(
       };
       return await message.sendReply(reasons[err.code] || Lang.FAILED.format(err.message));
     }
-    await message.sendReply(Lang.CALLING.format(display(target)));
+    await message.sendReply((clip ? Lang.CALLING_VIDEO : Lang.CALLING).format(display(target)));
 
     const recording = [];
     let recorded = 0;
+    let recordingAt = 0;
     call.on("audio", (pcm) => {
       if (recorded >= MAX_RECORD_BYTES) return;
+      recordingAt ||= Date.now();
       recording.push(pcm);
       recorded += pcm.length;
+    });
+    const frames = [];
+    let frameBytes = 0;
+    call.on("video", (frame) => {
+      if (frameBytes >= MAX_VIDEO_BYTES) return;
+      frames.push({ ...frame, at: Date.now() });
+      frameBytes += frame.data.length;
     });
     let started = false;
     const startPlayback = () => {
       if (!playback || started || call.ended) return;
       started = true;
+      if (clip) call.playVideo(clip.h264);
       call.play(playback);
       call.once("played", () => setTimeout(() => call.hangup(), 1500));
     };
-    call.once("ready", startPlayback);
-    call.once("accepted", () => setTimeout(startPlayback, 1500));
+    call.once("accepted", () => setTimeout(startPlayback, 1000));
     call.once("end", async () => {
       await message.sendReply(Lang.ENDED.format(display(target), endSummary(call)));
       const pcm = Buffer.concat(recording);
+      if (frames.length >= video.FPS) {
+        try {
+          const mp4 = await video.recordingToMp4(frames, { pcm, at: recordingAt });
+          return await message.sendMessage(mp4, "video", { mimetype: "video/mp4" });
+        } catch (err) {
+          config.logger.warn({ err }, "call video recording could not be saved");
+        }
+      }
       if (audio.pcmSeconds(pcm) < 1) return;
       const voice = await audio.pcmToVoiceNote(pcm);
       await message.sendMessage(voice, "audio", { mimetype: "audio/ogg; codecs=opus", ptt: true });

@@ -28,6 +28,13 @@ class MediaEngine extends EventEmitter {
           case "pcm":
             this.emit("pcm", msg.callId, Buffer.from(msg.data.buffer, msg.data.byteOffset, msg.data.byteLength));
             break;
+          case "video":
+            this.emit("video", msg.callId, {
+              data: Buffer.from(msg.data.buffer, msg.data.byteOffset, msg.data.byteLength),
+              timestamp: msg.timestamp,
+              orientation: msg.orientation,
+            });
+            break;
           case "log":
             this.emit("log", msg.level, msg.msg);
             break;
@@ -66,6 +73,11 @@ class MediaEngine extends EventEmitter {
   play(callId, pcm) {
     const data = new Uint8Array(pcm);
     this.post({ type: "play", callId, data }, [data.buffer]);
+  }
+
+  playVideo(callId, h264) {
+    const data = new Uint8Array(h264);
+    this.post({ type: "playVideo", callId, data }, [data.buffer]);
   }
 
   clear(callId) {

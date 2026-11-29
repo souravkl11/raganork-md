@@ -1,4 +1,5 @@
 const CAPABILITY_OFFER = Buffer.from([0x01, 0x05, 0xf7, 0x09, 0xe0, 0xbb, 0x13]);
+const CAPABILITY_VIDEO_OFFER = Buffer.from([0x01, 0x05, 0xf7, 0x09, 0xe0, 0xfa, 0x13]);
 const CAPABILITY_PREACCEPT = Buffer.from([0x01, 0x05, 0xf7, 0x09, 0xe0, 0xbb, 0x07]);
 
 const children = (node) => (Array.isArray(node?.content) ? node.content : []);
@@ -22,6 +23,11 @@ function findDeep(node, tag) {
 
 const audio = (rate) => ({ tag: "audio", attrs: { enc: "opus", rate } });
 
+const videoOffer = () => ({
+  tag: "video",
+  attrs: { enc: "h.264", dec: "H264", screen_width: "1920", screen_height: "1080", device_orientation: "0" },
+});
+
 function action(tag, callId, creator, content) {
   return { tag, attrs: { "call-id": callId, "call-creator": creator }, content };
 }
@@ -32,12 +38,14 @@ function wrap(to, id, act) {
   return { tag: "call", attrs, content: [act] };
 }
 
-function buildOffer({ callId, to, creator, encs, privacyToken, deviceIdentity, id }) {
+function buildOffer({ callId, to, creator, encs, privacyToken, deviceIdentity, video, id }) {
   const content = [];
   if (privacyToken?.length) content.push({ tag: "privacy", attrs: {}, content: privacyToken });
   content.push(audio("8000"), audio("16000"));
+  // the server refuses the offer if the children are out of order
+  if (video) content.push(videoOffer());
   content.push({ tag: "net", attrs: { medium: "3" } });
-  content.push({ tag: "capability", attrs: { ver: "1" }, content: CAPABILITY_OFFER });
+  content.push({ tag: "capability", attrs: { ver: "1" }, content: video ? CAPABILITY_VIDEO_OFFER : CAPABILITY_OFFER });
   if (encs.length > 1) {
     content.push({ tag: "destination", attrs: {}, content: encs });
   } else if (encs.length === 1) {
