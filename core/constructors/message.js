@@ -273,10 +273,12 @@ class Message extends Base {
             jid: this.jid,
           });
 
+    const inner = waMsgContent.message || waMsgContent;
     const groupStatusContent = {
-      groupStatusMessageV2: {
-        message: waMsgContent.message || waMsgContent,
+      messageContextInfo: {
+        messageSecret: inner.messageContextInfo?.messageSecret || require("crypto").randomBytes(32),
       },
+      groupStatusMessageV2: { message: inner },
     };
 
     const waMessage = generateWAMessageFromContent(

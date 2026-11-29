@@ -130,6 +130,8 @@ function startTempSweeper() {
 }
 
 async function loadBaileys() {
+  // must run before the first import
+  require("./baileys-patch").patchBaileys();
   try {
     const baileys = await import("baileys");
     require("./session/features/proto-ext").install(baileys.proto);

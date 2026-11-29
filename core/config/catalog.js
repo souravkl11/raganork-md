@@ -45,6 +45,12 @@ const CATEGORIES = [
     items: [
       { key: "REJECT_CALLS", title: "Auto reject calls", kind: "bool" },
       { key: "CALL_REJECT_MESSAGE", title: "Call reject message", kind: "text" },
+      { key: "CALL_VOICEMAIL", title: "Voicemail", kind: "bool", desc: "the bot answers calls you miss and sends you the recording" },
+      { key: "CALL_VOICEMAIL_DELAY", title: "Voicemail delay (s)", kind: "number" },
+      { key: "CALL_VOICEMAIL_SECONDS", title: "Voicemail max recording (s)", kind: "number" },
+      { key: "CALL_VOICEMAIL_GREETING", title: "Voicemail greeting", kind: "text", desc: "text to speak; reply to an audio with .voicemail greeting to use it" },
+      { key: "CALL_VOICEMAIL_AI", title: "AI call screening", kind: "bool", desc: "a Gemini assistant talks to callers instead of the greeting (needs GEMINI_API_KEY)" },
+      { key: "CALL_VOICEMAIL_NOTE", title: "Call screening instructions", kind: "text", desc: "what the assistant should say and do on screened calls" },
     ],
   },
   {

@@ -2,6 +2,8 @@ const config = require("../../config");
 const { logger } = config;
 const { groupUpdate, handler } = require("../handler");
 const { handleCall } = require("./features/calls");
+const { wireVoicemail } = require("./features/voicemail");
+const { callsFor } = require("../calls/manager");
 const { ANTI_DELETE_MODES } = require("./features/antidelete");
 const { readEncryptedEdit, trackOwnEdits, isOwnEdit } = require("./features/message-edit");
 const { bridgeStatusStanzas, logGroupFrames } = require("./features/status-stanza");
@@ -36,6 +38,8 @@ function wireEvents(bot) {
   );
 
   bot._on("call", (callUpdate) => handleCall(bot, callUpdate));
+  callsFor(bot).attach(bot.sock);
+  wireVoicemail(bot);
 
   bot._on("group-participants.update", async (update) => {
     try {

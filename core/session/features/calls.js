@@ -1,6 +1,19 @@
 const config = require("../../../config");
 const { logger } = config;
 
+const callerNumbers = (from, callerPn) =>
+  [from, callerPn].filter(Boolean).map((jid) => jid.split("@")[0].split(":")[0]);
+
+function isAllowedCaller(from, callerPn) {
+  const allowedCallers = config.ALLOWED_CALLS
+    ? config.ALLOWED_CALLS.split(",").map((num) => num.trim()).filter(Boolean)
+    : [];
+  const numbers = callerNumbers(from, callerPn);
+  return allowedCallers.some((allowed) => numbers.some((num) => num.includes(allowed)));
+}
+
+const willReject = (from, callerPn) => config.REJECT_CALLS === true && !isAllowedCaller(from, callerPn);
+
 // rejects incoming calls when REJECT_CALLS is on, unless the caller is in ALLOWED_CALLS
 async function handleCall(bot, callUpdate) {
   try {
@@ -8,19 +21,9 @@ async function handleCall(bot, callUpdate) {
     if (config.REJECT_CALLS === true) {
       const _call = callUpdate[0];
       if (_call && _call.status === "offer" && !_call.offline) {
-        const allowedCallers = config.ALLOWED_CALLS
-          ? config.ALLOWED_CALLS.split(",").map((num) => num.trim()).filter(Boolean)
-          : [];
-        const callerNumbers = [_call.from, _call.callerPn]
-          .filter(Boolean)
-          .map((jid) => jid.split("@")[0].split(":")[0]);
-        const callerNumber = callerNumbers[0] || "";
+        const callerNumber = callerNumbers(_call.from, _call.callerPn)[0] || "";
 
-        const isAllowed = allowedCallers.some((allowed) =>
-          callerNumbers.some((num) => num.includes(allowed)),
-        );
-
-        if (!isAllowed) {
+        if (!isAllowedCaller(_call.from, _call.callerPn)) {
           await bot.sock.rejectCall(_call.id, _call.from);
           logger.info(
             {
@@ -74,4 +77,4 @@ async function handleCall(bot, callUpdate) {
   }
 }
 
-module.exports = { handleCall };
+module.exports = { handleCall, isAllowedCaller, willReject };

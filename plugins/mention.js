@@ -2,7 +2,7 @@ const { Module } = require("../main");
 const config = require("../config");
 const { isSudo } = require("../core/sudo");
 const { botIds } = require("../core/identity");
-const { uploadToCatbox } = require("./utils/upload");
+const { saveMedia, loadMedia, deleteMedia, MAX_MEDIA_BYTES } = require("../core/db/models/media");
 const { cooldown, accountKey } = require("./utils");
 
 const fs = require("fs");
@@ -31,6 +31,7 @@ function getMentionReply() {
 
 async function setMentionReply(data) {
   try {
+    if (!data.media) await deleteMedia("mention");
     return await setVar("MENTION_REPLY", JSON.stringify(data));
   } catch (error) {
     console.error("Error setting mention reply:", error);
@@ -40,6 +41,7 @@ async function setMentionReply(data) {
 
 async function deleteMentionReply() {
   try {
+    await deleteMedia("mention");
     return await delVar("MENTION_REPLY");
   } catch (error) {
     console.error("Error deleting mention reply:", error);
@@ -127,25 +129,21 @@ Module(
               else if (replyMsg.sticker) mediaType = "sticker";
 
               const downloadedFilePath = await replyMsg.download();
-
-              let uploadResult = null;
+              let data;
               try {
-                uploadResult = await uploadToCatbox(downloadedFilePath);
-              } catch (error) {
-                console.error("Mention media upload failed:", error.message);
+                data = fs.readFileSync(downloadedFilePath);
               } finally {
                 fs.rmSync(downloadedFilePath, { force: true });
               }
-
-              if (uploadResult && /^https?:\/\//i.test(uploadResult.url)) {
-                mentionData.type = mediaType;
-                mentionData.url = uploadResult.url;
-                mentionData.caption = replyMsg.text || "";
-              } else {
+              if (data.length > MAX_MEDIA_BYTES) {
                 return await message.sendReply(
-                  Lang.UPLOAD_FAILED
+                  Lang.TOO_LARGE.format(Math.round(MAX_MEDIA_BYTES / 1024 / 1024))
                 );
               }
+              await saveMedia("mention", data, replyMsg.mimetype || null);
+              mentionData.type = mediaType;
+              mentionData.media = "mention";
+              mentionData.caption = replyMsg.text || "";
             } else if (replyMsg.text) {
               mentionData.type = "text";
               mentionData.content = replyMsg.text;
@@ -256,6 +254,12 @@ Module(
 
       if (!cooldown(accountKey("mention", message.jid), 30 * 1000)) return;
 
+      let source = mentionData.url ? { url: mentionData.url } : null;
+      if (mentionData.media) {
+        const stored = await loadMedia(mentionData.media);
+        if (stored) source = stored.data;
+      }
+
       switch (mentionData.type) {
         case "text":
           if (mentionData.content) {
@@ -264,24 +268,24 @@ Module(
           break;
 
         case "image":
-          if (mentionData.url) {
-            await message.sendReply({ url: mentionData.url }, "image", {
+          if (source) {
+            await message.sendReply(source, "image", {
               caption: mentionData.caption || "",
             });
           }
           break;
 
         case "video":
-          if (mentionData.url) {
-            await message.sendReply({ url: mentionData.url }, "video", {
+          if (source) {
+            await message.sendReply(source, "video", {
               caption: mentionData.caption || "",
             });
           }
           break;
 
         case "audio":
-          if (mentionData.url) {
-            await message.sendReply({ url: mentionData.url }, "audio", {
+          if (source) {
+            await message.sendReply(source, "audio", {
               ptt: true,
               mimetype: "audio/mpeg",
             });
@@ -289,14 +293,14 @@ Module(
           break;
 
         case "sticker":
-          if (mentionData.url) {
-            await message.sendReply({ url: mentionData.url }, "sticker");
+          if (source) {
+            await message.sendReply(source, "sticker");
           }
           break;
 
         case "document":
-          if (mentionData.url) {
-            await message.sendReply({ url: mentionData.url }, "document", {
+          if (source) {
+            await message.sendReply(source, "document", {
               caption: mentionData.caption || "",
             });
           }

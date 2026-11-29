@@ -1081,7 +1081,7 @@ Module(
             ? { caption: text || quoted.caption }
             : {}),
         });
-        return await message.react("✅");
+        return;
       }
 
       if (quoted?.video) {
@@ -1092,13 +1092,13 @@ Module(
             ? { caption: text || quoted.caption }
             : {}),
         });
-        return await message.react("✅");
+        return;
       }
 
       if (quoted?.audio) {
         const buffer = await quoted.download("buffer");
         await sendGroupStatusToTarget({ audio: buffer });
-        return await message.react("✅");
+        return;
       }
 
       if (quoted?.text || quoted?.message) {
@@ -1110,12 +1110,12 @@ Module(
           );
         }
         await sendGroupStatusToTarget({ text: finalText });
-        return await message.react("✅");
+        return;
       }
 
       if (text) {
         await sendGroupStatusToTarget({ text });
-        return await message.react("✅");
+        return;
       }
 
       return await message.sendReply(

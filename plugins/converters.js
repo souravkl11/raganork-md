@@ -8,7 +8,6 @@ const {
   attp,
   gtts,
   gis,
-  aiTTS,
   getBuffer,
   withTempFile,
 } = require("./utils");
@@ -19,6 +18,7 @@ const { getFullMessage } = require("../core/store");
 const { ReplyMessage } = require("../core/constructors");
 const { helpPrefix } = require("../core/plugins/registry");
 const { fetchPublic } = require("./utils/upload");
+const tts = require("./utils/tts");
 const {
   withDownload,
   videoSticker,
@@ -475,6 +475,25 @@ Module(
     );
   }
 );
+const ttsText = (text) => text.replaceAll("{p}", helpPrefix());
+
+async function sendTtsVoices(message, wanted) {
+  let voices;
+  try {
+    voices = await require("../core/private").listVoices();
+  } catch {
+    return await message.sendReply(Lang.TTS_VOICES_FAILED);
+  }
+  const locale = tts.displayLocale(config.LANGUAGE);
+  if (!wanted) {
+    return await message.sendReply(ttsText(Lang.TTS_VOICES).format(tts.languageList(voices, locale)));
+  }
+  const code = tts.findLanguage(voices, wanted, locale);
+  const list = code && tts.voiceList(voices, code, locale);
+  if (!list) return await message.sendReply(ttsText(Lang.TTS_VOICES_NONE).format(wanted));
+  return await message.sendReply(ttsText(Lang.TTS_VOICES_LIST).format(list.title, list.body, list.example));
+}
+
 Module(
   {
     pattern: "tts ?(.*)",
@@ -482,60 +501,35 @@ Module(
     use: "utility",
   },
   async (message, match) => {
-    var query = match[1] || message.reply_message.text;
-    if (!query) return await message.sendReply(Lang.TTS_NEED_REPLY);
-    var lng = "en";
-    if (/[ഀ-ൿ]+/.test(query)) lng = "ml";
-    let LANG = lng,
-      ttsMessage = query,
-      SPEED = 1.0,
-      VOICE = "nova";
-    const langMatch = query.match("\\{([a-z]{2})\\}");
-    if (langMatch) {
-      LANG = langMatch[1];
-      ttsMessage = ttsMessage.replace(langMatch[0], "");
+    const input = (match[1] || "").trim();
+    const replied = message.reply_message?.text;
+    const [first = "", ...rest] = input.split(/\s+/);
+    if (/^\{?voices\}?$/i.test(first) && rest.length <= 1) {
+      return await sendTtsVoices(message, (rest[0] || "").replace(/[{}]/g, ""));
     }
-    const speedMatch = query.match("\\{([0-9]+\\.[0-9]+)\\}");
-    if (speedMatch) {
-      SPEED = parseFloat(speedMatch[1]);
-      ttsMessage = ttsMessage.replace(speedMatch[0], "");
+    if (/^help$/i.test(input) || (!input && !replied)) {
+      return await message.sendReply(ttsText(Lang.TTS_HELP));
     }
-    const voiceMatch = query.match(
-      "\\{(nova|alloy|ash|coral|echo|fable|onyx|sage|shimmer)\\}"
-    );
-    if (voiceMatch) {
-      VOICE = voiceMatch[1];
-      ttsMessage = ttsMessage.replace(voiceMatch[0], "");
+    const priv = require("../core/private");
+    const voices = input.includes("{") ? await priv.listVoices().catch(() => []) : [];
+    const options = tts.parseTags(input, voices, tts.displayLocale(config.LANGUAGE));
+    if (options.unknown) {
+      return await message.sendReply(ttsText(Lang.TTS_VOICES_NONE).format(options.unknown));
     }
-    let audio;
+    const text = options.text || replied;
+    if (!text) return await message.sendReply(ttsText(Lang.TTS_HELP));
 
-    if (LANG === "ml") {
+    let audio;
+    try {
+      audio = await priv.tts(text, options);
+    } catch (e) {
+      if (e.badInput) return await message.sendReply(Lang.TTS_CANT_READ);
+      console.error("TTS failed, falling back to gtts:", e.message);
       try {
-        audio = await gtts(ttsMessage.trim(), LANG);
+        const lang = options.lang?.split("-")[0] || (/[ഀ-ൿ]/.test(text) ? "ml" : "en");
+        audio = await gtts(text, lang);
       } catch {
         return await message.sendReply("_" + Lang.TTS_ERROR + "_");
-      }
-    } else {
-      try {
-        const ttsResult = await aiTTS(
-          ttsMessage.trim(),
-          VOICE,
-          SPEED.toFixed(2)
-        );
-        if (ttsResult && ttsResult.url) {
-          audio = { url: ttsResult.url };
-        } else {
-          throw new Error(
-            ttsResult && ttsResult.error ? ttsResult.error : Lang.AI_TTS_FAILED
-          );
-        }
-      } catch (e) {
-        console.error("AI TTS failed, falling back to gtts:", e);
-        try {
-          audio = await gtts(ttsMessage.trim(), LANG);
-        } catch {
-          return await message.sendReply("_" + Lang.TTS_ERROR + "_");
-        }
       }
     }
 
