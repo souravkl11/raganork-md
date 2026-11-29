@@ -287,7 +287,8 @@ Module(
       const quotedMessage = message.reply_message
         ? message.quoted
         : message.data;
-      await message.sendMessage({ url }, "video", { quoted: quotedMessage });
+      const type = /\.(jpg|jpeg|png|webp|heic)(\?|$)/i.test(url) ? "image" : "video";
+      await message.sendMessage({ url }, type, { quoted: quotedMessage });
     } else {
       let desiredCount = Math.min(Math.max(parseInt(userQuery.split(",")[1]) || 5, 1), 10);
       let searchQuery = userQuery.split(",")[0] || userQuery;

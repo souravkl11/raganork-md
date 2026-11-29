@@ -160,11 +160,15 @@ async function downloadPinterest(message, urls) {
   }
 
   if (allMediaUrls.length === 1) {
-    await message.sendMessage({ url: allMediaUrls[0] }, "video", {
-      quoted: quotedMessage,
-    });
+    await message.sendMessage(
+      { url: allMediaUrls[0] },
+      isImageUrl(allMediaUrls[0]) ? "image" : "video",
+      { quoted: quotedMessage },
+    );
   } else {
-    const albumObject = allMediaUrls.map((mediaUrl) => ({ video: mediaUrl }));
+    const albumObject = allMediaUrls.map((mediaUrl) =>
+      isImageUrl(mediaUrl) ? { image: mediaUrl } : { video: mediaUrl },
+    );
     await message.client.albumMessage(message.jid, albumObject, message.data);
   }
 }
