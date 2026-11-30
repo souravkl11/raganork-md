@@ -6,9 +6,6 @@
 const { Worker } = require("worker_threads");
 const path = require("path");
 const { EventEmitter } = require("events");
-const { detect } = require("../platform");
-
-const requiresMlow = ["render", "koyeb", "railway"].includes(detect({ dir: "" }));
 
 class MediaEngine extends EventEmitter {
   constructor() {
@@ -19,7 +16,6 @@ class MediaEngine extends EventEmitter {
   }
 
   async available() {
-    if (!requiresMlow) return true;
     try {
       await this.ensure();
       return true;
@@ -31,7 +27,7 @@ class MediaEngine extends EventEmitter {
 
   ensure() {
     if (this.worker || this.unavailable) return this.ready;
-    const worker = new Worker(path.join(__dirname, "media-worker.js"), { workerData: { requiresMlow } });
+    const worker = new Worker(path.join(__dirname, "media-worker.js"));
     this.worker = worker;
     this.ready = new Promise((resolve, reject) => {
       worker.on("message", (msg) => {

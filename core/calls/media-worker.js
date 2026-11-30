@@ -3,7 +3,7 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-const { parentPort, workerData } = require("worker_threads");
+const { parentPort } = require("worker_threads");
 const dgram = require("dgram");
 const fs = require("fs");
 const path = require("path");
@@ -194,24 +194,20 @@ async function loadMlowEncoder() {
 }
 
 async function start() {
-  if (workerData.requiresMlow) {
-    try {
-      const createEncoder = await loadMlowEncoder();
-      createEncoder().close();
-      globalThis.mcHost.newMlowEncoder = () => {
-        try {
-          return createEncoder();
-        } catch {
-          return null;
-        }
-      };
-    } catch (error) {
-      parentPort.postMessage({ type: "unavailable", msg: error?.message ?? String(error) });
-      parentPort.close();
-      return;
-    }
-  } else {
-    logEncoder("Go");
+  try {
+    const createEncoder = await loadMlowEncoder();
+    createEncoder().close();
+    globalThis.mcHost.newMlowEncoder = () => {
+      try {
+        return createEncoder();
+      } catch {
+        return null;
+      }
+    };
+  } catch (error) {
+    parentPort.postMessage({ type: "unavailable", msg: error?.message ?? String(error) });
+    parentPort.close();
+    return;
   }
 
   const wasm = zlib.gunzipSync(fs.readFileSync(path.join(__dirname, "voicecall.rgnk")));
