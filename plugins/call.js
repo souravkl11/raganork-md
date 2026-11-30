@@ -71,7 +71,7 @@ function aiCall({ message, bot, call, target, task, calling, sentKey }) {
   const screen = createScreen(bot, call, {
     instruction: outgoingInstruction(sock.user?.name, task),
     tool: END_OUTGOING,
-    opening: "The call was just answered. Say who you are and why you are calling.",
+    opening: "The call was just answered. Open it the way your instructions say.",
     onTurn: () => report?.update(withTranscript(here ? head : Lang.AI_REPORT.format(number))),
   });
 
