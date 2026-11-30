@@ -1,3 +1,8 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 const CAPABILITY_OFFER = Buffer.from([0x01, 0x05, 0xf7, 0x09, 0xe0, 0xbb, 0x13]);
 const CAPABILITY_VIDEO_OFFER = Buffer.from([0x01, 0x05, 0xf7, 0x09, 0xe0, 0xfa, 0x13]);
 const CAPABILITY_PREACCEPT = Buffer.from([0x01, 0x05, 0xf7, 0x09, 0xe0, 0xbb, 0x07]);

@@ -1,3 +1,8 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 // senders for message types baileys can't build itself; the wire mapping lives in proto-ext.js
 const { loadBaileys, convertToOgg, toBuffer } = require("../../helpers");
 

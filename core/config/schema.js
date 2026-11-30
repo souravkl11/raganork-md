@@ -1,3 +1,8 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 // typed registry of known config keys; unknown keys are treated as session-scoped strings.
 // only keys already used as booleans/numbers are typed; the rest stay raw strings because
 // their readers (and gist plugins) compare or split them as strings.

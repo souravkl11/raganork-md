@@ -1,3 +1,8 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 // fields baileys' WAProto lacks; numbers and names from baileys' proto-extract run against
 // web 2.3000.1056029132. new message types are flattened onto the key baileys already
 // understands (stickerMessage/imageMessage/videoMessage) so download/send keep working,

@@ -1,8 +1,13 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 const config = require("../../../config");
 const { callsFor } = require("../../calls/manager");
 const { willReject } = require("./calls");
 const audio = require("../../calls/audio");
-const { loadBaileys } = require("../../helpers");
+const { ownerTarget } = require("../../identity");
 const { loadMedia, mediaRef } = require("../../db/models/media");
 const { screeningOn, createScreen } = require("./call-screen");
 
@@ -135,8 +140,7 @@ function handleVoicemail(bot, call) {
     const failure = screened ? "" : screen?.error;
     if (!screened && !hasAudio && !failure) return;
     try {
-      const { jidNormalizedUser } = await loadBaileys();
-      const owner = jidNormalizedUser(bot.sock.user.id);
+      const owner = ownerTarget(bot.sock);
       const number = await callerNumber(bot, call);
       const duration = Math.round(screened ? (Date.now() - call.activeAt) / 1000 || 0 : audio.pcmSeconds(pcm));
       const parts = [];

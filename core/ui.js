@@ -1,3 +1,8 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 // opt-in interactive messages (legacy lists, native flow buttons) with a plain-text fallback.
 // a tap comes back as the row/button id, which normalize.js turns into command text,
 // so every id here is a real, typeable command.

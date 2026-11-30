@@ -1,3 +1,8 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 // order matters: plugins read config (HANDLERS, MODE, LANGUAGE) when they load
 const fs = require("fs");
 const path = require("path");

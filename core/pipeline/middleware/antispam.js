@@ -1,3 +1,8 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 // counts messages per user and chat; at the limit a PM sender is blocked, a group
 // member's messages in the window are deleted and they are kicked (admins only get a
 // notice). stragglers from the same burst are deleted without a second kick. a blocked

@@ -1,7 +1,13 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 const fs = require("fs");
 const { Module } = require("../main");
 const config = require("../config");
 const context = require("../core/context");
+const { botIds, ownerTarget } = require("../core/identity");
 const { callsFor } = require("../core/calls/manager");
 const audio = require("../core/calls/audio");
 const video = require("../core/calls/video");
@@ -24,6 +30,13 @@ function pickTarget(message, arg) {
 }
 
 const display = (target) => target.split("@")[0].split(":")[0];
+
+function recordingTarget(message, summary) {
+  const to = ownerTarget(message.client);
+  const { pn, lid } = botIds(message.client);
+  const sameChat = to === pn || to === lid ? [pn, lid] : [to];
+  return { to, label: sameChat.includes(message.jid) ? undefined : summary };
+}
 
 function endSummary(call) {
   if (call.activeAt) return Lang.DURATION.format(Math.round((Date.now() - call.activeAt) / 1000));
@@ -121,19 +134,22 @@ Module(
     };
     call.once("accepted", () => setTimeout(startPlayback, 1000));
     call.once("end", async () => {
-      await message.sendReply(Lang.ENDED.format(display(target), endSummary(call)));
+      const summary = Lang.ENDED.format(display(target), endSummary(call));
+      await message.sendReply(summary);
+      const { to, label } = recordingTarget(message, summary);
       const pcm = Buffer.concat(recording);
       if (frames.length >= video.FPS) {
         try {
           const mp4 = await video.recordingToMp4(frames, { pcm, at: recordingAt });
-          return await message.sendMessage(mp4, "video", { mimetype: "video/mp4" });
+          return await message.client.sendMessage(to, { video: mp4, mimetype: "video/mp4", caption: label });
         } catch (err) {
           config.logger.warn({ err }, "call video recording could not be saved");
         }
       }
       if (audio.pcmSeconds(pcm) < 1) return;
       const voice = await audio.pcmToVoiceNote(pcm);
-      await message.sendMessage(voice, "audio", { mimetype: "audio/ogg; codecs=opus", ptt: true });
+      if (label) await message.client.sendMessage(to, { text: label });
+      await message.client.sendMessage(to, { audio: voice, mimetype: "audio/ogg; codecs=opus", ptt: true });
     });
   },
 );

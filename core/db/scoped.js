@@ -1,3 +1,8 @@
+// Copyright (C) 2021-2026 Sourav K (souravkl11)
+//
+// Part of Raganork-MD, free software under version 3 of the GNU General Public
+// License with additional terms. See the LICENSE and NOTICE files.
+
 // per-account scoping via hooks: reads see (accountId = current OR NULL), creates get
 // stamped. not covered: raw SQL, increment/aggregate. upsert is wrapped rather than
 // hooked because sequelize builds insert values before beforeUpsert runs.
