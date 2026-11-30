@@ -11,6 +11,7 @@ const { botIds, ownerTarget } = require("../core/identity");
 const { callsFor } = require("../core/calls/manager");
 const audio = require("../core/calls/audio");
 const video = require("../core/calls/video");
+const { createScreen, liveMessage, outgoingInstruction, END_OUTGOING } = require("../core/session/features/call-screen");
 const { helpPrefix } = require("../core/plugins/registry");
 const { setVar } = require("./manage");
 const { getString } = require("./utils/lang");
@@ -19,6 +20,7 @@ const Lang = getString("call");
 
 const MAX_RECORD_BYTES = 10 * 60 * audio.SAMPLE_RATE * 2;
 const MAX_VIDEO_BYTES = 32 * 1024 * 1024;
+const EDIT_WINDOW_MS = 14 * 60 * 1000;
 
 const p = (text) => text.replaceAll("{p}", helpPrefix());
 
@@ -44,6 +46,72 @@ function endSummary(call) {
   return Lang.NO_ANSWER;
 }
 
+async function prepareVideo(buffer) {
+  const [clip, sound] = await Promise.all([
+    video.toCallVideo(buffer),
+    audio.toCallPcm(buffer).catch(() => Buffer.alloc(0)),
+  ]);
+  // silence out to the video's length, so "played" means both are done
+  const pcm = Buffer.alloc(Math.ceil(clip.seconds * audio.SAMPLE_RATE) * 2);
+  sound.copy(pcm);
+  return { h264: clip.h264, pcm };
+}
+
+function aiCall({ message, bot, call, target, task, calling, sentKey }) {
+  const sock = message.client;
+  const number = display(target);
+  // the transcript never goes to others in the chat
+  const { to, label } = recordingTarget(message, true);
+  const here = !label;
+  const chat = liveMessage(sock, message.jid, calling, sentKey);
+  let report = here ? chat : null;
+  let head = calling;
+  const withTranscript = (...top) =>
+    [...top, screen.transcript && Lang.SCREEN_TRANSCRIPT.format(screen.transcript)].filter(Boolean).join("\n\n");
+  const screen = createScreen(bot, call, {
+    instruction: outgoingInstruction(sock.user?.name, task),
+    tool: END_OUTGOING,
+    opening: "The call was just answered. Say who you are and why you are calling.",
+    onTurn: () => report?.update(withTranscript(here ? head : Lang.AI_REPORT.format(number))),
+  });
+
+  const recording = [];
+  let recorded = 0;
+  call.once("accepted", () => {
+    screen.connect();
+    head = Lang.PICKED_UP.format(number);
+    chat.update(head);
+    report ||= liveMessage(sock, to, Lang.AI_REPORT.format(number));
+    call.on("audio", (pcm) => {
+      if (recorded >= MAX_RECORD_BYTES) return;
+      audio.pushTimed(recording, pcm);
+      recorded += pcm.length;
+    });
+    setTimeout(async () => {
+      if (call.ended || (await screen.start()) || !screen.error) return;
+      await message.sendReply(Lang.AI_FAILED.format(screen.error));
+      await call.hangup();
+    }, 1000);
+  });
+
+  call.once("end", async () => {
+    try {
+      const ended = `${head}\n${Lang.CALL_ENDED.format(endSummary(call))}`;
+      const outcome = screen.report?.outcome && Lang.AI_OUTCOME.format(screen.report.outcome);
+      if (here) await chat.finish(withTranscript(ended, outcome));
+      else {
+        await chat.finish(ended);
+        await report?.finish(withTranscript(Lang.AI_REPORT.format(number), outcome));
+      }
+      if (!recording.length) return;
+      const voice = await audio.pcmToVoiceNote(audio.mixTimeline([...recording, ...screen.spoken]));
+      await sock.sendMessage(to, { audio: voice, mimetype: "audio/ogg; codecs=opus", ptt: true });
+    } catch (err) {
+      config.logger.warn({ err }, "failed to deliver the ai call report");
+    }
+  });
+}
+
 Module(
   {
     pattern: "call(?:\\s+(.*))?$",
@@ -65,26 +133,25 @@ Module(
       return await message.sendReply(Lang.HUNG_UP.format(calls.length));
     }
 
-    const target = pickTarget(message, arg);
+    const ai = arg.match(/^(.*?)(?:^|\s)ai(?:\s+(.*))?$/is);
+    const target = pickTarget(message, ai ? ai[1] : arg);
     if (!target) return await message.sendReply(p(Lang.NO_TARGET));
+    const task = ai?.[2]?.trim();
+    if (ai && !task) return await message.sendReply(p(Lang.AI_NO_TASK));
+    if (ai && !config.GEMINI_API_KEY) return await message.sendReply(p(Lang.VOICEMAIL_AI_NO_KEY));
 
     let playback = null;
-    let clip = null;
-    const reply = message.reply_message;
+    const reply = ai ? null : message.reply_message;
     const isVideo = Boolean(reply?.video || (reply?.document && /^video\//.test(reply.mimetype)));
+    let source = null;
     if (isVideo) {
-      let buffer;
       try {
-        buffer = await reply.download("buffer");
-        clip = await video.toCallVideo(buffer);
+        source = await reply.download("buffer");
+        await video.checkVideo(source);
       } catch (err) {
-        config.logger.warn({ err }, "call video could not be encoded");
+        config.logger.warn({ err }, "call video could not be read");
         return await message.sendReply(Lang.BAD_VIDEO);
       }
-      const sound = await audio.toCallPcm(buffer).catch(() => Buffer.alloc(0));
-      // silence out to the video's length, so "played" means both are done
-      playback = Buffer.alloc(Math.ceil(clip.seconds * audio.SAMPLE_RATE) * 2);
-      sound.copy(playback);
     } else if (reply && (reply.audio || (reply.document && /^audio\//.test(reply.mimetype)))) {
       try {
         playback = await audio.toCallPcm(await reply.download("buffer"));
@@ -95,7 +162,7 @@ Module(
 
     let call;
     try {
-      call = await manager.call(target, { video: Boolean(clip) });
+      call = await manager.call(target, { video: isVideo });
     } catch (err) {
       const reasons = {
         NOT_ON_WA: Lang.NOT_ON_WA.format(display(target)),
@@ -106,7 +173,20 @@ Module(
       };
       return await message.sendReply(reasons[err.code] || Lang.FAILED.format(err.message));
     }
-    await message.sendReply((clip ? Lang.CALLING_VIDEO : Lang.CALLING).format(display(target)));
+    let status = (isVideo ? Lang.CALLING_VIDEO : Lang.CALLING).format(display(target));
+    const sent = await message.sendReply(status);
+    if (task) return aiCall({ message, bot, call, target, task, calling: status, sentKey: sent.key });
+    const sentAt = Date.now();
+    let edits = Promise.resolve();
+    const show = (text) => {
+      edits = edits
+        .then(() => message.edit(text, message.jid, sent.key))
+        .then(
+          () => true,
+          (err) => (config.logger.warn({ err }, "call status could not be edited"), false),
+        );
+      return edits;
+    };
 
     const recording = [];
     let recorded = 0;
@@ -124,18 +204,29 @@ Module(
       frames.push({ ...frame, at: Date.now() });
       frameBytes += frame.data.length;
     });
+    let prepared = null;
     let started = false;
-    const startPlayback = () => {
-      if (!playback || started || call.ended) return;
+    const startPlayback = async () => {
+      if (!(playback || prepared) || started || call.ended) return;
       started = true;
-      if (clip) call.playVideo(clip.h264);
+      if (prepared) {
+        const clip = await prepared;
+        if (!clip || call.ended) return;
+        call.playVideo(clip.h264);
+        playback = clip.pcm;
+      }
       call.play(playback);
       call.once("played", () => setTimeout(() => call.hangup(), 1500));
     };
-    call.once("accepted", () => setTimeout(startPlayback, 1000));
+    call.once("accepted", () => {
+      status = Lang.PICKED_UP.format(display(target));
+      show(status);
+      setTimeout(startPlayback, 1000);
+    });
     call.once("end", async () => {
       const summary = Lang.ENDED.format(display(target), endSummary(call));
-      await message.sendReply(summary);
+      const ended = `${status}\n${Lang.CALL_ENDED.format(endSummary(call))}`;
+      if (Date.now() - sentAt > EDIT_WINDOW_MS || !(await show(ended))) await message.sendReply(ended);
       const { to, label } = recordingTarget(message, summary);
       const pcm = Buffer.concat(recording);
       if (frames.length >= video.FPS) {
@@ -150,6 +241,15 @@ Module(
       const voice = await audio.pcmToVoiceNote(pcm);
       if (label) await message.client.sendMessage(to, { text: label });
       await message.client.sendMessage(to, { audio: voice, mimetype: "audio/ogg; codecs=opus", ptt: true });
+    });
+
+    if (!isVideo) return;
+    // the phone rings while the video is encoded
+    prepared = prepareVideo(source).catch(async (err) => {
+      config.logger.warn({ err }, "call video could not be encoded");
+      await call.hangup();
+      await message.sendReply(Lang.BAD_VIDEO);
+      return null;
     });
   },
 );

@@ -9,7 +9,7 @@ const { willReject } = require("./calls");
 const audio = require("../../calls/audio");
 const { ownerTarget } = require("../../identity");
 const { loadMedia, mediaRef } = require("../../db/models/media");
-const { screeningOn, createScreen } = require("./call-screen");
+const { screeningOn, createScreen, liveMessage } = require("./call-screen");
 
 const { logger } = config;
 
@@ -90,7 +90,22 @@ function handleVoicemail(bot, call) {
     return null;
   });
 
-  const screen = screeningOn() ? createScreen(bot, call) : null;
+  let progress = null;
+  const progressText = (number) =>
+    [Lang.SCREEN_LIVE.format(number), screen.transcript && Lang.SCREEN_TRANSCRIPT.format(screen.transcript)]
+      .filter(Boolean)
+      .join("\n\n");
+  const startProgress = () => {
+    progress = callerNumber(bot, call)
+      .then((number) => ({ number, message: liveMessage(bot.sock, ownerTarget(bot.sock), progressText(number)) }))
+      .catch((err) => {
+        logger.warn({ err: err?.message }, "could not send the screening message");
+        return null;
+      });
+  };
+  const showProgress = () => progress?.then((live) => live?.message.update(progressText(live.number)));
+
+  const screen = screeningOn() ? createScreen(bot, call, { onTurn: showProgress }) : null;
   let screened = false;
 
   let played = false;
@@ -101,6 +116,7 @@ function handleVoicemail(bot, call) {
       recordingOn = true;
       if (await screen.start()) {
         screened = true;
+        startProgress();
         return;
       }
       recordingOn = false;
@@ -127,7 +143,7 @@ function handleVoicemail(bot, call) {
 
   call.on("audio", (pcm) => {
     if (!recordingOn || recorded > (screen ? SCREEN_RECORD_SECONDS : limit + 5) * audio.SAMPLE_RATE * 2) return;
-    recording.push(pcm);
+    audio.pushTimed(recording, pcm);
     recorded += pcm.length;
   });
 
@@ -135,21 +151,23 @@ function handleVoicemail(bot, call) {
     clearTimeout(answerTimer);
     clearTimeout(limitTimer);
     if (!call.answered) return;
-    const pcm = Buffer.concat(recording);
+    const pcm = Buffer.concat(recording.map((chunk) => chunk.pcm));
     const hasAudio = audio.pcmSeconds(pcm) >= 1;
     const failure = screened ? "" : screen?.error;
     if (!screened && !hasAudio && !failure) return;
     try {
       const owner = ownerTarget(bot.sock);
-      const number = await callerNumber(bot, call);
+      const live = await progress;
+      const number = live?.number || (await callerNumber(bot, call));
       const duration = Math.round(screened ? (Date.now() - call.activeAt) / 1000 || 0 : audio.pcmSeconds(pcm));
       const parts = [];
       if (screened) parts.push(screenReport(Lang, number, duration, screen));
       else if (hasAudio) parts.push(Lang.VOICEMAIL_FROM.format(number, duration));
       if (failure) parts.push(Lang.SCREEN_FAILED.format(number, failure));
-      await bot.sock.sendMessage(owner, { text: parts.join("\n\n") });
+      if (live) await live.message.finish(parts.join("\n\n"));
+      else await bot.sock.sendMessage(owner, { text: parts.join("\n\n") });
       if (!hasAudio) return;
-      const voice = await audio.pcmToVoiceNote(pcm);
+      const voice = await audio.pcmToVoiceNote(screened ? audio.mixTimeline([...recording, ...screen.spoken]) : pcm);
       await bot.sock.sendMessage(owner, { audio: voice, mimetype: "audio/ogg; codecs=opus", ptt: true });
     } catch (err) {
       logger.warn({ err }, "failed to deliver voicemail");

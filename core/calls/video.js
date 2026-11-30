@@ -22,6 +22,16 @@ function countFrames(h264) {
   return count;
 }
 
+async function checkVideo(buffer) {
+  const input = uniqueTempPath("call-video-check");
+  try {
+    await fs.promises.writeFile(input, buffer);
+    await run(ffmpeg(input).noAudio().outputOptions(["-frames:v 1"]).format("null"), "-");
+  } finally {
+    fs.promises.unlink(input).catch(() => {});
+  }
+}
+
 async function toCallVideo(buffer) {
   const input = uniqueTempPath("call-video-in");
   const output = uniqueTempPath("call-video.h264");
@@ -31,9 +41,10 @@ async function toCallVideo(buffer) {
       .noAudio()
       .videoCodec("libx264")
       .videoFilters([
+        // first, so dropped frames are never scaled
+        `fps=${FPS}`,
         "scale=640:640:force_original_aspect_ratio=decrease",
         "pad=ceil(iw/2)*2:ceil(ih/2)*2",
-        `fps=${FPS}`,
       ])
       .outputOptions([
         `-t ${MAX_SECONDS}`,
@@ -97,4 +108,4 @@ async function recordingToMp4(frames, audio) {
   }
 }
 
-module.exports = { FPS, MAX_SECONDS, toCallVideo, recordingToMp4 };
+module.exports = { FPS, MAX_SECONDS, checkVideo, toCallVideo, recordingToMp4 };

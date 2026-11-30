@@ -76,7 +76,7 @@ async function pcmToOgg(pcm, { filters = [], rate, bitrate }) {
 
 const pcmToVoiceNote = (pcm) =>
   pcmToOgg(pcm, {
-    filters: ["highpass=f=80", "afftdn=nf=-25", "loudnorm=I=-16:TP=-1.5:LRA=11"],
+    filters: ["highpass=f=80", "loudnorm=I=-16:TP=-1.5:LRA=11"],
     rate: 48000,
     bitrate: "48k",
   });
@@ -94,6 +94,28 @@ function beep(ms = 400, hz = 880) {
 }
 
 const pcmSeconds = (pcm) => pcm.length / 2 / SAMPLE_RATE;
+
+function pushTimed(timeline, pcm) {
+  const ms = (buffer) => (buffer.length / 2 / SAMPLE_RATE) * 1000;
+  const last = timeline[timeline.length - 1];
+  const at = Math.max(last ? last.at + ms(last.pcm) : 0, Date.now() - ms(pcm));
+  timeline.push({ at, pcm });
+}
+
+function mixTimeline(segments) {
+  if (!segments.length) return Buffer.alloc(0);
+  const origin = segments.reduce((min, s) => Math.min(min, s.at), Infinity);
+  const offset = (s) => Math.round(((s.at - origin) * SAMPLE_RATE) / 1000) * 2;
+  const out = Buffer.alloc(segments.reduce((max, s) => Math.max(max, offset(s) + s.pcm.length), 0));
+  for (const segment of segments) {
+    const start = offset(segment);
+    for (let i = 0; i + 1 < segment.pcm.length; i += 2) {
+      const sum = out.readInt16LE(start + i) + segment.pcm.readInt16LE(i);
+      out.writeInt16LE(Math.max(-32768, Math.min(32767, sum)), start + i);
+    }
+  }
+  return out;
+}
 
 function createDownsampler() {
   const size = 31;
@@ -142,4 +164,4 @@ async function ttsPcm(text, lang = "en") {
   return Buffer.concat(parts);
 }
 
-module.exports = { SAMPLE_RATE, toCallPcm, pcmToWav, pcmToVoiceNote, pcmToCompactOgg, beep, pcmSeconds, ttsPcm, createDownsampler };
+module.exports = { SAMPLE_RATE, toCallPcm, pcmToWav, pcmToVoiceNote, pcmToCompactOgg, beep, pcmSeconds, ttsPcm, createDownsampler, pushTimed, mixTimeline };

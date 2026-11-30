@@ -152,6 +152,14 @@ const userOf = (jid) => (jid || "").split("@")[0].split(":")[0];
 const serverOf = (jid) => (jid || "").split("@")[1] || "";
 const deviceOf = (jid) => (jid || "").split("@")[0].split(":")[1] || "";
 
+const sameDevice = (a, b) => userOf(a) === userOf(b) && (deviceOf(a) || "0") === (deviceOf(b) || "0");
+
+const isSibling = (call, from) =>
+  call.direction === "out" &&
+  call.answered &&
+  !sameDevice(from, call.from) &&
+  Boolean(call.candidates?.some((device) => sameDevice(device, from)));
+
 function preferQualifiedPeer(current, signaled) {
   if (!signaled) return current;
   if (
@@ -307,6 +315,8 @@ class CallManager {
     if (act.tag === "offer") return this._onOffer(node, act);
     const call = callId && this.calls.get(callId);
     if (!call || call.ended) return;
+    // a sibling must not end or redirect a call it didn't answer
+    if (act.tag !== "accept" && isSibling(call, node.attrs.from)) return;
     switch (act.tag) {
       case "preaccept":
         if (call.direction === "out" && call.state === "calling") call._setState("ringing");
@@ -337,6 +347,8 @@ class CallManager {
         this._finish(call, act.attrs?.reason || "ended");
         break;
       case "reject":
+        // busy is that device only, the rest keep ringing
+        if (call.direction === "out" && /^(busy|enc)$/.test(act.attrs?.reason || "")) break;
         this._finish(call, "rejected");
         break;
     }
@@ -407,6 +419,10 @@ class CallManager {
   _onAccept(call, node, act) {
     if (call.direction !== "out") return;
     const from = node.attrs.from;
+    if (call.answered) {
+      if (from && isSibling(call, from)) this._dismiss(call, from);
+      return;
+    }
     if (from) {
       call.from = from;
       const answering = preferQualifiedPeer(call.peerLid, from);
@@ -419,6 +435,15 @@ class CallManager {
     call._emit("accepted");
     call._answered();
     this._maybeStartMedia(call);
+    // without this the callee's other devices keep ringing
+    for (const device of call.candidates || []) {
+      if (from && !sameDevice(device, from)) this._dismiss(call, device);
+    }
+  }
+
+  _dismiss(call, device) {
+    const node = S.buildTerminate({ callId: call.id, to: device, creator: call.creator, reason: "accepted_elsewhere" });
+    this._send(node, "dismiss");
   }
 
   _onRelay(call, node) {

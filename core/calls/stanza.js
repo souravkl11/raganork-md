@@ -100,8 +100,10 @@ function buildRelayLatency({ callId, to, creator, latencyMs, relayName, address,
   );
 }
 
-function buildTerminate({ callId, to, creator, id }) {
-  return wrap(to, id, { tag: "terminate", attrs: { "call-id": callId, "call-creator": creator } });
+function buildTerminate({ callId, to, creator, reason, id }) {
+  const attrs = { "call-id": callId, "call-creator": creator };
+  if (reason) attrs.reason = reason;
+  return wrap(to, id, { tag: "terminate", attrs });
 }
 
 function buildReject({ callId, to, creator, id }) {
