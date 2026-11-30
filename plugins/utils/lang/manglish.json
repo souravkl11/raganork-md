@@ -1549,6 +1549,7 @@
       "NOT_ON_WA": "_+{} WhatsApp il illa._",
       "NO_LID": "_Ee session nu ippo call cheyyan pattilla. Bot reconnect cheythu veendum try cheyyu._",
       "SELF": "_Swantham number ilekku call cheyyan pattilla._",
+      "UNAVAILABLE": "_Resources kuravaayathinaal ee serveril calls pravarthikkilla._",
       "FAILED": "_Call cheyyan pattiyilla: {}_",
       "BAD_AUDIO": "_Aa audio vaayikkan pattiyilla._",
       "BAD_VIDEO": "_Aa video vaayikkan pattiyilla._",

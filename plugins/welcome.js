@@ -10,6 +10,7 @@ const {
   sendWelcomeMessage,
 } = require("./utils/welcome-parser");
 const { helpPrefix } = require("../core/plugins/registry");
+const { getGroupName } = require("../core/store");
 
 const { getString } = require("./utils/lang");
 const Lang = getString("welcome");
@@ -25,18 +26,15 @@ async function describeGroups(message, rows, title) {
   for (let i = 0; i < rows.length; i++) {
     const data = rows[i];
     const status = data.enabled ? Lang.STATUS_ENABLED : Lang.STATUS_DISABLED;
-    try {
-      const groupMeta = await message.client.groupMetadata(data.jid);
-      const groupName = groupMeta.subject || Lang.UNKNOWN_GROUP;
-      text += Lang.STATUS_ITEM.format(
-        i + 1,
-        groupName,
-        status,
-        data.message.substring(0, 50) + (data.message.length > 50 ? "..." : "")
-      );
-    } catch {
-      text += Lang.STATUS_ITEM_UNKNOWN.format(i + 1, status);
-    }
+    const groupName = await getGroupName(message.client, data.jid);
+    text += groupName
+      ? Lang.STATUS_ITEM.format(
+          i + 1,
+          groupName,
+          status,
+          data.message.substring(0, 50) + (data.message.length > 50 ? "..." : "")
+        )
+      : Lang.STATUS_ITEM_UNKNOWN.format(i + 1, status);
   }
   return text;
 }

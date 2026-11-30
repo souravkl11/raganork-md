@@ -1553,6 +1553,7 @@
       "NOT_ON_WA": "_+{} WhatsApp'ta değil._",
       "NO_LID": "_Bu oturum henüz arama yapamıyor. Botu yeniden bağla ve tekrar dene._",
       "SELF": "_Kendi numaranı arayamazsın._",
+      "UNAVAILABLE": "_Yetersiz kaynak nedeniyle aramalar bu sunucuda çalışmayacak._",
       "FAILED": "_Arama yapılamadı: {}_",
       "BAD_AUDIO": "_Bu ses okunamadı._",
       "BAD_VIDEO": "_Bu video okunamadı._",

@@ -25,8 +25,11 @@ const badWords = require("./utils/badwords");
 const { setVar, containsDisallowedWords, listOf } = require("./manage");
 const { isGroupStatusPost } = require("../core/session/features/status-stanza");
 const { debugOn } = require("../core/helpers");
+const { getGroupName } = require("../core/store");
 const { getString } = require("./utils/lang");
 const Lang = getString("group_protect");
+
+const groupName = async (m) => (await getGroupName(m.client, m.jid)) || m.jid.split("@")[0];
 
 Module(
   {
@@ -53,7 +56,7 @@ Module(
       }
       if (match[1] !== "on" && match[1] !== "off") {
         var status = jids.includes(message.jid) ? "on" : "off";
-        var { subject } = await message.client.groupMetadata(message.jid);
+        const subject = await groupName(message);
         return await message.sendReply(
           Lang.ANTIBOT_MENU_OF_ANTIBOT_IS.format(subject, status).replaceAll("{p}", helpPrefix())
         );
@@ -90,7 +93,7 @@ Module(
       }
       if (match[1] !== "on" && match[1] !== "off") {
         var status = jids.includes(message.jid) ? "on" : "off";
-        var { subject } = await message.client.groupMetadata(message.jid);
+        const subject = await groupName(message);
         return await message.sendReply(
           Lang.ANTI_SPAM_MENU_OF_ANTISPAM.format(subject, status).replaceAll("{p}", helpPrefix())
         );
@@ -125,7 +128,7 @@ Module(
       }
       if (match[1] !== "on" && match[1] !== "off") {
         var status = jids.includes(message.jid) ? "on" : "off";
-        var { subject } = await message.client.groupMetadata(message.jid);
+        const subject = await groupName(message);
         return await message.sendReply(
           Lang.PROMOTE_DEMOTE_ALERT_MESSAGE_MENU.format(subject, status).replaceAll("{p}", helpPrefix())
         );
@@ -160,7 +163,7 @@ Module(
     }
     if (match[1] !== "on" && match[1] !== "off") {
       var status = jids.includes(message.jid) ? "on" : "off";
-      var { subject } = await message.client.groupMetadata(message.jid);
+      const subject = await groupName(message);
       return await message.sendReply(
         Lang.ANTI_DEMOTE_MENU_OF_THIS.format(subject, status).replaceAll("{p}", helpPrefix())
       );
@@ -194,7 +197,7 @@ Module(
     }
     if (match[1] !== "on" && match[1] !== "off") {
       var status = jids.includes(message.jid) ? "on" : "off";
-      var { subject } = await message.client.groupMetadata(message.jid);
+      const subject = await groupName(message);
       return await message.sendReply(
         Lang.ANTI_PROMOTE_MENU_OF_THIS.format(subject, status).replaceAll("{p}", helpPrefix())
       );
@@ -407,7 +410,7 @@ Module(
             };
           }
 
-          const { subject } = await message.client.groupMetadata(message.jid);
+          const subject = await groupName(message);
 
           return await message.sendReply(
             Lang.ANTILINK_STATUS_STATUS_MODE_TYPE.format(subject, settings.enabled ? Lang.ENABLED : Lang.DISABLED, settings.mode?.toUpperCase() || Lang.MODE_DELETE, settings.isWhitelist ? Lang.WHITELIST : Lang.BLACKLIST, settings.isWhitelist ? Lang.ALLOWED_WORD : Lang.BLOCKED_WORD, settings.isWhitelist
@@ -581,7 +584,7 @@ Module(
 
         case "status":
         default: {
-          const { subject } = await message.client.groupMetadata(message.jid);
+          const subject = await groupName(message);
           const shown = conf || { enabled: false, postEnabled: false, action: "delete", replyEnabled: false };
           return await message.sendReply(
             Lang.ANTI_STATUS_USE_HELP_FOR.format(subject, statusSummary(shown), name)
@@ -708,7 +711,7 @@ Module(
           jids.includes(message.jid) || antiwordWarn.includes(message.jid)
             ? "on"
             : "off";
-        var { subject } = await message.client.groupMetadata(message.jid);
+        const subject = await groupName(message);
         const p = helpPrefix();
         return await message.sendReply(
           Lang.ANTIWORD_MENU_OF_ANTIWORD_IS.format(subject, status).replaceAll("{p}", helpPrefix())

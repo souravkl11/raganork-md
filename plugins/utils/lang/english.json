@@ -1548,6 +1548,7 @@
       "NOT_ON_WA": "_+{} is not on WhatsApp._",
       "NO_LID": "_This session can't place calls yet. Reconnect the bot and try again._",
       "SELF": "_You can't call your own number._",
+      "UNAVAILABLE": "_Calls will not work on this server because it lacks the required resources._",
       "FAILED": "_Couldn't place the call: {}_",
       "BAD_AUDIO": "_Couldn't read that audio._",
       "BAD_VIDEO": "_Couldn't read that video._",

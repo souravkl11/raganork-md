@@ -88,9 +88,13 @@ function aiCall({ message, bot, call, target, task, calling, sentKey }) {
       recorded += pcm.length;
     });
     setTimeout(async () => {
-      if (call.ended || (await screen.start()) || !screen.error) return;
-      await message.sendReply(Lang.AI_FAILED.format(screen.error));
-      await call.hangup();
+      try {
+        if (call.ended || (await screen.start()) || !screen.error) return;
+        await call.hangup();
+        await message.sendReply(Lang.AI_FAILED.format(screen.error));
+      } catch (err) {
+        config.logger.warn({ err }, "ai call could not be started");
+      }
     }, 1000);
   });
 
@@ -126,8 +130,7 @@ Module(
     const manager = callsFor(bot);
     const arg = (match[1] || "").trim();
 
-    
-    if (/^help$/i.test(arg) || (!arg && !message.reply_message)) return await message.sendReply(p(Lang.HELP));
+    if (/^help$/i.test(arg)) return await message.sendReply(p(Lang.HELP));
 
     if (/^(end|stop|hangup)$/i.test(arg)) {
       const calls = manager.active();
@@ -135,6 +138,9 @@ Module(
       await Promise.all(calls.map((c) => c.hangup()));
       return await message.sendReply(Lang.HUNG_UP.format(calls.length));
     }
+
+    if (!(await manager.available())) return await message.sendReply(Lang.UNAVAILABLE);
+    if (!arg && !message.reply_message) return await message.sendReply(p(Lang.HELP));
 
     const ai = arg.match(/^(.*?)(?:^|\s)ai(?:\s+(.*))?$/is);
     const target = pickTarget(message, ai ? ai[1] : arg);
@@ -168,6 +174,7 @@ Module(
       call = await manager.call(target, { video: isVideo });
     } catch (err) {
       const reasons = {
+        UNAVAILABLE: Lang.UNAVAILABLE,
         NOT_ON_WA: Lang.NOT_ON_WA.format(display(target)),
         BAD_TARGET: p(Lang.NO_TARGET),
         NO_LID: Lang.NO_LID,
@@ -177,13 +184,17 @@ Module(
       return await message.sendReply(reasons[err.code] || Lang.FAILED.format(err.message));
     }
     let status = (isVideo ? Lang.CALLING_VIDEO : Lang.CALLING).format(display(target));
-    const sent = await message.sendReply(status);
-    if (task) return aiCall({ message, bot, call, target, task, calling: status, sentKey: sent.key });
+    const sending = message.sendReply(status);
+    const sentKey = sending.then((sent) => sent.key);
+    if (task) {
+      aiCall({ message, bot, call, target, task, calling: status, sentKey });
+      return await sentKey;
+    }
     const sentAt = Date.now();
     let edits = Promise.resolve();
     const show = (text) => {
       edits = edits
-        .then(() => message.edit(text, message.jid, sent.key))
+        .then(async () => message.edit(text, message.jid, await sentKey))
         .then(
           () => true,
           (err) => (config.logger.warn({ err }, "call status could not be edited"), false),
@@ -246,14 +257,16 @@ Module(
       await message.client.sendMessage(to, { audio: voice, mimetype: "audio/ogg; codecs=opus", ptt: true });
     });
 
-    if (!isVideo) return;
     // the phone rings while the video is encoded
-    prepared = prepareVideo(source).catch(async (err) => {
-      config.logger.warn({ err }, "call video could not be encoded");
-      await call.hangup();
-      await message.sendReply(Lang.BAD_VIDEO);
-      return null;
-    });
+    if (isVideo) {
+      prepared = prepareVideo(source).catch(async (err) => {
+        config.logger.warn({ err }, "call video could not be encoded");
+        await call.hangup();
+        await message.sendReply(Lang.BAD_VIDEO);
+        return null;
+      });
+    }
+    await sentKey;
   },
 );
 

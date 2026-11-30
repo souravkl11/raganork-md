@@ -4,7 +4,7 @@
 // License with additional terms. See the LICENSE and NOTICE files.
 
 const config = require("../../../config");
-const { getFullMessage } = require("../../store");
+const { getFullMessage, getGroupName } = require("../../store");
 const { ownerTarget } = require("../../identity");
 const { forwardMessage } = require("./forward");
 const { isOwnStatus } = require("../../pipeline/middleware/receipts");
@@ -79,9 +79,7 @@ async function handleAntiDelete(bot, update) {
     if (isStatus) {
       chatLabel = "Status";
     } else if (!sameChat && isGroup) {
-      try {
-        chatLabel = (await bot.sock.groupMetadata(remoteJid)).subject;
-      } catch (_) {}
+      chatLabel = (await getGroupName(bot.sock, remoteJid)) || chatLabel;
     } else if (!sameChat && recovered.pushName) {
       chatLabel = `${recovered.pushName} (${chatLabel})`;
     }

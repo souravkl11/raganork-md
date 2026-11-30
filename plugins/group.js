@@ -893,22 +893,21 @@ Module(
       if (!recentChats.length) {
         return await message.sendReply(Lang.NO_RECENT_CHATS_FOUND);
       }
-      let allGroups = {};
-      try {
-        allGroups = await message.client.groupFetchAllParticipating();
-      } catch (error) {
-        console.error("Error fetching group data:", error);
+      const unnamed = recentChats.filter((c) => c.type === "group" && !c.name);
+      if (unnamed.length) {
+        try {
+          const allGroups = await message.client.groupFetchAllParticipating();
+          for (const chat of unnamed) chat.name = allGroups[chat.jid]?.subject;
+        } catch (error) {
+          console.error("Error fetching group data:", error);
+        }
       }
       let _msg = Lang.RECENT_CHAT_JIDS_SHOWING_MOST.format(recentChats.length);
       for (let i = 0; i < recentChats.length; i++) {
         const chat = recentChats[i];
         const count = i + 1;
         const chatType = chat.type === "group" ? Lang.GROUP : Lang.PRIVATE;
-        let chatName = chat.name || Lang.UNKNOWN_NAME;
-        if (chat.type === "group" && allGroups[chat.jid]) {
-          chatName =
-            allGroups[chat.jid].subject || chat.name || Lang.UNKNOWN_GROUP;
-        }
+        const chatName = chat.name || Lang.UNKNOWN_NAME;
         const lastMessageTime = new Date(chat.lastMessageTime).toLocaleString();
         _msg += Lang.CHAT_LINE.format(count, chatType, chatName);
         _msg += Lang.JID.format(chat.jid);
@@ -922,11 +921,7 @@ Module(
           const chat = recentChats[i];
           const count = i + 1;
           const chatType = chat.type === "group" ? Lang.GROUP : Lang.PRIVATE;
-          let chatName = chat.name || Lang.UNKNOWN_NAME;
-          if (chat.type === "group" && allGroups[chat.jid]) {
-            chatName =
-              allGroups[chat.jid].subject || chat.name || Lang.UNKNOWN_GROUP;
-          }
+          const chatName = chat.name || Lang.UNKNOWN_NAME;
           const lastMessageTime = new Date(
             chat.lastMessageTime
           ).toLocaleString();

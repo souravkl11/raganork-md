@@ -1548,6 +1548,7 @@
       "NOT_ON_WA": "_+{} não está no WhatsApp._",
       "NO_LID": "_Esta sessão ainda não pode fazer ligações. Reconecte o bot e tente de novo._",
       "SELF": "_Você não pode ligar para o seu próprio número._",
+      "UNAVAILABLE": "_As chamadas não funcionarão neste servidor por falta de recursos._",
       "FAILED": "_Não foi possível fazer a ligação: {}_",
       "BAD_AUDIO": "_Não foi possível ler esse áudio._",
       "BAD_VIDEO": "_Não foi possível ler esse vídeo._",

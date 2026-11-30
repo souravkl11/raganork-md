@@ -204,6 +204,10 @@ class CallManager {
     return [...this.calls.values()].filter((c) => !c.ended);
   }
 
+  available() {
+    return media.available();
+  }
+
   _selfLid() {
     const me = this.sock?.authState?.creds?.me;
     const lid = me?.lid;
@@ -245,6 +249,7 @@ class CallManager {
   }
 
   async call(target, { video = false } = {}) {
+    if (!(await this.available())) throw codeError("UNAVAILABLE", "insufficient call resources");
     const { encodeSignedDeviceIdentity, generateMessageIDV2 } = await loadBaileys();
     const sock = this.sock;
     const self = this._selfLid();
@@ -375,6 +380,7 @@ class CallManager {
     if (act.attrs.is_call_ended === "1" || act.attrs.terminate_reason) return;
     const enc = S.child(act, "enc");
     if (!enc) return;
+    if (!(await this.available())) return;
 
     const callKey = await this._decryptCallKey(from, enc);
     const creator = act.attrs["call-creator"] || from;

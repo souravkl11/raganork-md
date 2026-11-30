@@ -1548,6 +1548,7 @@
       "NOT_ON_WA": "_+{} WhatsApp par nahi hai._",
       "NO_LID": "_Yeh session abhi call nahi kar sakta. Bot reconnect karke dobara try karo._",
       "SELF": "_Apne hi number ko call nahi kar sakte._",
+      "UNAVAILABLE": "_Resources ki kami ki wajah se is server par calls kaam nahi karengi._",
       "FAILED": "_Call nahi lag paya: {}_",
       "BAD_AUDIO": "_Yeh audio read nahi ho paya._",
       "BAD_VIDEO": "_Yeh video read nahi ho paya._",

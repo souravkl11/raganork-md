@@ -86,15 +86,17 @@ async function recordingToMp4(frames, audio) {
     const orientation = turns.indexOf(Math.max(...turns));
     const filters = [[], ["transpose=1"], ["hflip", "vflip"], ["transpose=2"]][orientation];
     filters.push("scale=640:640:force_original_aspect_ratio=decrease", "pad=ceil(iw/2)*2:ceil(ih/2)*2");
-    const late = audio?.pcm.length ? (frames[0].at - audio.at) / 1000 : 0;
+    const hasSound = audio?.pcm.length >= SAMPLE_RATE;
+    const late = hasSound ? (frames[0].at - audio.at) / 1000 : 0;
     if (late > 0.1) filters.push(`tpad=start_duration=${late.toFixed(2)}:start_mode=clone`);
 
     const mux = ffmpeg(video)
       .inputFormat("h264")
       .inputOptions([`-framerate ${fps.toFixed(3)}`]);
-    if (audio?.pcm.length >= SAMPLE_RATE) {
+    if (hasSound) {
       await fs.promises.writeFile(sound, pcmToWav(audio.pcm));
       mux.input(sound).audioCodec("aac").audioBitrate("64k");
+      if (late < -0.1) mux.audioFilters(`adelay=${Math.round(-late * 1000)}`);
     }
     mux
       .videoCodec("libx264")

@@ -101,11 +101,12 @@ function outgoingInstruction(profileName, task) {
 function liveMessage(sock, jid, text, sentKey) {
   const warn = (err) => logger.warn({ err: err?.message }, "could not update the call message");
   let latest = text;
-  let key = sentKey || null;
+  let key = null;
   let timer = null;
   let finished = false;
   let editedAt = Date.now();
-  let queue = key ? Promise.resolve() : sock.sendMessage(jid, { text }).then((sent) => (key = sent?.key), warn);
+  const first = sentKey ? Promise.resolve(sentKey) : sock.sendMessage(jid, { text }).then((sent) => sent?.key);
+  let queue = first.then((k) => (key = k), warn);
   const gap = () => Math.max(0, editedAt + EDIT_GAP_MS - Date.now());
 
   const write = (body, resend) => {

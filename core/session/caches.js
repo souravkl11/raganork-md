@@ -5,6 +5,9 @@
 
 const NodeCache = require("node-cache");
 const { logger } = require("../../config");
+const { saveGroupNames } = require("../store");
+
+const SUBJECT_STUB = 21; // WAMessageStubType.GROUP_CHANGE_SUBJECT
 
 // node-cache throws ECACHEFULL at maxKeys instead of evicting; this evicts oldest keys instead
 class SafeNodeCache extends NodeCache {
@@ -105,13 +108,26 @@ function createSessionCaches() {
 }
 
 function wireCacheEvents(bot) {
+  bot._on("groups.upsert", (groups) => saveGroupNames(groups));
+  bot._on("messages.upsert", ({ messages }) => {
+    saveGroupNames(
+      messages
+        .filter((m) => m.messageStubType === SUBJECT_STUB)
+        .map((m) => ({ id: m.key.remoteJid, subject: m.messageStubParameters?.[0] })),
+    );
+  });
+
   bot._on("groups.update", (updates) => {
+    saveGroupNames(updates.filter((u) => u.participants));
     for (const update of updates) {
-      if (update.id) {
+      if (update.id && update.participants) {
+        bot.groupCache.set(update.id, update);
+      } else if (update.id) {
         bot.sock
           .groupMetadata(update.id)
           .then((metadata) => {
             bot.groupCache.set(update.id, metadata);
+            saveGroupNames([metadata]);
             logger.debug(
               { session: bot.sessionId, jid: update.id },
               `Group metadata updated in cache`,

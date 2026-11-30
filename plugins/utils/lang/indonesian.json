@@ -1548,6 +1548,7 @@
       "NOT_ON_WA": "_+{} tidak ada di WhatsApp._",
       "NO_LID": "_Sesi ini belum bisa menelepon. Sambungkan ulang bot lalu coba lagi._",
       "SELF": "_Kamu tidak bisa menelepon nomormu sendiri._",
+      "UNAVAILABLE": "_Panggilan tidak akan berfungsi di server ini karena sumber daya tidak mencukupi._",
       "FAILED": "_Gagal menelepon: {}_",
       "BAD_AUDIO": "_Audio itu tidak bisa dibaca._",
       "BAD_VIDEO": "_Video itu tidak bisa dibaca._",

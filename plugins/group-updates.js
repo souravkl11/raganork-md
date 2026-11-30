@@ -30,6 +30,7 @@ async function isSuperAdmin(message, user = message.client.user.id) {
 const { Module } = require("../main");
 const config = require("../config");
 const { helpPrefix } = require("../core/plugins/registry");
+const { getGroupName } = require("../core/store");
 const { isBot } = require("../core/identity");
 const { isSudo } = require("../core/sudo");
 const { getString } = require("./utils/lang");
@@ -232,10 +233,7 @@ Module(
     let msg = "";
     for (const [index, row] of mute.entries()) {
       const temp = unmute.find((element) => element.chat === row.chat);
-      let subject = Lang.UNKNOWN_GROUP;
-      try {
-        subject = (await message.client.groupMetadata(row.chat)).subject;
-      } catch {}
+      const subject = (await getGroupName(message.client, row.chat)) || Lang.UNKNOWN_GROUP;
       msg += Lang.MUTE_ITEM.format(index + 1, subject, tConvert(row.time), tConvert(temp?.time || Lang.NOT_SET));
     }
     if (!msg) return await message.sendReply(Lang.NO_MUTES);

@@ -657,6 +657,29 @@ async function getFullMessage(messageKeyIdOnly) {
   }
 }
 
+async function saveGroupNames(groups) {
+  const names = new Map(groups.filter((g) => g.id && g.subject).map((g) => [g.id, g.subject]));
+  const rows = [...names].map(([jid, name]) => ({ jid, type: "group", name }));
+  if (!rows.length) return;
+  try {
+    await Chat.bulkCreate(rows, { updateOnDuplicate: ["name", "updatedAt"] });
+  } catch (error) {
+    logger.warn({ err: error }, "Failed to save group names");
+  }
+}
+
+async function getGroupName(sock, jid) {
+  const saved = await Chat.findByPk(jid).catch(() => null);
+  if (saved?.name) return saved.name;
+  try {
+    const { subject } = await sock.groupMetadata(jid);
+    await saveGroupNames([{ id: jid, subject }]);
+    return subject || null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchRecentChats(limit = 10) {
   try {
     const recentChats = await UserStats.findAll({
@@ -871,6 +894,8 @@ module.exports = {
   getFullMessage,
   reviveBuffers,
   fetchRecentChats,
+  saveGroupNames,
+  getGroupName,
   flushQueueOnShutdown,
   stopFlushTimer,
   getQueueLength: () => messageQueue.length,

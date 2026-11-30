@@ -6,17 +6,32 @@
 const { Worker } = require("worker_threads");
 const path = require("path");
 const { EventEmitter } = require("events");
+const { detect } = require("../platform");
+
+const requiresMlow = ["render", "koyeb", "railway"].includes(detect({ dir: "" }));
 
 class MediaEngine extends EventEmitter {
   constructor() {
     super();
     this.worker = null;
     this.ready = null;
+    this.unavailable = false;
+  }
+
+  async available() {
+    if (!requiresMlow) return true;
+    try {
+      await this.ensure();
+      return true;
+    } catch (err) {
+      if (this.unavailable) return false;
+      throw err;
+    }
   }
 
   ensure() {
-    if (this.worker) return this.ready;
-    const worker = new Worker(path.join(__dirname, "media-worker.js"));
+    if (this.worker || this.unavailable) return this.ready;
+    const worker = new Worker(path.join(__dirname, "media-worker.js"), { workerData: { requiresMlow } });
     this.worker = worker;
     this.ready = new Promise((resolve, reject) => {
       worker.on("message", (msg) => {
@@ -25,6 +40,11 @@ class MediaEngine extends EventEmitter {
             resolve();
             break;
           case "fatal":
+            reject(new Error(msg.msg));
+            break;
+          case "unavailable":
+            this.unavailable = true;
+            this.emit("log", "warn", `Calls unavailable: libmlow initialization failed (${msg.msg})`);
             reject(new Error(msg.msg));
             break;
           case "event":
@@ -50,6 +70,7 @@ class MediaEngine extends EventEmitter {
         this.emit("log", "error", `media worker: ${err.message}`);
       });
       worker.on("exit", (code) => {
+        reject(new Error(`media worker exited (${code})`));
         if (this.worker === worker) this.worker = null;
         this.emit("exit", code);
       });

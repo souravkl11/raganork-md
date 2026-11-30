@@ -7,6 +7,7 @@ const { Module } = require("../main");
 const config = require("../config");
 const { setVar, delVar } = require("./manage");
 const context = require("../core/context");
+const { getGroupName } = require("../core/store");
 const { isAndroidBrowser } = require("../core/session/socket-options");
 const { extractViewOnce } = require("./utils/viewonce");
 const { getString } = require("./utils/lang");
@@ -95,10 +96,11 @@ Module({ on: "text", fromMe: true }, async (m) => {
 
 async function forward(m, target, vv, msgId, origSender) {
   const sourceChat = m.jid;
+  const isGroup = sourceChat.endsWith("@g.us");
   const info = Lang.INFO.format(
     origSender.split("@")[0],
-    sourceChat.endsWith("@g.us") ? Lang.GROUP : "",
-    sourceChat.split("@")[0]
+    isGroup ? Lang.GROUP : "",
+    (isGroup && (await getGroupName(m.client, sourceChat))) || sourceChat.split("@")[0]
   );
 
   if (vv.isText) {
