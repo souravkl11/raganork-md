@@ -126,6 +126,9 @@ Module(
     const manager = callsFor(bot);
     const arg = (match[1] || "").trim();
 
+    
+    if (/^help$/i.test(arg) || (!arg && !message.reply_message)) return await message.sendReply(p(Lang.HELP));
+
     if (/^(end|stop|hangup)$/i.test(arg)) {
       const calls = manager.active();
       if (!calls.length) return await message.sendReply(Lang.NONE_ACTIVE);

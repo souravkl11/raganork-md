@@ -1537,6 +1537,7 @@
       "USAGE": ".call <number>\n.call (reply to someone)\n.call <number> (reply to an audio to play it)\n.call <number> (reply to a video to video call)\n.call <号码> ai <要说或要问的内容>\n.call end",
       "NO_TARGET": "_请提供号码、回复某人，或在对方的聊天中使用。例如：{p}call 919876543210_",
       "CALLING": "📞 _正在呼叫 +{}…_",
+      "HELP": "*📞 通话*\n\n用机器人给别人打电话。对方的声音会被录下并发到你自己的聊天。\n\n• `{p}call <号码>` - 拨打号码\n• `{p}call` (回复某人) - 给对方打电话\n• `{p}call <号码>` (回复一段音频) - 播放给对方\n• `{p}call <号码>` (回复一段视频) - 视频通话并播放，最长 2 分钟\n• `{p}call <号码> ai <要说或要问的内容>` - 由 AI 代你通话（需要 GEMINI_API_KEY）\n• `{p}call end` - 挂断\n\n_在对方的聊天中或回复对方时，ai 用法可以省略号码。_",
       "CALLING_VIDEO": "📹 _正在视频呼叫 +{}…_",
       "PICKED_UP": "✅ _+{} 已接听_",
       "CALL_ENDED": "📞 _通话结束 · {}_",

@@ -1542,6 +1542,7 @@
       "USAGE": ".call <number>\n.call (reply to someone)\n.call <number> (reply to an audio to play it)\n.call <number> (reply to a video to video call)\n.call <numara> ai <söylenecek veya sorulacak şey>\n.call end",
       "NO_TARGET": "_Bir numara ver, birine yanıt ver ya da onun sohbetinde kullan. Örnek: {p}call 919876543210_",
       "CALLING": "📞 _+{} aranıyor…_",
+      "HELP": "*📞 Arama*\n\nBot üzerinden birini arayın. Karşı tarafın sesi kaydedilip kendi sohbetinize gönderilir.\n\n• `{p}call <numara>` - bir numarayı ara\n• `{p}call` (birine yanıt vererek) - o kişiyi ara\n• `{p}call <numara>` (bir sese yanıt vererek) - sesi ona dinlet\n• `{p}call <numara>` (bir videoya yanıt vererek) - görüntülü arayıp oynat, en fazla 2 dakika\n• `{p}call <numara> ai <söylenecek veya sorulacak şey>` - konuşmayı yapay zeka yapar (GEMINI_API_KEY gerekir)\n• `{p}call end` - aramayı bitir\n\n_Kişinin sohbetinde veya ona yanıt verirken ai biçiminde numara yazılmayabilir._",
       "CALLING_VIDEO": "📹 _+{} görüntülü aranıyor…_",
       "PICKED_UP": "✅ _+{} aramayı açtı_",
       "CALL_ENDED": "📞 _Arama sona erdi · {}_",

@@ -1537,6 +1537,7 @@
       "USAGE": ".call <number>\n.call (reply to someone)\n.call <number> (reply to an audio to play it)\n.call <number> (reply to a video to video call)\n.call <nomor> ai <yang harus dikatakan atau ditanyakan>\n.call end",
       "NO_TARGET": "_Berikan nomor, balas seseorang, atau gunakan di chat mereka. Contoh: {p}call 919876543210_",
       "CALLING": "📞 _Menelepon +{}…_",
+      "HELP": "*📞 Panggilan*\n\nTelepon seseorang lewat bot. Suara mereka direkam dan dikirim ke chat kamu sendiri.\n\n• `{p}call <nomor>` - telepon nomor\n• `{p}call` (balas seseorang) - telepon orang itu\n• `{p}call <nomor>` (balas audio) - putar audionya\n• `{p}call <nomor>` (balas video) - panggilan video yang memutarnya, maksimal 2 menit\n• `{p}call <nomor> ai <yang dikatakan atau ditanyakan>` - AI yang berbicara (perlu GEMINI_API_KEY)\n• `{p}call end` - tutup panggilan\n\n_Di chat orangnya atau saat membalasnya, nomor boleh dikosongkan pada bentuk ai._",
       "CALLING_VIDEO": "📹 _Panggilan video ke +{}…_",
       "PICKED_UP": "✅ _+{} menjawab_",
       "CALL_ENDED": "📞 _Panggilan berakhir · {}_",

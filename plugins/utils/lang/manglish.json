@@ -1538,6 +1538,7 @@
       "USAGE": ".call <number>\n.call (reply to someone)\n.call <number> (reply to an audio to play it)\n.call <number> (reply to a video to video call)\n.call <number> ai <parayanda allenkil chodikkanda karyam>\n.call end",
       "NO_TARGET": "_Oru number kodukku, aareyenkilum reply cheyyu, allenkil avarude chat il use cheyyu. Udaharanam: {p}call 919876543210_",
       "CALLING": "📞 _+{} ne vilikkunnu…_",
+      "HELP": "*📞 Call*\n\nBot vazhi aareyenkilum vilikkam. Avarude side record cheythu ningalude chat-il ayakkum.\n\n• `{p}call <number>` - number-il vilikkan\n• `{p}call` (aarkenkilum reply cheythu) - avare vilikkan\n• `{p}call <number>` (audio-kku reply cheythu) - athu avare kelppikkan\n• `{p}call <number>` (video-kku reply cheythu) - video call cheythu play cheyyum, 2 minute vare\n• `{p}call <number> ai <parayanda allenkil chodikkanda karyam>` - AI samsarikkum (GEMINI_API_KEY venam)\n• `{p}call end` - call cut cheyyan\n\n_Avarude chat-il allenkil avarkku reply cheyyumbol ai form-il number venda._",
       "CALLING_VIDEO": "📹 _+{} ne video call cheyyunnu…_",
       "PICKED_UP": "✅ _+{} call eduthu_",
       "CALL_ENDED": "📞 _Call kazhinju · {}_",

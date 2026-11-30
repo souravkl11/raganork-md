@@ -1537,6 +1537,7 @@
       "USAGE": ".call <number>\n.call (reply to someone)\n.call <number> (reply to an audio to play it)\n.call <number> (reply to a video to video call)\n.call <number> ai <kya bolna ya poochna hai>\n.call end",
       "NO_TARGET": "_Number do, kisi ko reply karo, ya unki chat mein use karo. Example: {p}call 919876543210_",
       "CALLING": "📞 _+{} ko call ho raha hai…_",
+      "HELP": "*📞 Call*\n\nBot se kisi ko call karo. Unki side record hokar aapki apni chat mein aati hai.\n\n• `{p}call <number>` - number pe call karo\n• `{p}call` (kisi ko reply karke) - unhe call karo\n• `{p}call <number>` (audio ko reply karke) - unhe audio sunao\n• `{p}call <number>` (video ko reply karke) - video call karke chalao, 2 minute tak\n• `{p}call <number> ai <kya bolna ya poochna hai>` - AI baat karega (GEMINI_API_KEY chahiye)\n• `{p}call end` - call kaato\n\n_Unki chat mein ya unhe reply karte waqt ai wale form mein number chhod sakte ho._",
       "CALLING_VIDEO": "📹 _+{} ko video call ho raha hai…_",
       "PICKED_UP": "✅ _+{} ne call utha liya_",
       "CALL_ENDED": "📞 _Call khatam · {}_",

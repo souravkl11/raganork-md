@@ -1537,6 +1537,7 @@
       "USAGE": ".call <number>\n.call (reply to someone)\n.call <number> (reply to an audio to play it)\n.call <number> (reply to a video to video call)\n.call <número> ai <qué decir o preguntar>\n.call end",
       "NO_TARGET": "_Indica un número, responde a alguien o úsalo en su chat. Ejemplo: {p}call 919876543210_",
       "CALLING": "📞 _Llamando a +{}…_",
+      "HELP": "*📞 Llamada*\n\nLlama a alguien desde el bot. Su voz se graba y se envía a tu propio chat.\n\n• `{p}call <número>` - llamar a un número\n• `{p}call` (respondiendo a alguien) - llamar a esa persona\n• `{p}call <número>` (respondiendo a un audio) - reproducírselo\n• `{p}call <número>` (respondiendo a un video) - videollamada que lo reproduce, hasta 2 minutos\n• `{p}call <número> ai <qué decir o preguntar>` - una IA habla (necesita GEMINI_API_KEY)\n• `{p}call end` - colgar\n\n_En su chat o respondiéndole, el número se puede omitir en la forma ai._",
       "CALLING_VIDEO": "📹 _Videollamando a +{}…_",
       "PICKED_UP": "✅ _+{} contestó_",
       "CALL_ENDED": "📞 _Llamada finalizada · {}_",
