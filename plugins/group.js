@@ -12,12 +12,13 @@ const {
   mentionjid,
   groupAdminGuard,
   accountKey,
+  kickMember,
 } = require("./utils");
 const config = require("../config");
 const { Module } = require("../main");
 const { getFullMessage, fetchRecentChats } = require("../core/store");
 const { helpPrefix } = require("../core/plugins/registry");
-const { isOwner, isBot } = require("../core/identity");
+const { isOwner, isBot, adminAccessFor } = require("../core/identity");
 const context = require("../core/context");
 
 const MAX_MUTE_MINUTES = 7 * 24 * 60;
@@ -50,12 +51,8 @@ function startKick(message, userIds, subject) {
       for (const id of userIds) {
         await wait(1000);
         if (run.stop) break;
-        try {
-          await client.groupParticipantsUpdate(jid, [id], "remove");
-          removed++;
-        } catch (error) {
-          console.error(`Failed to remove ${id} from ${subject}:`, error.message);
-        }
+        if (await kickMember(client, jid, id)) removed++;
+        else console.error(`Failed to remove ${id} from ${subject}`);
       }
     } finally {
       kickRuns.delete(key);
@@ -124,6 +121,7 @@ Module(
 Module(
   {
     pattern: "kick ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.KICK_DESC,
     use: "group",
@@ -174,11 +172,12 @@ Module(
     if (!user) return await message.sendReply(Lang.NEED_USER);
     if (isBot(user, message.client) || isOwner(user, message.client))
       return await message.sendReply(Lang.I_WONT_REMOVE_THE_BOT);
+    if (!(await kickMember(message.client, message.jid, user)))
+      return await message.sendReply(Lang.KICK_FAILED);
     await message.client.sendMessage(message.jid, {
       text: mentionjid(user) + Lang.KICKED,
       mentions: [user],
     });
-    await message.client.groupParticipantsUpdate(message.jid, [user], "remove");
   }
 );
 Module(
@@ -219,6 +218,7 @@ Module(
 Module(
   {
     pattern: "promote ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.PROMOTE_DESC,
@@ -228,16 +228,23 @@ Module(
     if (!(await groupAdminGuard(message, { botAdmin: true }))) return;
     const user = message.mention?.[0] || message.reply_message?.jid;
     if (!user) return await message.sendReply(Lang.NEED_USER);
+    const [result] = await message.client.groupParticipantsUpdate(
+      message.jid,
+      [user],
+      "promote"
+    );
+    if (result?.status !== "200")
+      return await message.sendReply(Lang.PROMOTE_FAILED);
     await message.client.sendMessage(message.jid, {
       text: mentionjid(user) + Lang.PROMOTED,
       mentions: [user],
     });
-    await message.client.groupParticipantsUpdate(message.jid, [user], "promote");
   }
 );
 Module(
   {
     pattern: "requests ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     usage: Lang.REQUESTS_APPROVE_ALL_OR_REJECT,
@@ -402,6 +409,7 @@ Module(
 Module(
   {
     pattern: "demote ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.DEMOTE_DESC,
@@ -411,16 +419,23 @@ Module(
     if (!(await groupAdminGuard(message, { botAdmin: true }))) return;
     const user = message.mention?.[0] || message.reply_message?.jid;
     if (!user) return await message.sendReply(Lang.NEED_USER);
+    const [result] = await message.client.groupParticipantsUpdate(
+      message.jid,
+      [user],
+      "demote"
+    );
+    if (result?.status !== "200")
+      return await message.sendReply(Lang.DEMOTE_FAILED);
     await message.client.sendMessage(message.jid, {
       text: mentionjid(user) + Lang.DEMOTED,
       mentions: [user],
     });
-    await message.client.groupParticipantsUpdate(message.jid, [user], "demote");
   }
 );
 Module(
   {
     pattern: "mute ?(.*)",
+    adminOnly: true,
     use: "group",
     fromMe: false,
     desc: Lang.MUTE_DESC,
@@ -467,6 +482,7 @@ Module(
 Module(
   {
     pattern: "unmute",
+    adminOnly: true,
     use: "group",
     fromMe: false,
     desc: Lang.UNMUTE_DESC,
@@ -490,7 +506,7 @@ Module(
   async (message) => {
     if (message.isGroup) {
       let adminAccesValidated =
-        config.ADMIN_ACCESS && message.isGroup
+        adminAccessFor(message.jid) && message.isGroup
           ? await isAdmin(message, message.sender)
           : false;
       if (message.fromOwner || adminAccesValidated) {
@@ -506,6 +522,7 @@ Module(
 Module(
   {
     pattern: "invite",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.INVITE_DESC,
@@ -527,6 +544,7 @@ Module(
 Module(
   {
     pattern: "revoke",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.REVOKE_DESC,
@@ -541,6 +559,7 @@ Module(
 Module(
   {
     pattern: "glock ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.CHANGE_GROUP_SETTINGS_TO_ALLOW,
@@ -554,6 +573,7 @@ Module(
 Module(
   {
     pattern: "gunlock ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.CHANGE_GROUP_SETTINGS_TO_ALLOW_2,
@@ -567,6 +587,7 @@ Module(
 Module(
   {
     pattern: "gname ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.CHANGE_GROUP_SUBJECT,
@@ -588,6 +609,7 @@ Module(
 Module(
   {
     pattern: "gdesc ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.CHANGE_GROUP_DESCRIPTION,
@@ -614,7 +636,7 @@ async function mayReadGroups(message, jids) {
   if (message.fromOwner) return true;
   const adminAccess =
     message.isGroup &&
-    config.ADMIN_ACCESS &&
+    adminAccessFor(message.jid) &&
     (await isAdmin(message, message.sender));
   if (!adminAccess) return false;
   if (jids.some((jid) => jid !== message.jid)) {
@@ -627,6 +649,7 @@ async function mayReadGroups(message, jids) {
 Module(
   {
     pattern: "common ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.GET_COMMON_PARTICIPANTS_IN_TWO,
@@ -644,9 +667,9 @@ Module(
       if (!(await mayReadGroups(message, [other]))) return;
       const g1 = await message.client.groupMetadata(other);
       const g2 = await message.client.groupMetadata(message.jid);
-      const common = g1.participants.filter(
+      const common = g2.participants.filter(
         (member) =>
-          g2.participants.some(({ id }) => id === member.id) &&
+          g1.participants.some(({ id }) => id === member.id) &&
           !isProtected(member, message.client)
       );
       if (!common.length)
@@ -711,6 +734,7 @@ Module(
 Module(
   {
     pattern: "tag(all|admin)? ?(.*)?",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.TAGALL_DESC,
     use: "group",
@@ -725,7 +749,7 @@ Module(
       if (message.fromOwner) await message.sendReply(Lang.GROUP_COMMAND);
       return;
     }
-    const adminAccessValidated = config.ADMIN_ACCESS
+    const adminAccessValidated = adminAccessFor(message.jid)
       ? await isAdmin(message, message.sender)
       : false;
     if (!(message.fromOwner || adminAccessValidated)) return;
@@ -739,7 +763,7 @@ Module(
       );
     }
     const isTagAdmin = match[1]?.includes("admin");
-    const isTagAll = match[1]?.includes("all");
+    const isTagAll = match[1]?.includes("all") || (!!groupJidMatch && !match[2].replace(groupJidMatch[1], "").trim());
     const isReply = !!message.reply_message;
     const customText = match[2]?.trim();
     const hasCustomText = customText && !customText.match(/(\d+@g\.us)/);
@@ -861,7 +885,7 @@ Module(
           chatIndex < groups.length &&
           chatIndex - msgIndex * chunkSize < chunkSize
         ) {
-          const jid = groups[chatIndex - msgIndex * chunkSize];
+          const jid = groups[chatIndex];
           if (!jid) break;
           const count = chatIndex + 1;
           const groupData = allGroups[jid];
@@ -980,6 +1004,7 @@ Module(
 Module(
   {
     pattern: "gpp ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "owner",
     desc: Lang.CHANGE_GET_GROUP_ICON_FULL,
@@ -1006,6 +1031,7 @@ Module(
 Module(
   {
     pattern: "gstatus ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
     desc: Lang.POST_A_GROUP_STATUS_UPDATE,
@@ -1030,14 +1056,11 @@ Module(
     if (hasTargetJid && !message.fromOwner) return;
 
     let adminAccesValidated = false;
-    if (message.isGroup && config.ADMIN_ACCESS) {
+    if (message.isGroup && adminAccessFor(message.jid)) {
       adminAccesValidated = await isAdmin(message, message.sender);
     }
 
     if (!(message.fromOwner || adminAccesValidated)) return;
-
-    // var admin = await isAdmin(message);
-    // if (!admin) return await message.sendReply(Lang.NOT_ADMIN);
 
     if (typeof message.sendGroupStatus !== "function") {
       return await message.sendReply(Lang.GROUP_STATUS_IS_NOT_SUPPORTED);

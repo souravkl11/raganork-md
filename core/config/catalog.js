@@ -61,7 +61,7 @@ const CATEGORIES = [
   {
     name: "Groups",
     items: [
-      { key: "ADMIN_ACCESS", title: "Admin sudo", kind: "bool", desc: "group admins can use group commands" },
+      { key: "ADMIN_ACCESS", title: "Admin sudo", kind: "bool", desc: "group admins can use group commands in every group; override one group with .adminaccess" },
       {
         key: "ANTI_DELETE",
         title: "Anti delete",

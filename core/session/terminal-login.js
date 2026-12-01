@@ -13,7 +13,6 @@ const isLocalSession = (sessionId) =>
 const cleanNumber = (raw) => String(raw || "").replace(/\D/g, "");
 const isValidNumber = (digits) => digits.length >= 7 && digits.length <= 15;
 
-// comma-separated, one per "pair" session in SESSION order
 function pairingNumberFor(sessionId, env = process.env) {
   const numbers = String(env.PAIRING_NUMBER || "")
     .split(",")

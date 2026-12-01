@@ -6,9 +6,11 @@
 const { Module } = require("../main");
 const {
   isAdmin,
+  kickMember,
   antilinkConfig,
   antiStatusMention,
   antiword,
+  oldAntiword,
   antibot,
   antispam,
   antipromote,
@@ -20,9 +22,11 @@ const {
   groupAdminGuard,
 } = require("./utils");
 const config = require("../config");
+const context = require("../core/context");
+const { botIds } = require("../core/identity");
 const { helpPrefix } = require("../core/plugins/registry");
 const badWords = require("./utils/badwords");
-const { setVar, containsDisallowedWords, listOf } = require("./manage");
+const { containsDisallowedWords, listOf } = require("./manage");
 const { isGroupStatusPost } = require("../core/session/features/status-stanza");
 const { debugOn } = require("../core/helpers");
 const { getGroupName } = require("../core/store");
@@ -34,6 +38,7 @@ const groupName = async (m) => (await getGroupName(m.client, m.jid)) || m.jid.sp
 Module(
   {
     pattern: "antibot ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.DETECTS_OTHER_BOTS_MESSAGES_AND,
     use: "group",
@@ -71,6 +76,7 @@ Module(
 Module(
   {
     pattern: "antispam ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.DETECTS_SPAM_MESSAGES_AND_KICKS,
     use: "group",
@@ -108,6 +114,7 @@ Module(
 Module(
   {
     pattern: "pdm ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.DETECTS_PROMOTE_DEMOTE_AND_SENDS,
     use: "group",
@@ -213,6 +220,7 @@ Module(
 Module(
   {
     pattern: "antilink ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.ADVANCED_ANTILINK_SYSTEM_WITH_WARN,
     use: "group",
@@ -427,10 +435,6 @@ Module(
   }
 );
 
-// .antistatus: statuses aimed at this group, of two kinds, each with its own switch:
-//   mention  a member's own status that mentions the group  (row.enabled, the original column)
-//   post     a status posted to the group itself            (row.postEnabled)
-// the status is always deleted; the shared action decides what happens to the member.
 const STATUS_ACTIONS = {
   delete: Lang.ACTION_DELETE,
   warn: Lang.DELETE_THE_STATUS_AND_WARN,
@@ -477,6 +481,7 @@ const statusSummary = (conf) =>
 Module(
   {
     pattern: "antistatus(?: |$)(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.DELETES_STATUSES_THAT_MENTION_THIS,
     use: "group",
@@ -497,6 +502,8 @@ Module(
     };
 
     let conf = await antiStatusMention.get(message.jid);
+    // the model defaults mention on, so a first write must say off
+    const base = () => (conf ? {} : { enabled: false, postEnabled: false });
 
     try {
       switch (command) {
@@ -520,7 +527,7 @@ Module(
             );
           }
           if (toggle === "on" && (await needBotAdmin())) return;
-          conf = await antiStatusMention.set(message.jid, { [kind.field]: toggle === "on", ...by });
+          conf = await antiStatusMention.set(message.jid, { ...base(), [kind.field]: toggle === "on", ...by });
           return await message.sendReply(
             Lang.TURNED.format(kind.label, toggle === "on" ? Lang.ON_UPPER : Lang.OFF_UPPER, statusSummary(conf))
           );
@@ -535,7 +542,7 @@ Module(
             );
           }
           if (await needBotAdmin()) return;
-          conf = await antiStatusMention.set(message.jid, { action, ...by });
+          conf = await antiStatusMention.set(message.jid, { ...base(), action, ...by });
           return await message.sendReply(
             Lang.ACTION_SET_TO_WILL.format(action.toUpperCase(), STATUS_ACTIONS[action], (!conf.enabled && !conf.postEnabled ? Lang.ANTI_STATUS_IS_STILL_OFF.format(name) : ""))
           );
@@ -548,7 +555,7 @@ Module(
               Lang.SEND_A_MESSAGE_IN_THE.format(name, conf?.replyEnabled ? Lang.ON_LOWER : Lang.OFF_LOWER)
             );
           }
-          conf = await antiStatusMention.set(message.jid, { replyEnabled: toggle === "on", ...by });
+          conf = await antiStatusMention.set(message.jid, { ...base(), replyEnabled: toggle === "on", ...by });
           return await message.sendReply(Lang.REPLY_TURNED.format(toggle === "on" ? Lang.ON_UPPER : Lang.OFF_UPPER));
         }
 
@@ -560,10 +567,11 @@ Module(
             );
           }
           if (["reset", "default"].includes(value.toLowerCase())) {
-            await antiStatusMention.set(message.jid, { customMessage: null, ...by });
+            await antiStatusMention.set(message.jid, { ...base(), customMessage: null, ...by });
             return await message.sendReply(Lang.REPLY_TEXT_RESET_TO_THE);
           }
           conf = await antiStatusMention.set(message.jid, {
+            ...base(),
             customMessage: value,
             replyEnabled: true,
             ...by,
@@ -641,15 +649,10 @@ Module(
     const notice = (conf.customMessage || kind.defaultReply).replace(/@user/gi, `@${number}`);
     const action = statusAction(conf.action);
     if (action === "warn") {
-      // warnMember sends the notice with the warn count, and kicks at the limit
       return await warnMember(message, poster, kind.warnReason, notice);
     }
-    if (action === "kick") {
-      try {
-        await message.client.groupParticipantsUpdate(message.jid, [poster], "remove");
-      } catch (error) {
-        console.error("Anti status kick error:", error);
-      }
+    if (action === "kick" && !(await kickMember(message.client, message.jid, poster))) {
+      console.error("Anti status kick failed", message.jid, poster);
     }
     if (conf.replyEnabled) {
       await message.sendMessage(notice, "text", { mentions: [poster] });
@@ -657,97 +660,69 @@ Module(
   }
 );
 
+const antiwordMigrations = new Map();
+
+async function migrateAntiword(jid) {
+  const setting = await antiword.get(jid);
+  if (setting) return setting;
+
+  const warn = listOf(config.ANTIWORD_WARN).includes(jid);
+  if (!warn && !(await oldAntiword.get()).some((row) => row.jid === jid)) return null;
+  return antiword.set(jid, { enabled: true, mode: warn ? "warn" : "kick" });
+}
+
+function getAntiword(jid) {
+  const key = `${context.accountId()}:${jid}`;
+  if (!antiwordMigrations.has(key)) {
+    const pending = migrateAntiword(jid).finally(() => antiwordMigrations.delete(key));
+    antiwordMigrations.set(key, pending);
+  }
+  return antiwordMigrations.get(key);
+}
+
 Module(
   {
     pattern: "antiword ?(.*)",
+    adminOnly: true,
     fromMe: false,
-    desc: Lang.ACTIVATES_ANTIWORD_KICKS_IF_USER,
+    desc: Lang.ANTIWORD_DESC,
     use: "group",
   },
   async (message, match) => {
-    if (await groupAdminGuard(message)) {
-      match[1] = match[1] ? match[1].toLowerCase() : "";
-      var db = await antiword.get();
-      const jids = [];
-      db.map((data) => {
-        jids.push(data.jid);
-      });
-      var antiwordWarn = listOf(config.ANTIWORD_WARN);
-      if (match[1].includes("warn")) {
-        if (match[1].endsWith("on")) {
-          if (!(await isAdmin(message)))
-            return await message.sendReply(Lang.IM_NOT_AN_ADMIN);
-          if (!antiwordWarn.includes(message.jid)) {
-            antiwordWarn.push(message.jid);
-            await setVar("ANTIWORD_WARN", antiwordWarn.join(","), false);
-          }
-          return await message.sendReply(
-            Lang.ANTIWORD_WARN_HAS_BEEN_ACTIVATED
-          );
-        }
-        if (match[1].endsWith("off")) {
-          if (!(await isAdmin(message)))
-            return await message.sendReply(Lang.IM_NOT_AN_ADMIN);
-          if (antiwordWarn.includes(message.jid)) {
-            await message.sendReply(Lang.ANTIWORD_WARN_DEACTIVATED);
-            return await setVar(
-              "ANTIWORD_WARN",
-              antiwordWarn.filter((x) => x != message.jid).join(","),
-              false
-            );
-          }
-        }
-      }
-      if (match[1] === "on") {
-        if (!(await isAdmin(message)))
-          return await message.sendReply(Lang.IM_NOT_AN_ADMIN);
-        await antiword.set(message.jid);
-      }
-      if (match[1] === "off") {
-        await antiword.delete(message.jid);
-      }
-      if (match[1] !== "on" && match[1] !== "off") {
-        var status =
-          jids.includes(message.jid) || antiwordWarn.includes(message.jid)
-            ? "on"
-            : "off";
-        const subject = await groupName(message);
-        const p = helpPrefix();
-        return await message.sendReply(
-          Lang.ANTIWORD_MENU_OF_ANTIWORD_IS.format(subject, status).replaceAll("{p}", helpPrefix())
-        );
-      }
-      await message.sendReply(
-        match[1] === "on" ? Lang.ANTIWORD_ACTIVATED : Lang.ANTIWORD_TURNED_OFF
-      );
+    if (!(await groupAdminGuard(message))) return;
+    const setting = await getAntiword(message.jid);
+    const input = (match[1] || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const mode = input === "warn on" ? "warn" : input.match(/^mode (kick|warn|delete)$/)?.[1];
+    if (input === "off" || input === "warn off") {
+      await antiword.set(message.jid, { enabled: false });
+      return await message.sendReply(Lang.ANTIWORD_TURNED_OFF);
     }
+    if (input === "on" || mode) {
+      if (!(await isAdmin(message))) return await message.sendReply(Lang.IM_NOT_AN_ADMIN);
+      const updated = await antiword.set(message.jid, mode ? { enabled: true, mode } : { enabled: true });
+      return await message.sendReply(Lang.ANTIWORD_ACTIVATED.format(updated.mode));
+    }
+    const status = setting?.enabled ? setting.mode : Lang.OFF_LOWER;
+    const subject = await groupName(message);
+    return await message.sendReply(
+      Lang.ANTIWORD_MENU_OF_ANTIWORD_IS.format(subject, status).replaceAll("{p}", helpPrefix())
+    );
   }
 );
 
 async function warnMember(message, usr, reason, notice) {
   const warnLimit = parseInt(config.WARN || 4);
   try {
-    await setWarn(message.jid, usr, reason, message.client.user.id);
+    await setWarn(message.jid, usr, reason, botIds(message.client).lid);
     const { current, remaining, exceeded } = await getWarn(
       message.jid,
       usr,
       warnLimit
     );
     if (exceeded) {
-      try {
-        await message.client.groupParticipantsUpdate(message.jid, [usr], "remove");
-        await message.sendMessage(
-          Lang.ACTION_USER_KICKED_FOR_EXCEEDING.format(notice, current, warnLimit),
-          "text",
-          { mentions: [usr] }
-        );
-      } catch (kickError) {
-        await message.sendMessage(
-          Lang.WARNINGS_ERROR_FAILED_TO_KICK.format(notice, current, warnLimit),
-          "text",
-          { mentions: [usr] }
-        );
-      }
+      const kicked = await kickMember(message.client, message.jid, usr);
+      const reply = kicked ? Lang.ACTION_USER_KICKED_FOR_EXCEEDING : Lang.WARNINGS_ERROR_FAILED_TO_KICK;
+      await message.sendMessage(reply.format(notice, current, warnLimit), "text", { mentions: [usr] });
     } else {
       await message.sendMessage(
         Lang.WARNINGS_REMAINING.format(notice, current, warnLimit, remaining, remaining === 1
@@ -763,16 +738,25 @@ async function warnMember(message, usr, reason, notice) {
   }
 }
 
+function protectionText(message) {
+  const content = message.data?.message;
+  return message.message ||
+    content?.imageMessage?.caption ||
+    content?.videoMessage?.caption ||
+    content?.documentMessage?.caption ||
+    content?.documentWithCaptionMessage?.message?.documentMessage?.caption;
+}
+
 async function checkAntiword(message) {
-  if (!message.isGroup || !message.message) return false;
-  const warnMode = listOf(config.ANTIWORD_WARN).includes(message.jid);
-  if (!warnMode && !(await antiword.get()).some((d) => d.jid === message.jid))
-    return false;
+  const text = protectionText(message);
+  if (!message.isGroup || !text) return false;
+  const conf = await getAntiword(message.jid);
+  if (!conf?.enabled) return false;
 
   const setting = (config.ANTI_WORDS || "auto").trim();
   const auto = setting.toLowerCase() === "auto";
   const word = containsDisallowedWords(
-    message.message,
+    text,
     auto ? badWords : setting.split(","),
     { wholeWord: auto }
   );
@@ -782,18 +766,12 @@ async function checkAntiword(message) {
   if (!(await isAdmin(message))) return false;
 
   const notice = Lang.WORD_NOT_ALLOWED.format(word);
-  if (warnMode) {
+  if (conf.mode === "warn") {
     await warnMember(message, message.sender, Lang.REASON_WORD, notice);
   } else {
     await message.sendReply(notice);
-    try {
-      await message.client.groupParticipantsUpdate(
-        message.jid,
-        [message.sender],
-        "remove"
-      );
-    } catch (error) {
-      console.error("Antiword kick error:", error);
+    if (conf.mode === "kick" && !(await kickMember(message.client, message.jid, message.sender))) {
+      console.error("Antiword kick failed", message.jid, message.sender);
     }
   }
   try {
@@ -805,7 +783,7 @@ async function checkAntiword(message) {
 }
 
 async function checkAntilink(message) {
-  const foundLinks = linkDetector.detectLinks(message.message);
+  const foundLinks = linkDetector.detectLinks(protectionText(message));
   if (foundLinks.length === 0) return;
 
   const antilinkConf = await antilinkConfig.get(message.jid);
@@ -832,20 +810,9 @@ async function checkAntilink(message) {
   } else if (antilinkConf.mode === "warn") {
     await warnMember(message, usr, Lang.REASON_LINK, customMessage);
   } else if (antilinkConf.mode === "kick") {
-    try {
-      await message.client.groupParticipantsUpdate(message.jid, [usr], "remove");
-      await message.sendMessage(
-        Lang.ACTION_USER_KICKED_FOR_SENDING.format(customMessage),
-        "text",
-        { mentions: [usr] }
-      );
-    } catch (kickError) {
-      await message.sendMessage(
-        Lang.ERROR_FAILED_TO_KICK_USER.format(customMessage),
-        "text",
-        { mentions: [usr] }
-      );
-    }
+    const kicked = await kickMember(message.client, message.jid, usr);
+    const reply = kicked ? Lang.ACTION_USER_KICKED_FOR_SENDING : Lang.ERROR_FAILED_TO_KICK_USER;
+    await message.sendMessage(reply.format(customMessage), "text", { mentions: [usr] });
   }
 }
 
@@ -855,7 +822,6 @@ Module(
     fromMe: false,
   },
   async (message, match) => {
-    // antiword acting means the message is gone; otherwise antilink still gets its turn
     if (await checkAntiword(message)) return;
     await checkAntilink(message);
   }

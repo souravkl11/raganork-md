@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// kicks non-admin accounts that send with a known bot message id prefix
 const { antibot } = require("../../db/functions");
 const { inSpamScope } = require("./scope");
 

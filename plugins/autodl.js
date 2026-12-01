@@ -65,7 +65,6 @@ function detectPlatform(url) {
   return null;
 }
 
-// true when the dispatcher will run one of the download commands for this text
 function isAlreadyCommand(text) {
   const parsed = applyAlias(parseText(text));
   if (!parsed) return false;
@@ -211,7 +210,6 @@ async function downloadSpotify(message, url) {
   }
 }
 
-// one platform per message, in this order; for most only the first link is taken
 async function downloadLinks(message, text, platformGroups) {
   try {
     if (platformGroups.youtube) {
@@ -252,22 +250,40 @@ async function downloadLinks(message, text, platformGroups) {
   }
 }
 
+const chatList = (key) =>
+  String(config[key] || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+function autodlOn(chatJid) {
+  if (chatList("AUTODL_OFF").includes(chatJid)) return false;
+  const isGroup = chatJid.includes("@g.us");
+  return (
+    chatList("AUTODL").includes(chatJid) ||
+    (isGroup && config.AUTODL_ALL_GROUPS === "true") ||
+    (!isGroup && config.AUTODL_ALL_DMS === "true")
+  );
+}
+
+function captionText(message) {
+  const content = message.data?.message;
+  return (
+    content?.imageMessage?.caption ||
+    content?.videoMessage?.caption ||
+    content?.documentMessage?.caption ||
+    content?.documentWithCaptionMessage?.message?.documentMessage?.caption ||
+    ""
+  );
+}
+
 Module({ on: "text" }, async (message) => {
   try {
     if (message.fromBot) return;
     const chatJid = message.jid;
-    const isGroup = chatJid.includes("@g.us");
-    const enabled = String(config.AUTODL || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const autodlEnabledForChat =
-      enabled.includes(chatJid) ||
-      (isGroup && config.AUTODL_ALL_GROUPS === "true") ||
-      (!isGroup && config.AUTODL_ALL_DMS === "true");
-    if (!autodlEnabledForChat) return;
+    if (!autodlOn(chatJid)) return;
 
-    const text = message.text || "";
+    const text = message.text || captionText(message);
     if (isAlreadyCommand(text)) return;
 
     const platformGroups = {};
@@ -313,8 +329,7 @@ Module(
     };
 
     if (!input) {
-      const enabledList = readList();
-      const enabled = enabledList.includes(chatJid);
+      const enabled = autodlOn(chatJid);
       const globalGroups = config.AUTODL_ALL_GROUPS === "true";
       const globalDMs = config.AUTODL_ALL_DMS === "true";
 
@@ -342,6 +357,8 @@ Module(
         const enabledList = readList();
         if (!enabledList.includes(chatJid)) enabledList.push(chatJid);
         await setVar("AUTODL", enabledList.join(","));
+        const off = chatList("AUTODL_OFF");
+        if (off.includes(chatJid)) await setVar("AUTODL_OFF", off.filter((x) => x !== chatJid).join(","));
         return await say(Lang.ON_CHAT);
       }
     }
@@ -356,6 +373,7 @@ Module(
       } else {
         const enabledList = readList().filter((x) => x !== chatJid);
         await setVar("AUTODL", enabledList.join(","));
+        await setVar("AUTODL_OFF", [...new Set([...chatList("AUTODL_OFF"), chatJid])].join(","));
         return await say(Lang.OFF_CHAT);
       }
     }

@@ -30,7 +30,6 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const removeFiles = (...files) =>
   Promise.all(files.filter(Boolean).map((f) => fs.promises.unlink(f).catch(() => {})));
 
-// a URL typed by a user is fetched only if it is a public https address, unless the owner typed it
 async function fetchImage(url, fromUser) {
   if (!fromUser) return await getBuffer(url);
   if (!/^https:\/\//i.test(url)) throw new Error(Lang.HTTPS_ONLY);

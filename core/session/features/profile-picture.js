@@ -70,7 +70,6 @@ async function generateProfilePicture(mediaUpload) {
   }
 }
 
-// sets the bot's own picture, or another jid's when the bot may (group admin)
 async function setProfilePicture(bot, jid, content) {
   const { jidNormalizedUser } = await loadBaileys();
   if (!jid) {

@@ -283,7 +283,10 @@
       "REQUEST_ITEM": "*_{}. @{}_*\n  _• via: {}_\n  _• time: {}_\n\n",
       "ADD_RESULT": "_+{} {}_",
       "ADD_UNKNOWN_STATUS": "add nahi ho paya (status {})",
-      "UNKNOWN_LOWER": "anjaan"
+      "UNKNOWN_LOWER": "anjaan",
+      "KICK_FAILED": "_Us member ko remove nahi kar paye._",
+      "PROMOTE_FAILED": "_Us member ko promote nahi kar paye._",
+      "DEMOTE_FAILED": "_Us member ko demote nahi kar paye._"
     },
     "afk": {
       "AFK_DESC": "Aap AFK ho jaate ho - Away From Keyboard.",
@@ -625,7 +628,8 @@
       "MAKING_ALBUM_PDF": "_{} album images se PDF ban rahi hai..._",
       "SAVED": "*_Image successfully save ho gayi_*\n_*Total saved images: {}*_\n*_Saari images save karne ke baad result ke liye '{p}pdf get' use karo. Conversion ke baad images delete ho jayengi!_*",
       "NEED_IMAGE": "_PDF conversion ke liye image pe reply karo!_",
-      "NEED_REPLY": "_Image pe reply karo, ya more information ke liye \"{p}pdf help\" use karo._"
+      "NEED_REPLY": "_Image pe reply karo, ya more information ke liye \"{p}pdf help\" use karo._",
+      "BAD_IMAGE": "_Us image ko PDF ke liye convert nahi kar paye. Use JPEG ya PNG me bhejo._"
     },
     "update": {
       "DESC": "Bot updates check karta hai aur apply karta hai.",
@@ -852,7 +856,8 @@
       "CANCEL_BAD_ID": "_Sahi message ID batao_",
       "CANCELLED": "✅ *Scheduled message {} cancel ho gaya*",
       "NOT_FOUND": "❌ *Message nahi mila ya pehle hi send ho chuka hai*",
-      "CANCEL_FAILED": "_Scheduled message cancel nahi ho paya_"
+      "CANCEL_FAILED": "_Scheduled message cancel nahi ho paya_",
+      "UNSUPPORTED": "_Is type ka message schedule nahi ho sakta. Text, image, video, audio, document ya sticker ko reply karo._"
     },
     "welcome": {
       "STATUS_ENABLED": "✅ Chalu hai",
@@ -1358,7 +1363,14 @@
       "ALIAS_REMOVED": "_Alias `{p}{}` hata diya_",
       "ALIAS_NOT_FOUND": "_`{p}{}` koi alias nahi hai_",
       "ALIAS_BAD_NAME": "_Alias ek shabd hona chahiye, sirf letters aur numbers, 20 characters tak_",
-      "ALIAS_TAKEN": "_`{p}{}` pehle se ek command hai, dusra naam chuno_"
+      "ALIAS_TAKEN": "_`{p}{}` pehle se ek command hai, dusra naam chuno_",
+      "ADMINACCESS_DESC": "Is group mein admins ko admin commands use karne do",
+      "ADMINACCESS_GROUP_ONLY": "_Ise us group mein use karo jise badalna hai._",
+      "ADMINACCESS_STATUS": "_Yahan admin access: *{}* ({})_\n\n_{p}adminaccess on | off | reset_",
+      "ADMINACCESS_SET": "_Is group mein admin access ab *{}* hai._",
+      "ADMINACCESS_RESET": "_Yeh group phir se global setting follow karta hai (*{}*)._",
+      "ADMINACCESS_THIS_GROUP": "yeh group",
+      "ADMINACCESS_GLOBAL": "global setting"
     },
     "group_protect": {
       "DETECTS_OTHER_BOTS_MESSAGES_AND": "Doosre bots ke messages detect karke unhe kick karta hai.",
@@ -1419,11 +1431,9 @@
       "AN_ERROR_OCCURRED_WHILE_UPDATING_2": "_Anti status settings update karte waqt error aaya._",
       "OWNER_SUDO": "owner/sudo",
       "GROUP_ADMIN": "group admin",
-      "ACTIVATES_ANTIWORD_KICKS_IF_USER": "Antiword activate karta hai, user agar not allowed words bhejta hai to kick karta hai",
-      "ANTIWORD_WARN_HAS_BEEN_ACTIVATED": "_Is group mein antiword warn activate ho gaya!_",
-      "ANTIWORD_WARN_DEACTIVATED": "_Antiword warn band ho gaya!_",
-      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_{} ka antiword menu_\n\n_Antiword abhi *{}* hai_\n\n_Example: {p}antiword on/off_\n_{p}antiword warn on/off_\n\n_Custom words block karne ke liye `{p}setvar ANTI_WORDS=word1,word2` use karein, ya auto bad words detect karne ke liye `ANTI_WORDS=auto` set karein (ye pehle se default enabled hai!)_",
-      "ANTIWORD_ACTIVATED": "_Antiword activate ho gaya!_",
+      "ANTIWORD_DESC": "Mana kiye gaye words bhejne par user ko kick ya warn karta hai, ya message delete karta hai",
+      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_{} ka antiword menu_\n\n_Antiword abhi *{}* hai_\n\n_Example: {p}antiword on/off_\n_{p}antiword mode kick|warn|delete_\n_{p}antiword warn on/off_\n\n_Custom words block karne ke liye `{p}setvar ANTI_WORDS=word1,word2` use karein, ya auto bad words detect karne ke liye `ANTI_WORDS=auto` set karein (ye pehle se default enabled hai!)_",
+      "ANTIWORD_ACTIVATED": "_Antiword *{}* mode mein activate ho gaya!_",
       "ANTIWORD_TURNED_OFF": "_Antiword band ho gaya!_",
       "ACTION_USER_KICKED_FOR_EXCEEDING": "{}\n\n*Action:* Warning limit cross karne par user ko kick kiya gaya\n*Warnings:* {}/{}",
       "WARNINGS_ERROR_FAILED_TO_KICK": "{}\n\n*Warnings:* {}/{}\n*Error:* User ko kick nahi kar paye",
@@ -1573,6 +1583,12 @@
       "VOICEMAIL_GREETING_RESET": "_Voicemail greeting default par wapas aa gayi._",
       "VOICEMAIL_AI_ON": "_AI call screening on hai. Jo call tum nahi uthate, Gemini uthakar message leta hai aur summary bhejta hai. Call audio Google ko jaata hai._",
       "VOICEMAIL_AI_OFF": "_AI call screening off hai. Voicemail normal greeting use karega._",
+      "AI_VOICE_HELP": "_`{p}call voice` se AI voices ki list dekho. AI calls aur voicemail screening ke liye voice chunne ke liye `{p}call voice <naam>` use karo._",
+      "AI_VOICE_LIST": "*Abhi ki AI voice:* {}\n\n*♂️ Male voices*\n{}\n\n*♀️ Female voices*\n{}\n\nVoice badalne ke liye `{p}call voice <naam>` ya reset karne ke liye `{p}call voice default` use karo.",
+      "AI_VOICE_DEFAULT": "Gemini ki default voice",
+      "AI_VOICE_INVALID": "_Yeh voice nahi mili. Available naam dekhne ke liye `{p}call voice` use karo._",
+      "AI_VOICE_SET": "_AI calls aur voicemail screening mein *{}* voice use hogi._",
+      "AI_VOICE_RESET": "_AI calls aur voicemail screening mein Gemini ki default voice use hogi._",
       "VOICEMAIL_AI_NO_KEY": "_Pehle apni Gemini key set karo: {p}setvar GEMINI_API_KEY=your_api_key_",
       "VOICEMAIL_NOTE_CURRENT": "*Assistant ke instructions*\n\n{}\n\n_Hatane ke liye: {p}voicemail note off_",
       "VOICEMAIL_NOTE_EMPTY": "_Koi instruction set nahi hai. {p}voicemail note <instructions> se add karo_",

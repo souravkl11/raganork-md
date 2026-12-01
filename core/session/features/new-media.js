@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// senders for message types baileys can't build itself; the wire mapping lives in proto-ext.js
 const { loadBaileys, convertToOgg, toBuffer } = require("../../helpers");
 
 const DEFAULT_EMOJI = "🔊";
@@ -32,7 +31,6 @@ async function uploadStickerAudio(baileys, audio, opts) {
   return audioMessage;
 }
 
-// audio: media to upload, or an already uploaded audioMessage to reuse
 async function sendStickerAudio(sock, jid, sticker, audio, options = {}) {
   const baileys = await loadBaileys();
   const opts = uploadOpts(sock);
@@ -60,7 +58,6 @@ async function sendZap(sock, jid, media, type, options = {}) {
   return relay(sock, baileys, jid, { [key]: content[key] }, options);
 }
 
-// type: "text" | "image" | "video"; any inner message works, wa only rejects a spoiler inside a spoiler
 async function sendSpoiler(sock, jid, content, type, options = {}) {
   const baileys = await loadBaileys();
   const input = type === "text" ? { text: content } : { [type]: content, caption: options.caption };

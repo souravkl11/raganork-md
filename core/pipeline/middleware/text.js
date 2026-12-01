@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// fills env.text from the message (see normalize.extractText)
 const { extractText } = require("../normalize");
 
 module.exports = async function text(env, next) {

@@ -23,7 +23,6 @@ const { Module } = require("../main");
 const { getString } = require("./utils/lang");
 const Lang = getString("test");
 
-// dd/mm/yyyy or dd-mm-yyyy as a local date, null when it is not a real day
 function parseDate(text) {
   const parts = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/.exec(String(text).trim());
   if (!parts) return null;

@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// one db row per signal key; only changed keys are written
 const { WhatsappSession, WhatsappSessionKey, sequelize } = require("./database");
 const { logger } = require("../config");
 const { Op } = require("sequelize");
@@ -326,7 +325,6 @@ class CustomAuthState {
     this.sessionData.deletedKeys.add(keyName);
   }
 
-  // legacy file-map format ({ "creds.json": "...", "<key>.json": "..." })
   _parseLegacyFileMap(fileMap, source) {
     try {
       this.sessionData.creds = fileMap["creds.json"]
@@ -576,7 +574,6 @@ class CustomAuthState {
     this.sessionData.credsDirty = true;
   }
 
-  // creds.me.id is "<digits>:<device>@s.whatsapp.net"; falls back to the session id
   getAccountId() {
     return this._accountDigits() || this.sessionId;
   }

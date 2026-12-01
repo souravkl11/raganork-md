@@ -3,15 +3,13 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// runs every command a message matches. user commands (pattern, no `on`) go through a
-// per-chat queue with a global cap; `on` listeners run immediately outside it.
 const config = require("../../config");
 const context = require("../context");
 const { Message, Image, Video } = require("../constructors");
 const { commands, patternFor, commandName, currentHandlerPrefix } = require("../plugins/registry");
 const { derived } = require("../config/derived");
 const { parseBool } = require("../config/store");
-const { isOwner, isStatus } = require("../identity");
+const { isOwner, isStatus, adminAccessFor, isGroupAdmin } = require("../identity");
 const { parseText, isControlMessage } = require("./normalize");
 const { classify, POLICY } = require("./errors");
 const { createQueue } = require("./queue");
@@ -89,6 +87,16 @@ function permitted(cmd, env) {
 
 const nameOf = commandName;
 
+async function mayInvoke(cmd, env) {
+  if (!cmd.adminOnly || isOwnerMessage(env)) return true;
+  if (!env.jid.endsWith("@g.us") || !adminAccessFor(env.jid)) return false;
+  try {
+    return await isGroupAdmin(env.sock, env.jid, env.sender);
+  } catch {
+    return false;
+  }
+}
+
 const isUserCommand = (cmd) => Boolean(cmd.pattern && !cmd.on);
 const showReactions = (cmd, env) =>
   isUserCommand(cmd) &&
@@ -138,7 +146,6 @@ async function reportError(cmd, env, error) {
   }
   if (config.DEBUG) console.log(error);
   const quiet = !answersTo(env);
-  // owners see bug/rate-limit text so they can debug plugins
   const ownerSees = (kind === "bug" || kind === "rate-limit") && isOwnerMessage(env);
   // listeners run on messages not addressed to the bot, so never post their errors
   if (!quiet && isUserCommand(cmd) && (policy.reply || ownerSees) && error?.message?.trim()) {
@@ -167,6 +174,7 @@ function build(cmd, env) {
 
 async function prepare(cmd, env, disabled, pattern) {
   const { msg, sock, jid } = env;
+  if (!(await mayInvoke(cmd, env))) return null;
   if (!config.READ_MESSAGES && config.READ_COMMAND && cmd.on === undefined && answersTo(env)) {
     await sock.readMessages([msg.key]);
   }

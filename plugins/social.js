@@ -146,9 +146,7 @@ Module(
     use: "download",
   },
   async (message, match) => {
-    let videoLink = !message.reply_message?.message
-      ? match[1]
-      : message.reply_message.message;
+    let videoLink = match[1] || message.reply_message?.message;
 
     if (/\bhttps?:\/\/\S+/gi.test(videoLink)) {
       videoLink = videoLink.match(/\bhttps?:\/\/\S+/gi)[0];

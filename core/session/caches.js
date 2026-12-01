@@ -7,7 +7,7 @@ const NodeCache = require("node-cache");
 const { logger } = require("../../config");
 const { saveGroupNames } = require("../store");
 
-const SUBJECT_STUB = 21; // WAMessageStubType.GROUP_CHANGE_SUBJECT
+const SUBJECT_STUB = 21;
 
 // node-cache throws ECACHEFULL at maxKeys instead of evicting; this evicts oldest keys instead
 class SafeNodeCache extends NodeCache {

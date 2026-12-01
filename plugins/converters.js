@@ -59,7 +59,6 @@ const Lang = getString("converters");
 const unlinkAll = (files) =>
   Promise.all(files.map((f) => fs.promises.unlink(f).catch(() => {})));
 
-// pack is the bot and author the sender, unless the owner forces STICKER_DATA on every sticker
 const stickerExif = (message) => {
   const [pack, author, emoji] = String(config.STICKER_DATA || "").split(";");
   const forced = config.FORCE_STICKER_DATA;
@@ -288,7 +287,6 @@ Module(
   }
 );
 
-// changes pitch and speed together: asetrate below 44100 slows down, above speeds up
 async function changeRate(message, rate, { label, progress }) {
   const reply = message.reply_message;
   if (!reply || (!reply.audio && !reply.video && !reply.album))

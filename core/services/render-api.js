@@ -18,7 +18,6 @@ async function deployLatestCommit(serviceId, apiKey) {
     },
   };
 
-  // a failure here must not block the deploy
   try {
     const disableRes = await axios.delete(`${serviceUrl}/autoscaling`, options);
     console.log("Autoscaling disabled:", disableRes.data || "No content");

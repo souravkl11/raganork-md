@@ -3,8 +3,9 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// sender, bot ids, owner and sudo checks. use these instead of slicing jids.
 const config = require("../config");
+const { derived } = require("./config/derived");
+const { parseBool } = require("./config/store");
 
 let lastSudoMapValue;
 let sudoMap = [];
@@ -63,6 +64,44 @@ function isOwner(jid, sock) {
   return isBot(jid, sock) || isSudo(jid);
 }
 
+const parseAdminOverrides = (raw) => {
+  const map = new Map();
+  for (const pair of typeof raw === "string" ? raw.split(",") : []) {
+    const [jid, state] = pair.split("=").map((s) => s?.trim());
+    if (jid && (state === "on" || state === "off")) map.set(jid, state === "on");
+  }
+  return map;
+};
+
+const adminOverrides = derived("ADMIN_ACCESS_GROUPS", parseAdminOverrides);
+
+const adminAccessGlobal = () => parseBool(config.ADMIN_ACCESS) ?? Boolean(config.ADMIN_ACCESS);
+
+function adminAccessFor(jid) {
+  const own = jid ? adminOverrides().get(jid) : undefined;
+  return own ?? adminAccessGlobal();
+}
+
+const jidUser = (jid) => jid?.split("@")[0].split(":")[0];
+
+async function isGroupAdmin(sock, jid, user) {
+  const wanted = jidUser(user);
+  if (!wanted) return false;
+  const metadata = await sock.groupMetadata(jid);
+  return metadata.participants.some(
+    (p) => p.admin !== null && [p.id, p.lid, p.phoneNumber].some((j) => jidUser(j) === wanted)
+  );
+}
+
+const adminAccessOverride = (jid) => adminOverrides().get(jid);
+
+function withAdminAccess(jid, state) {
+  const map = new Map(adminOverrides());
+  if (state === undefined) map.delete(jid);
+  else map.set(jid, state);
+  return [...map].map(([j, on]) => `${j}=${on ? "on" : "off"}`).join(",");
+}
+
 function senderOf(msg, sock) {
   const key = msg.key;
   if (isGroup(key.remoteJid)) return key.participant || key.participantAlt;
@@ -76,7 +115,6 @@ function messageSender(key) {
   return key.remoteJid.endsWith("lid") ? key.remoteJid : key.remoteJidAlt;
 }
 
-// where owner notices go: the first SUDO_MAP entry (a LID, set by .setsudo), else the bot's own lid.
 // legacy SUDO numbers are migrated into SUDO_MAP on connect, so they are never read here.
 function ownerTarget(sock) {
   const first = getSudoMap()[0];
@@ -96,6 +134,11 @@ module.exports = {
   botIds,
   isBot,
   isOwner,
+  adminAccessFor,
+  isGroupAdmin,
+  adminAccessOverride,
+  adminAccessGlobal,
+  withAdminAccess,
   senderOf,
   messageSender,
   ownerTarget,

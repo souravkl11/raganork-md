@@ -44,7 +44,6 @@ class WhatsAppBot {
     this.stopReason = null;
     this.lastSlowRetryLogAt = 0;
     this.loginMethod = null;
-    // set by core/session/hatchery.js while a chat-started link is running
     this.hatch = null;
 
     const caches = createSessionCaches();

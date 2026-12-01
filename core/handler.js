@@ -11,7 +11,6 @@ const { loadAll } = require("./plugins/loader");
 const { handle } = require("./pipeline");
 const { ownerTarget } = require("./identity");
 
-// resolves once db config, plugins and table sync are done; entry points wait on it
 const ready = loadAll();
 ready.catch((error) => {
   console.error("Failed to load plugins:", error);

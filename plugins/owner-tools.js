@@ -58,8 +58,7 @@ Module(
   },
   async (message) => {
     if (await handleSettingsReply(message)) return;
-    // the registration also lets sudo users in; eval is the bot account's alone
-    if (message.fromMe && !config.DISABLE_EVAL && message.message?.startsWith(">")) {
+    if (message.fromOwner && !config.DISABLE_EVAL && message.message?.startsWith(">")) {
       if (!(await hostOnly(message, { silent: true }))) return;
       var m = message;
       const util = require("util");

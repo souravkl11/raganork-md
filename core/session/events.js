@@ -73,7 +73,6 @@ function wireEvents(bot) {
         bot.messageCache.set(cacheKey, message);
       }
     }
-    // DEBUG: log statuses before anything drops them; undecryptable ones never reach [msg]
     if (debugOn()) {
       for (const m of upsert.messages) {
         if (m.key?.remoteJid?.endsWith("@newsletter")) {

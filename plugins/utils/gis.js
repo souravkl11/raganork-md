@@ -67,9 +67,6 @@ async function gis(searchTerm, limit, options = {}) {
   return [...new Set(urls)].slice(0, limit);
 }
 
-/**
- * @deprecated since 6.2.11
- */
 async function pinterestSearch(searchTerm, limit, options = {}) {
   searchTerm = "pinterest " + searchTerm;
   if (!searchTerm || typeof searchTerm !== "string") return [];

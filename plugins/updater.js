@@ -27,7 +27,6 @@ Module(
       );
     }
 
-    // "start force" and "beta force" overwrite local changes outside plugins/
     const words = (match[1] ? match[1].toLowerCase() : "").split(/\s+/).filter(Boolean);
     const command = words[0] || "";
     const force = words.includes("force");

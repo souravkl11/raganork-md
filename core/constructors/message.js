@@ -306,7 +306,6 @@ class Message extends Base {
     if (!this.jid.endsWith("@g.us")) {
       throw new Error("Group status can only be revoked in a group chat.");
     }
-    // the author without a device suffix (8362502684674:84@lid -> 8362502684674@lid)
     const author = (key.participant || "").replace(/:\d+@/, "@");
     if (!author) throw new Error("Revoking a group status needs its author (key.participant).");
     const { relayGroupStatusStanza } = require("../session/features/status-stanza");
@@ -316,7 +315,7 @@ class Message extends Base {
       {
         protocolMessage: {
           key: { remoteJid: this.jid, fromMe: false, id: key.id, participant: author },
-          type: 0, // REVOKE
+          type: 0,
         },
         messageContextInfo: {},
       },
@@ -515,12 +514,10 @@ class Message extends Base {
     return await genThumb(url);
   }
 
-  // @deprecated
   async sendInteractiveMessage(jid, list, options) {
     return null;
   }
 
-  // raw native-flow sender (always interactive, throws on failure)
   async sendButtonMessage(content, options = {}) {
     await baileysPromise;
     const ui = require("../ui");
@@ -533,17 +530,14 @@ class Message extends Base {
     return sent.key.id;
   }
 
-  // list when BUTTONS is on, opts.text otherwise; quotes this message by default
   async sendList(opts, { quoted = this.data } = {}) {
     return require("../ui").sendList(this.client, this.jid, opts, { quoted });
   }
 
-  // buttons when BUTTONS is on, opts.text otherwise; quotes this message by default
   async sendButtons(opts, { quoted = this.data } = {}) {
     return require("../ui").sendButtons(this.client, this.jid, opts, { quoted });
   }
 
-  // @deprecated
   async forwardMessage(jid, message, options = {}) {
     return forwardMessage(this.client, jid, message, options, { legacy: true });
   }

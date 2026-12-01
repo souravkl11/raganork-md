@@ -30,7 +30,7 @@ function localDate(year, month, day, hours, minutes) {
   return valid ? date : null;
 }
 
-// returns the moment to store: one minute before the requested time, as the minute scheduler expects
+// relative forms are stored a minute early, clock and date forms exactly
 function parseTime(timeStr, now = new Date()) {
   const text = String(timeStr).trim();
   const MINUTE = 60 * 1000;
@@ -63,24 +63,27 @@ function parseTime(timeStr, now = new Date()) {
     const target = new Date(now);
     target.setHours(hours, minutes, 0, 0);
     if (target < now) target.setDate(target.getDate() + 1);
-    return new Date(target.getTime() - MINUTE);
+    return target;
   }
 
   const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T]\s*(\d{1,2}):(\d{2})$/);
   if (iso) {
     const [year, month, day, hours, minutes] = iso.slice(1).map(Number);
     const date = localDate(year, month, day, hours, minutes);
-    return date && new Date(date.getTime() - MINUTE);
+    return date;
   }
 
   const slashed = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})$/);
   if (slashed) {
     const [a, b, year, hours, minutes] = slashed.slice(1).map(Number);
     const date = localDate(year, b, a, hours, minutes) || localDate(year, a, b, hours, minutes);
-    return date && new Date(date.getTime() - MINUTE);
+    return date;
   }
   return null;
 }
+
+// the minute poll sends a row at the first tick after its stored time
+const dueOf = (stored) => new Date(Math.ceil(stored.getTime() / 60000) * 60000);
 
 function formatTime(date) {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
@@ -139,6 +142,8 @@ async function createMessageObject(replyMessage) {
     messageObj.sticker = await encode();
     messageObj._mediaType = "sticker";
   }
+  const { _mediaType, ...rest } = messageObj;
+  if (!Object.keys(rest).length) throw new Error("UNSUPPORTED");
   return JSON.stringify(messageObj);
 }
 
@@ -151,7 +156,7 @@ async function listScheduled(m) {
     let response = Lang.LIST_HEADER;
     pending.sort((a, b) => a.scheduleTime.getTime() - b.scheduleTime.getTime());
     pending.forEach((msg, index) => {
-      const due = new Date(msg.scheduleTime.getTime() + 60000);
+      const due = dueOf(msg.scheduleTime);
       const preview = JSON.parse(msg.message);
       let content = preview.text || preview.caption || Lang.MEDIA_MESSAGE;
       if (content.length > 30) content = content.substring(0, 30) + "...";
@@ -215,7 +220,7 @@ Module(
         Lang.BAD_TIME
       );
     }
-    const originalTime = new Date(scheduleTime.getTime() + 60000);
+    const originalTime = dueOf(scheduleTime);
     if (originalTime <= new Date()) {
       return await m.sendReply(Lang.PAST);
     }
@@ -236,6 +241,7 @@ Module(
           Lang.TOO_LARGE.format(MAX_MEDIA_BYTES / 1024 / 1024)
         );
       }
+      if (error.message === "UNSUPPORTED") return await m.sendReply(Lang.UNSUPPORTED);
       console.error("Schedule error:", error);
       await m.sendReply(Lang.FAILED);
     }

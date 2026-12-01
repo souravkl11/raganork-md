@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// DEBUG: one console line per message, then the whole payload
 const { debugOn } = require("../../helpers");
 
 module.exports = async function debugLog(env, next) {

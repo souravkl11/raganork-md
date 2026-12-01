@@ -30,9 +30,11 @@ const catalog = require("../core/config/catalog");
 const ui = require("../core/ui");
 const fs = require("fs");
 const configStore = require("../core/config/store");
+const { resolveVoice } = require("../core/calls/voices");
+const { adminAccessFor, adminAccessOverride, adminAccessGlobal, withAdminAccess } = require("../core/identity");
 const context = require("../core/context");
 const identity = require("../core/identity");
-const { needsRestart } = require("../core/config/schema");
+const { needsRestart, scopeOf } = require("../core/config/schema");
 
 const { helpPrefix, commandName } = require("../core/plugins/registry");
 const { getString } = require("./utils/lang");
@@ -49,6 +51,8 @@ const isSecretKey = (key) => {
   const name = String(key).trim().toUpperCase();
   return PROTECTED_KEYS.includes(name) || /_(KEY|TOKEN|SECRET)$/.test(name);
 };
+
+const isGlobalKey = (key) => scopeOf(key.trim()) === "global";
 
 function inOwnChat(message) {
   const ids = identity.botIds(message.client);
@@ -68,11 +72,10 @@ async function setVar(key, value, message = false) {
   return true;
 }
 
-async function delVar(key, message = false) {
+async function delVar(key, message = false, { global = true } = {}) {
   const name = key.trim();
-  // inside a session, fall back to deleting the global value when there's no session one
   let removed = await configStore.unset(name, { persist: true });
-  if (!removed && context.accountId()) {
+  if (!removed && global && context.accountId()) {
     removed = await context.runUnscoped(() => configStore.unset(name, { persist: true }));
   }
   if (message) {
@@ -114,7 +117,16 @@ Module(
       );
     }
 
+    if (isGlobalKey(key) && !(await hostOnly(message))) return;
+
     try {
+      if (key.trim().toUpperCase() === "CALL_AI_VOICE") {
+        const voice = resolveVoice(value);
+        if (!voice) {
+          return await message.sendReply(getString("call").AI_VOICE_INVALID.replaceAll("{p}", helpPrefix()));
+        }
+        return await setVar("CALL_AI_VOICE", voice, message);
+      }
       // a secret typed here must not be echoed back into the chat
       if (isSecretKey(key)) {
         await setVar(key.trim(), value);
@@ -150,7 +162,6 @@ Module(
       );
     }
 
-    // SESSION and DATABASE_URL live in the base config, not only process.env
     const hostValue = config.getSource(key) === "environment" || isSecretKey(key);
     if (hostValue && !(await hostOnly(message))) return;
 
@@ -179,11 +190,17 @@ Module(
         Lang.DELVAR_NEED.format(helpPrefix())
       );
     }
+    if (PROTECTED_KEYS.includes(key.toUpperCase())) {
+      return await message.sendReply(
+        Lang.PROTECTED.format(key.toUpperCase(), helpPrefix())
+      );
+    }
+    if (isGlobalKey(key) && !(await hostOnly(message))) return;
     try {
       if (config[key] === undefined) {
         return await message.sendReply(Lang.VAR_NOT_FOUND.format(key));
       }
-      await delVar(key.trim(), message);
+      await delVar(key.trim(), message, { global: await hostOnly(message, { silent: true }) });
     } catch (error) {
       await message.sendReply(
         Lang.DEL_FAILED.format(key.trim(), error.message)
@@ -282,7 +299,6 @@ Module(
     use: "settings",
   },
   async (message, match) => {
-    // any json dropped into utils/lang is selectable
     const languages = fs
       .readdirSync(__dirname + "/utils/lang")
       .filter((file) => file.endsWith(".json"))
@@ -297,6 +313,36 @@ Module(
       );
     }
     return await setVar("LANGUAGE", match[1].toLowerCase(), message);
+  }
+);
+
+Module(
+  {
+    pattern: "adminaccess ?(.*)",
+    fromMe: true,
+    desc: Lang.ADMINACCESS_DESC,
+    usage: ".adminaccess on | off | reset",
+    use: "group",
+  },
+  async (message, match) => {
+    if (!message.isGroup) return await message.sendReply(Lang.ADMINACCESS_GROUP_ONLY);
+    const word = match[1]?.trim().toLowerCase();
+    const label = (on) => (on ? Lang.ON : Lang.OFF);
+    if (word === "on" || word === "off") {
+      await setVar("ADMIN_ACCESS_GROUPS", withAdminAccess(message.jid, word === "on"));
+      return await message.sendReply(Lang.ADMINACCESS_SET.format(label(word === "on")));
+    }
+    if (word === "reset") {
+      await setVar("ADMIN_ACCESS_GROUPS", withAdminAccess(message.jid, undefined));
+      return await message.sendReply(Lang.ADMINACCESS_RESET.format(label(adminAccessGlobal())));
+    }
+    const own = adminAccessOverride(message.jid);
+    await message.sendReply(
+      Lang.ADMINACCESS_STATUS.format(
+        label(adminAccessFor(message.jid)),
+        own === undefined ? Lang.ADMINACCESS_GLOBAL : Lang.ADMINACCESS_THIS_GROUP
+      ).replaceAll("{p}", helpPrefix())
+    );
   }
 );
 
@@ -425,7 +471,6 @@ async function applyValue(message, s, value, also) {
   return await confirm(message, Lang.SETTING_SET.format(s.title, valueLabel(s), restartNote(s.key)));
 }
 
-// resolves typed input ("on", "public", any text) against the setting's kind
 async function setFromInput(message, s, input) {
   const choices = choicesOf(s);
   if (choices.length) {
@@ -759,6 +804,7 @@ async function toggleFilter(message, input) {
 Module(
   {
     pattern: "toggle ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.TOGGLE_DESC,
     usage: ".toggle img",

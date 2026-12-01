@@ -8,6 +8,8 @@ const { cooldown, accountKey, timeSince } = require("./utils");
 const config = require("../config");
 const { botIds } = require("../core/identity");
 const { setVar } = require("./manage");
+const { currentHandlerPrefix } = require("../core/plugins/registry");
+const { parseText } = require("../core/pipeline/normalize");
 const { getString } = require("./utils/lang");
 const Lang = getString("afk");
 
@@ -47,6 +49,10 @@ function afkCache() {
     afkCaches.set(key, cache);
   }
   return cache;
+}
+
+function isAfkCommand(text) {
+  return new RegExp(`${currentHandlerPrefix()}afk(?:\\s|$)`, "s").test(parseText(text) || "");
 }
 
 function formatDuration(ms) {
@@ -107,7 +113,6 @@ async function removeAFK(userJid) {
   return afkData;
 }
 
-// batch counter/last-seen writes, one timer per account
 const afkSaveTimers = new Map();
 function scheduleAFKSave() {
   const key = accountKey();
@@ -224,6 +229,7 @@ Module(
       const isDM = !isGroup;
 
       if (isAFK(senderJid)) {
+        if (isAfkCommand(message.text)) return;
         const afkData = await removeAFK(senderJid);
         if (afkData) {
           const timeAFK = formatDuration(

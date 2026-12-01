@@ -5,7 +5,7 @@
 
 const { Module } = require("../main");
 const config = require("../config");
-const { setVar, delVar } = require("./manage");
+const { setVar } = require("./manage");
 const context = require("../core/context");
 const { getGroupName } = require("../core/store");
 const { isAndroidBrowser } = require("../core/session/socket-options");
@@ -65,7 +65,7 @@ Module(
     }
 
     if (arg.toLowerCase() === "off") {
-      await delVar("VV_AUTO_JID");
+      await setVar("VV_AUTO_JID", "");
       return await m.sendReply(Lang.OFF);
     }
 
@@ -121,7 +121,6 @@ async function forward(m, target, vv, msgId, origSender) {
   await m.forwardMessage(target, fake, options);
 }
 
-// same-chat mode: re-send it quoting the original, no info header
 async function resend(m, vv, msgId, origSender) {
   const quote = { stanzaId: msgId, participant: origSender, quotedMessage: m.data.message };
   if (vv.isText) {

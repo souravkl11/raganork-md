@@ -9,11 +9,12 @@ const config = require("../config");
 const context = require("../core/context");
 const { botIds, ownerTarget } = require("../core/identity");
 const { callsFor } = require("../core/calls/manager");
+const { maleVoices, femaleVoices, resolveVoice } = require("../core/calls/voices");
 const audio = require("../core/calls/audio");
 const video = require("../core/calls/video");
 const { createScreen, liveMessage, outgoingInstruction, END_OUTGOING } = require("../core/session/features/call-screen");
 const { helpPrefix } = require("../core/plugins/registry");
-const { setVar } = require("./manage");
+const { setVar, delVar } = require("./manage");
 const { getString } = require("./utils/lang");
 const { saveMedia, deleteMedia, mediaRef } = require("../core/db/models/media");
 const Lang = getString("call");
@@ -23,6 +24,28 @@ const MAX_VIDEO_BYTES = 32 * 1024 * 1024;
 const EDIT_WINDOW_MS = 14 * 60 * 1000;
 
 const p = (text) => text.replaceAll("{p}", helpPrefix());
+const voiceHelp = (text, ...args) => p(`${text.format(...args).trimEnd()}\n\n${Lang.AI_VOICE_HELP}`);
+
+async function changeVoice(message, value) {
+  const name = value.toLowerCase();
+  if (!name || name === "list") {
+    const current = resolveVoice(config.CALL_AI_VOICE) || Lang.AI_VOICE_DEFAULT;
+    return await message.sendReply(p(Lang.AI_VOICE_LIST).format(
+      current,
+      maleVoices.join(", "),
+      femaleVoices.join(", "),
+    ));
+  }
+  if (name === "default") {
+    await delVar("CALL_AI_VOICE", false, { global: false });
+    const inherited = resolveVoice(config.CALL_AI_VOICE);
+    return await message.sendReply(inherited ? Lang.AI_VOICE_SET.format(inherited) : Lang.AI_VOICE_RESET);
+  }
+  const voice = resolveVoice(value);
+  if (!voice) return await message.sendReply(p(Lang.AI_VOICE_INVALID));
+  await setVar("CALL_AI_VOICE", voice, false);
+  return await message.sendReply(Lang.AI_VOICE_SET.format(voice));
+}
 
 function pickTarget(message, arg) {
   const digits = arg.replace(/[^0-9]/g, "");
@@ -125,12 +148,15 @@ Module(
     use: "owner",
   },
   async (message, match) => {
+    const arg = (match[1] || "").trim();
+    const voice = arg.match(/^voice(?:\s+(.*))?$/is);
+    if (voice) return await changeVoice(message, voice[1]?.trim() || "");
+
     const bot = context.current()?.bot;
     if (!bot) return;
     const manager = callsFor(bot);
-    const arg = (match[1] || "").trim();
 
-    if (/^help$/i.test(arg)) return await message.sendReply(p(Lang.HELP));
+    if (/^help$/i.test(arg)) return await message.sendReply(voiceHelp(Lang.HELP));
 
     if (/^(end|stop|hangup)$/i.test(arg)) {
       const calls = manager.active();
@@ -140,7 +166,7 @@ Module(
     }
 
     if (!(await manager.available())) return await message.sendReply(Lang.UNAVAILABLE);
-    if (!arg && !message.reply_message) return await message.sendReply(p(Lang.HELP));
+    if (!arg && !message.reply_message) return await message.sendReply(voiceHelp(Lang.HELP));
 
     const ai = arg.match(/^(.*?)(?:^|\s)ai(?:\s+(.*))?$/is);
     const target = pickTarget(message, ai ? ai[1] : arg);
@@ -305,7 +331,7 @@ Module(
 
     switch (action.toLowerCase()) {
       case "":
-        return await say(
+        return await message.sendReply(voiceHelp(
           Lang.VOICEMAIL_HELP,
           status(config.CALL_VOICEMAIL === true),
           config.CALL_VOICEMAIL_DELAY || "15",
@@ -314,7 +340,9 @@ Module(
             ? Lang.VOICEMAIL_GREETING_AUDIO
             : config.CALL_VOICEMAIL_GREETING || Lang.VOICEMAIL_GREETING,
           status(config.CALL_VOICEMAIL_AI === true),
-        );
+        ));
+      case "voice":
+        return await changeVoice(message, value);
       case "ai": {
         const state = value.toLowerCase();
         if (state === "off") {

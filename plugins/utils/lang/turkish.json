@@ -286,7 +286,10 @@
       "UNKNOWN_LOWER": "bilinmiyor",
       "LEAVING": "🥲 *Gruptan çıkıyorum. Hoşçakalın!*",
       "RESETWARN_DESC": "Kullanıcının tüm uyarılarını siler.*",
-      "GETWARN_DESC": "Kullanıcının kaç kere uyarıldığının bilgisini verir.*"
+      "GETWARN_DESC": "Kullanıcının kaç kere uyarıldığının bilgisini verir.*",
+      "KICK_FAILED": "_Bu üye çıkarılamadı._",
+      "PROMOTE_FAILED": "_Bu üye yönetici yapılamadı._",
+      "DEMOTE_FAILED": "_Bu üyenin yöneticiliği alınamadı._"
     },
     "afk": {
       "AFK_DESC": "Sizi AFK yapar.",
@@ -630,7 +633,8 @@
       "MAKING_ALBUM_PDF": "_{} albüm resminden PDF oluşturuluyor..._",
       "SAVED": "*_Resim başarıyla kaydedildi_*\n_*Kaydedilen toplam resim: {}*_\n*_Tüm resimleri kaydettikten sonra sonucu almak için '{p}pdf get' kullanın. Resimler dönüştürmeden sonra silinecek!_*",
       "NEED_IMAGE": "_PDF dönüştürmesi için eklemek üzere bir resmi yanıtlayın!_",
-      "NEED_REPLY": "_Bir resmi yanıtlayın veya daha fazla bilgi için \"{p}pdf help\" yazın._"
+      "NEED_REPLY": "_Bir resmi yanıtlayın veya daha fazla bilgi için \"{p}pdf help\" yazın._",
+      "BAD_IMAGE": "_Bu görsel PDF için dönüştürülemedi. JPEG veya PNG olarak gönderin._"
     },
     "update": {
       "DESC": "Bot güncellemelerini kontrol eder ve uygular.",
@@ -857,7 +861,8 @@
       "CANCEL_BAD_ID": "_Lütfen geçerli bir mesaj kimliği girin_",
       "CANCELLED": "✅ *Zamanlanmış {} mesajı başarıyla iptal edildi*",
       "NOT_FOUND": "❌ *Mesaj bulunamadı veya zaten gönderildi*",
-      "CANCEL_FAILED": "_Zamanlanmış mesaj iptal edilemedi_"
+      "CANCEL_FAILED": "_Zamanlanmış mesaj iptal edilemedi_",
+      "UNSUPPORTED": "_Bu mesaj türü zamanlanamaz. Bir metne, görsele, videoya, sese, belgeye veya çıkartmaya yanıt verin._"
     },
     "welcome": {
       "STATUS_ENABLED": "✅ Etkin",
@@ -1363,7 +1368,14 @@
       "ALIAS_REMOVED": "_`{p}{}` takma adı kaldırıldı_",
       "ALIAS_NOT_FOUND": "_`{p}{}` bir takma ad değil_",
       "ALIAS_BAD_NAME": "_Takma ad harf ve rakamlardan oluşan tek bir kelimedir, en fazla 20 karakter_",
-      "ALIAS_TAKEN": "_`{p}{}` zaten bir komut, başka bir ad seçin_"
+      "ALIAS_TAKEN": "_`{p}{}` zaten bir komut, başka bir ad seçin_",
+      "ADMINACCESS_DESC": "Bu grupta yöneticilerin yönetici komutlarını kullanmasına izin ver",
+      "ADMINACCESS_GROUP_ONLY": "_Bunu değiştirmek istediğin grupta kullan._",
+      "ADMINACCESS_STATUS": "_Buradaki yönetici erişimi: *{}* ({})_\n\n_{p}adminaccess on | off | reset_",
+      "ADMINACCESS_SET": "_Bu grupta yönetici erişimi artık *{}*._",
+      "ADMINACCESS_RESET": "_Bu grup yeniden genel ayarı izliyor (*{}*)._",
+      "ADMINACCESS_THIS_GROUP": "bu grup",
+      "ADMINACCESS_GLOBAL": "genel ayar"
     },
     "group_protect": {
       "DETECTS_OTHER_BOTS_MESSAGES_AND": "Diğer botların mesajlarını algılar ve onları atar.",
@@ -1424,11 +1436,9 @@
       "AN_ERROR_OCCURRED_WHILE_UPDATING_2": "_Anti durum ayarları güncellenirken bir hata oluştu._",
       "OWNER_SUDO": "sahip/sudo",
       "GROUP_ADMIN": "grup yöneticisi",
-      "ACTIVATES_ANTIWORD_KICKS_IF_USER": "Antiword'ü etkinleştirir; kullanıcı izin verilmeyen kelimeler gönderirse atar",
-      "ANTIWORD_WARN_HAS_BEEN_ACTIVATED": "_Bu grupta antiword uyarısı etkinleştirildi!_",
-      "ANTIWORD_WARN_DEACTIVATED": "_Antiword uyarısı devre dışı bırakıldı!_",
-      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_{} grubunun antiword menüsü_\n\n_Antiword şu anda *{}* durumda_\n\n_Örn: {p}antiword on/off_\n_{p}antiword warn on/off_\n\n_Özel kelimeleri engellemek için `{p}setvar ANTI_WORDS=kelime1,kelime2` kullanın veya kötü kelimeleri otomatik algılamak için `ANTI_WORDS=auto` ayarlayın (varsayılan olarak zaten etkindir!)_",
-      "ANTIWORD_ACTIVATED": "_Antiword etkinleştirildi!_",
+      "ANTIWORD_DESC": "İzin verilmeyen kelimeler gönderildiğinde kullanıcıyı atar, uyarır veya mesajı siler",
+      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_{} grubunun antiword menüsü_\n\n_Antiword şu anda *{}* durumda_\n\n_Örn: {p}antiword on/off_\n_{p}antiword mode kick|warn|delete_\n_{p}antiword warn on/off_\n\n_Özel kelimeleri engellemek için `{p}setvar ANTI_WORDS=kelime1,kelime2` kullanın veya kötü kelimeleri otomatik algılamak için `ANTI_WORDS=auto` ayarlayın (varsayılan olarak zaten etkindir!)_",
+      "ANTIWORD_ACTIVATED": "_Antiword *{}* modunda etkinleştirildi!_",
       "ANTIWORD_TURNED_OFF": "_Antiword kapatıldı!_",
       "ACTION_USER_KICKED_FOR_EXCEEDING": "{}\n\n*Eylem:* Kullanıcı uyarı sınırını aştığı için atıldı\n*Uyarılar:* {}/{}",
       "WARNINGS_ERROR_FAILED_TO_KICK": "{}\n\n*Uyarılar:* {}/{}\n*Hata:* Kullanıcı atılamadı",
@@ -1578,6 +1588,12 @@
       "VOICEMAIL_GREETING_RESET": "_Sesli mesaj karşılaması varsayılana döndü._",
       "VOICEMAIL_AI_ON": "_Yapay zeka ile arama eleme açık. Açmadığın aramaları Gemini cevaplar, mesajı alır ve özet gönderir. Arama sesi Google'a gönderilir._",
       "VOICEMAIL_AI_OFF": "_Yapay zeka ile arama eleme kapalı. Sesli mesaj normal karşılamayı kullanır._",
+      "AI_VOICE_HELP": "_`{p}call voice` yapay zekâ seslerini listeler. Yapay zekâ aramaları ve sesli mesaj filtreleme için ses seçmek üzere `{p}call voice <ad>` komutunu kullan._",
+      "AI_VOICE_LIST": "*Geçerli yapay zekâ sesi:* {}\n\n*♂️ Erkek sesleri*\n{}\n\n*♀️ Kadın sesleri*\n{}\n\nSesi değiştirmek için `{p}call voice <ad>`, seçimi sıfırlamak için `{p}call voice default` komutunu kullan.",
+      "AI_VOICE_DEFAULT": "Gemini’nin varsayılan sesi",
+      "AI_VOICE_INVALID": "_Bu ses bulunamadı. Kullanılabilir adları görmek için `{p}call voice` komutunu kullan._",
+      "AI_VOICE_SET": "_Yapay zekâ aramaları ve sesli mesaj filtreleme için *{}* sesi kullanılacak._",
+      "AI_VOICE_RESET": "_Yapay zekâ aramaları ve sesli mesaj filtreleme için Gemini’nin varsayılan sesi kullanılacak._",
       "VOICEMAIL_AI_NO_KEY": "_Önce Gemini anahtarını ayarla: {p}setvar GEMINI_API_KEY=anahtarın_",
       "VOICEMAIL_NOTE_CURRENT": "*Asistan talimatları*\n\n{}\n\n_Kaldırmak için: {p}voicemail note off_",
       "VOICEMAIL_NOTE_EMPTY": "_Talimat ayarlanmamış. {p}voicemail note <talimat> ile ekle_",
@@ -1595,4 +1611,4 @@
       "VOICEMAIL_FROM": "📞 *+{} numarasından sesli mesaj* ({}sn)"
     }
   }
-}
+}

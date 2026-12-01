@@ -283,7 +283,10 @@
       "REQUEST_ITEM": "*_{}. @{}_*\n  _• 途径：{}_\n  _• 时间：{}_\n\n",
       "ADD_RESULT": "_+{} {}_",
       "ADD_UNKNOWN_STATUS": "无法添加（状态 {}）",
-      "UNKNOWN_LOWER": "未知"
+      "UNKNOWN_LOWER": "未知",
+      "KICK_FAILED": "_无法移除该成员。_",
+      "PROMOTE_FAILED": "_无法提升该成员为管理员。_",
+      "DEMOTE_FAILED": "_无法撤销该成员的管理员身份。_"
     },
     "afk": {
       "AFK_DESC": "设置你为离开状态（AFK）。",
@@ -625,7 +628,8 @@
       "MAKING_ALBUM_PDF": "_正在用 {} 张相册图片生成 PDF..._",
       "SAVED": "*_已成功保存图片_*\n_*已保存图片总数：{}*_\n*_保存所有图片后，使用 '{p}pdf get' 获取结果。转换后图片将被删除！_*",
       "NEED_IMAGE": "_回复一张图片以将其添加到 PDF 转换中！_",
-      "NEED_REPLY": "_回复一张图片，或使用 \"{p}pdf help\" 查看更多信息。_"
+      "NEED_REPLY": "_回复一张图片，或使用 \"{p}pdf help\" 查看更多信息。_",
+      "BAD_IMAGE": "_无法将该图片转换为PDF。请以JPEG或PNG格式发送。_"
     },
     "update": {
       "DESC": "检查并应用机器人更新。",
@@ -852,7 +856,8 @@
       "CANCEL_BAD_ID": "_请提供有效的消息 ID_",
       "CANCELLED": "✅ *定时消息 {} 已成功取消*",
       "NOT_FOUND": "❌ *未找到该消息，或消息已发送*",
-      "CANCEL_FAILED": "_取消定时消息失败_"
+      "CANCEL_FAILED": "_取消定时消息失败_",
+      "UNSUPPORTED": "_无法定时发送该类型的消息。请回复文本、图片、视频、音频、文档或贴纸。_"
     },
     "welcome": {
       "STATUS_ENABLED": "✅ 已开启",
@@ -1358,7 +1363,14 @@
       "ALIAS_REMOVED": "_已删除别名 `{p}{}`_",
       "ALIAS_NOT_FOUND": "_`{p}{}` 不是别名_",
       "ALIAS_BAD_NAME": "_别名必须是一个由字母和数字组成的词，最多 20 个字符_",
-      "ALIAS_TAKEN": "_`{p}{}` 已经是一个命令，请换个名字_"
+      "ALIAS_TAKEN": "_`{p}{}` 已经是一个命令，请换个名字_",
+      "ADMINACCESS_DESC": "允许管理员在本群使用管理员命令",
+      "ADMINACCESS_GROUP_ONLY": "_请在要修改的群里使用。_",
+      "ADMINACCESS_STATUS": "_此处管理员权限：*{}*（{}）_\n\n_{p}adminaccess on | off | reset_",
+      "ADMINACCESS_SET": "_本群管理员权限现为 *{}*。_",
+      "ADMINACCESS_RESET": "_本群重新跟随全局设置（*{}*）。_",
+      "ADMINACCESS_THIS_GROUP": "本群",
+      "ADMINACCESS_GLOBAL": "全局设置"
     },
     "group_protect": {
       "DETECTS_OTHER_BOTS_MESSAGES_AND": "检测其他机器人的消息并将其踢出。",
@@ -1419,11 +1431,9 @@
       "AN_ERROR_OCCURRED_WHILE_UPDATING_2": "_更新防动态设置时出错。_",
       "OWNER_SUDO": "所有者/sudo",
       "GROUP_ADMIN": "群管理员",
-      "ACTIVATES_ANTIWORD_KICKS_IF_USER": "开启防违禁词，用户发送不允许的词语时将被踢出",
-      "ANTIWORD_WARN_HAS_BEEN_ACTIVATED": "_本群已开启防违禁词警告！_",
-      "ANTIWORD_WARN_DEACTIVATED": "_防违禁词警告已关闭！_",
-      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_{} 的防违禁词菜单_\n\n_防违禁词当前状态为 *{}*_\n\n_例如: {p}antiword on/off_\n_{p}antiword warn on/off_\n\n_使用 `{p}setvar ANTI_WORDS=词1,词2` 屏蔽自定义词语，或设置 `ANTI_WORDS=auto` 自动检测违禁词（默认已开启！）_",
-      "ANTIWORD_ACTIVATED": "_防违禁词已开启！_",
+      "ANTIWORD_DESC": "拦截违禁词，可踢出或警告发送者，也可删除消息",
+      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_{} 的防违禁词菜单_\n\n_防违禁词当前状态为 *{}*_\n\n_例如: {p}antiword on/off_\n_{p}antiword mode kick|warn|delete_\n_{p}antiword warn on/off_\n\n_使用 `{p}setvar ANTI_WORDS=词1,词2` 屏蔽自定义词语，或设置 `ANTI_WORDS=auto` 自动检测违禁词（默认已开启！）_",
+      "ANTIWORD_ACTIVATED": "_防违禁词已开启，当前模式为 *{}*！_",
       "ANTIWORD_TURNED_OFF": "_防违禁词已关闭！_",
       "ACTION_USER_KICKED_FOR_EXCEEDING": "{}\n\n*处理:* 用户因超出警告次数被踢出\n*警告:* {}/{}",
       "WARNINGS_ERROR_FAILED_TO_KICK": "{}\n\n*警告:* {}/{}\n*错误:* 踢出用户失败",
@@ -1573,6 +1583,12 @@
       "VOICEMAIL_GREETING_RESET": "_语音信箱问候语已恢复默认。_",
       "VOICEMAIL_AI_ON": "_AI 来电筛选已开启。未接来电将由 Gemini 接听、记录留言并向你发送摘要。通话音频会发送给 Google。_",
       "VOICEMAIL_AI_OFF": "_AI 来电筛选已关闭。语音信箱使用普通问候语。_",
+      "AI_VOICE_HELP": "_`{p}call voice` 可查看 AI 语音列表。使用 `{p}call voice <名称>` 为 AI 通话和语音信箱筛选选择语音。_",
+      "AI_VOICE_LIST": "*当前 AI 语音：* {}\n\n*♂️ 男声*\n{}\n\n*♀️ 女声*\n{}\n\n使用 `{p}call voice <名称>` 切换语音，或使用 `{p}call voice default` 重置选择。",
+      "AI_VOICE_DEFAULT": "Gemini 默认语音",
+      "AI_VOICE_INVALID": "_未知语音。使用 `{p}call voice` 查看可用的语音名称。_",
+      "AI_VOICE_SET": "_AI 通话和语音信箱筛选将使用 *{}* 语音。_",
+      "AI_VOICE_RESET": "_AI 通话和语音信箱筛选将使用 Gemini 的默认语音。_",
       "VOICEMAIL_AI_NO_KEY": "_请先设置 Gemini 密钥：{p}setvar GEMINI_API_KEY=你的密钥_",
       "VOICEMAIL_NOTE_CURRENT": "*助手指令*\n\n{}\n\n_删除：{p}voicemail note off_",
       "VOICEMAIL_NOTE_EMPTY": "_尚未设置指令。使用 {p}voicemail note <指令> 添加_",

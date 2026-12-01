@@ -3,8 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// normalize -> middleware chain (`async (env, next)`; skipping next() drops the message) -> dispatcher
-
 function compose(stack) {
   return (env, last) => {
     let called = -1;

@@ -69,7 +69,6 @@ async function isShippedFile(name) {
 const protectedReply = (name) =>
   Lang.PROTECTED.format(name);
 
-// loads the plugin now; on failure the previous version is restored
 function loadPlugin(file, previous) {
   unload(file);
   try {
@@ -316,7 +315,7 @@ Module(
       await PluginDB.sync();
       const stale = await PluginDB.findAll({ where: { name: match[1] } });
       if (!stale.length) return await message.sendReply(protectedReply(match[1]));
-      await stale[0].destroy();
+      for (const row of stale) await row.destroy();
       return await message.sendReply(
         Lang.STALE_REMOVED.format(match[1])
       );
@@ -329,7 +328,7 @@ Module(
     if (plugin.length < 1) {
       return await message.send(Lang.NO_PLUGIN);
     } else {
-      await plugin[0].destroy();
+      for (const row of plugin) await row.destroy();
       const file = fileOf(match[1]);
       if (path.dirname(file) === __dirname && !/[\\/]/.test(match[1])) {
         unload(file);

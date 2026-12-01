@@ -62,7 +62,6 @@ class BotManager {
         }
     }
 
-    // SESSION from env plus bots added from chat with .hatch
     async sessionIds() {
         try {
             const hatched = await hatchery.loadRegistry();

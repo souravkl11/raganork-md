@@ -34,7 +34,6 @@ const exists = (file) =>
     () => false,
   );
 
-// copies the replied media into a staging folder
 const stageReply = (reply, target) =>
   withDownload(reply, (file) => fs.promises.copyFile(file, target));
 

@@ -38,6 +38,17 @@ const enabledChats = derived(
     ),
 );
 
+const excludedChats = derived(
+  "CHATBOT_OFF",
+  (raw) =>
+    new Set(
+      String(raw || "")
+        .split(",")
+        .map((jid) => jid.trim())
+        .filter(Boolean),
+    ),
+);
+
 function inOrder(key, job) {
   const run = (chatQueues.get(key) || Promise.resolve()).then(job);
   const tail = run.catch(() => {});
@@ -237,7 +248,6 @@ async function getAIResponse(message, chatJid, imageBuffer = null) {
 const OWNER_NOTICE_MS = 6 * 60 * 60 * 1000;
 const ownerNoticeAt = new Map();
 
-// auto replies: failures go to the owner (rate limited), never the chat
 async function tellOwner(client, text) {
   const key = accountKey("chatbot-owner");
   if (Date.now() - (ownerNoticeAt.get(key) || 0) < OWNER_NOTICE_MS) return;
@@ -248,6 +258,10 @@ async function tellOwner(client, text) {
 }
 
 function isChatbotEnabled(jid) {
+  if (excludedChats().has(jid)) {
+    return false;
+  }
+
   if (enabledChats().has(jid)) {
     return true;
   }
@@ -266,6 +280,9 @@ function isChatbotEnabled(jid) {
 
 async function enableChatbot(jid) {
   await setVar("CHATBOT", [...new Set([...enabledChats(), jid])].join(","));
+  if (excludedChats().has(jid)) {
+    await setVar("CHATBOT_OFF", [...excludedChats()].filter((chat) => chat !== jid).join(","));
+  }
 }
 
 async function disableChatbot(jid) {
@@ -274,6 +291,7 @@ async function disableChatbot(jid) {
     "CHATBOT",
     [...enabledChats()].filter((chat) => chat !== jid).join(","),
   );
+  await setVar("CHATBOT_OFF", [...new Set([...excludedChats(), jid])].join(","));
 }
 
 function clearContext(jid) {
@@ -379,7 +397,7 @@ Module(
 
       case "status": {
         const isEnabled = isChatbotEnabled(chatJid);
-        const isEnabledIndividually = enabledChats().has(chatJid);
+        const isEnabledIndividually = enabledChats().has(chatJid) && !excludedChats().has(chatJid);
         const globalGroups = config.CHATBOT_ALL_GROUPS === "true";
         const globalDMs = config.CHATBOT_ALL_DMS === "true";
         const currentModel = model();

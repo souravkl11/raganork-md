@@ -5,6 +5,7 @@
 
 const config = require("../../../config");
 const audio = require("../../calls/audio");
+const { resolveVoice } = require("../../calls/voices");
 
 const { logger } = config;
 
@@ -191,7 +192,6 @@ function createScreen(bot, call, options = {}) {
     call.play(pcm);
   };
 
-  // drops what was queued but never reached the caller
   const unsay = () => {
     const now = Date.now();
     while (spoken.length && spoken[spoken.length - 1].at >= now) spoken.pop();
@@ -315,7 +315,8 @@ function createScreen(bot, call, options = {}) {
       .geminiLive(
         {
           apiKey: config.GEMINI_API_KEY,
-          instruction: instruction || instructionFor(bot.sock.user?.name),
+          instruction: instruction || instructionFor(bot.sock?.user?.name),
+          voiceName: resolveVoice(config.CALL_AI_VOICE),
           tools: [tool],
         },
         handlers,

@@ -14,6 +14,7 @@ const {
   welcome,
   goodbye,
   groupAdminGuard,
+  kickMember,
 } = require("./utils");
 const { automute, autounmute, stickcmd } = require("./utils/db/schedulers");
 const {
@@ -31,7 +32,7 @@ const { Module } = require("../main");
 const config = require("../config");
 const { helpPrefix } = require("../core/plugins/registry");
 const { getGroupName } = require("../core/store");
-const { isBot } = require("../core/identity");
+const { isBot, adminAccessFor } = require("../core/identity");
 const { isSudo } = require("../core/sudo");
 const { getString } = require("./utils/lang");
 const Lang = getString("group_updates");
@@ -154,6 +155,7 @@ Module(
 Module(
   {
     pattern: "automute ?(.*)",
+    adminOnly: true,
     fromMe: false,
     warn: Lang.IST_WARN,
     use: "group",
@@ -186,6 +188,7 @@ Module(
 Module(
   {
     pattern: "autounmute ?(.*)",
+    adminOnly: true,
     fromMe: false,
     warn: Lang.IST_WARN,
     use: "group",
@@ -218,13 +221,14 @@ Module(
 Module(
   {
     pattern: "getmute ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
   },
   async (message, match) => {
     const adminAccess =
       message.isGroup &&
-      config.ADMIN_ACCESS &&
+      adminAccessFor(message.jid) &&
       (await isAdmin(message, message.sender));
     if (!message.fromOwner && !adminAccess) return;
     let mute = await automute.get();
@@ -244,6 +248,7 @@ Module(
 Module(
   {
     pattern: "antifake ?(.*)",
+    adminOnly: true,
     fromMe: false,
     use: "group",
   },
@@ -279,7 +284,7 @@ Module(
   },
   async (message, match) => {
     const { action, jid, client } = message;
-    const target = message.participant?.[0];
+    const targets = message.participant || [];
     const listed = async (store) =>
       (await store.get()).some((data) => data.jid === jid);
     const adminJids = async () =>
@@ -287,34 +292,38 @@ Module(
         .filter((v) => v.admin !== null)
         .map((x) => x.id.replace("c.us", "s.whatsapp.net"));
 
-    if ((action === "promote" || action === "demote") && message.from && target) {
+    if ((action === "promote" || action === "demote") && message.from && targets.length) {
       const byBot = isBot(message.from, client);
       if (!byBot && (await listed(pdm))) {
-        const mentions = await adminJids();
-        if (action === "demote") mentions.push(target.id);
-        await client.sendMessage(jid, {
-          text: (action === "promote" ? Lang.PROMOTE_DETECTED : Lang.DEMOTE_DETECTED).format(
-            message.from.split("@")[0],
-            target.id.split("@")[0]
-          ),
-          mentions,
-        });
+        const admins = await adminJids();
+        for (const target of targets) {
+          const mentions = [...admins];
+          if (action === "demote") mentions.push(target.id);
+          await client.sendMessage(jid, {
+            text: (action === "promote" ? Lang.PROMOTE_DETECTED : Lang.DEMOTE_DETECTED).format(
+              message.from.split("@")[0],
+              target.id.split("@")[0]
+            ),
+            mentions,
+          });
+        }
       }
       const exempt = byBot || isSudo(message.from);
       if (action === "promote" && (await listed(antipromote))) {
-        if (
-          exempt ||
-          isBot(target.id, client) ||
-          (await isSuperAdmin(message, message.from))
-        )
-          return;
+        if (exempt || (await isSuperAdmin(message, message.from))) return;
+        const revert = targets.filter((target) => !isBot(target.id, client));
+        if (!revert.length) return;
         if (!(await isAdmin(message))) return;
         await client.groupParticipantsUpdate(jid, [message.from], "demote");
-        return await client.groupParticipantsUpdate(jid, [target.id], "demote");
+        return await client.groupParticipantsUpdate(
+          jid,
+          revert.map((target) => target.id),
+          "demote"
+        );
       }
       if (action === "demote" && (await listed(antidemote))) {
         if (exempt || (await isSuperAdmin(message, message.from))) return;
-        if (isBot(target.id, client)) {
+        if (targets.some((target) => isBot(target.id, client))) {
           return await client.sendMessage(jid, {
             text: Lang.BOT_DEMOTED.format(message.from.split("@")[0]),
             mentions: await adminJids(),
@@ -322,18 +331,29 @@ Module(
         }
         if (!(await isAdmin(message))) return;
         await client.groupParticipantsUpdate(jid, [message.from], "demote");
-        return await client.groupParticipantsUpdate(jid, [target.id], "promote");
+        return await client.groupParticipantsUpdate(
+          jid,
+          targets.map((target) => target.id),
+          "promote"
+        );
       }
     }
 
-    if (action === "add" && target && (await listed(antifake))) {
-      const phone =
-        target.phoneNumber ||
-        (target.id.endsWith("@s.whatsapp.net") ? target.id : "");
-      const number = phone.split("@")[0].split(":")[0];
-      if (number && isFake(number, (config.ALLOWED || "").split(","))) {
+    let greeted = message.participant;
+    if (action === "add" && targets.length && (await listed(antifake))) {
+      const allowed = (config.ALLOWED || "").split(",");
+      const fakes = targets.filter((target) => {
+        const phone =
+          target.phoneNumber ||
+          (target.id.endsWith("@s.whatsapp.net") ? target.id : "");
+        const number = phone.split("@")[0].split(":")[0];
+        return number && isFake(number, allowed);
+      });
+      if (fakes.length) {
         if (!(await isAdmin(message))) return;
-        return await client.groupParticipantsUpdate(jid, [target.id], "remove");
+        for (const fake of fakes) await kickMember(client, jid, fake.id);
+        greeted = targets.filter((target) => !fakes.includes(target));
+        if (!greeted.length) return;
       }
     }
 
@@ -344,7 +364,7 @@ Module(
           const parsedMessage = await parseWelcomeMessage(
             welcomeData.message,
             message,
-            message.participant
+            greeted
           );
           if (parsedMessage) {
             await sendWelcomeMessage(message, parsedMessage);

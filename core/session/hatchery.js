@@ -8,7 +8,6 @@ const { logger } = require("../../config");
 
 const REGISTRY_KEY = "HATCHED_SESSIONS";
 const ID_PREFIX = "hatch-";
-// baileys gives up on its own well before this; this only catches a socket that hangs
 const LINK_TIMEOUT_MS = 5 * 60 * 1000;
 
 const isHatchedId = (id) => typeof id === "string" && id.startsWith(ID_PREFIX);
@@ -75,7 +74,6 @@ async function stopSocket(bot, { logout = false } = {}) {
   bot.isConnected = false;
 }
 
-// report(event, data) is how the caller hears back: qr, code, linked, failed
 async function startHatch({ manager, method, report }) {
   if (active) throw Object.assign(new Error("A bot is already being linked"), { code: "BUSY" });
   const { WhatsAppBot } = require("./bot");
@@ -111,7 +109,6 @@ async function startHatch({ manager, method, report }) {
     onQr: (qr) => emit("qr", { qr }),
     onCode: (code) => emit("code", { code, number: method.number }),
     onPairingError: () => fail("pairing"),
-    // true means the close was handled here and normal reconnect logic must not run
     onClose: async (statusCode) => {
       if (run.done) return true;
       const { DisconnectReason } = bindings;
@@ -120,7 +117,6 @@ async function startHatch({ manager, method, report }) {
       await fail(statusCode === DisconnectReason.timedOut ? "timeout" : "closed");
       return true;
     },
-    // false means the new link was rejected and the open must not continue
     onOpen: async () => {
       if (run.done) return true;
       const number = accountOf(bot);
@@ -173,7 +169,6 @@ async function removeHatched(manager, bot) {
   return true;
 }
 
-// called after whatsapp logged a running hatched bot out (unlinked from the phone)
 async function forgetHatched(bot) {
   if (!isHatchedId(bot.sessionId)) return;
   if (bot.manager) await dropSession(bot.manager, bot);

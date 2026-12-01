@@ -110,12 +110,10 @@ const AntiStatusMentionDB = sequelize.define("anti_status_mention", {
     allowNull: false,
     primaryKey: true,
   },
-  // .antistatus mention switch (the original column)
   enabled: {
     type: DataTypes.BOOLEAN,
     defaultValue: true,
   },
-  // .antistatus post switch: statuses posted to the group itself
   postEnabled: {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -138,6 +136,29 @@ const AntiStatusMentionDB = sequelize.define("anti_status_mention", {
     allowNull: true,
   },
 }, { tableName: "account_anti_status_mentions" });
+
+const AntiwordConfigDB = sequelize.define("antiword_config", {
+  accountId: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    primaryKey: true,
+  },
+  jid: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    primaryKey: true,
+  },
+  enabled: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: true,
+  },
+  mode: {
+    type: DataTypes.STRING,
+    defaultValue: "kick",
+    allowNull: false,
+    validate: { isIn: [["kick", "warn", "delete"]] },
+  },
+}, { tableName: "account_antiwords" });
 
 const antiSpamDB = sequelize.define("antispam", {
   accountId,
@@ -261,6 +282,7 @@ const FilterDB = sequelize.define("filter", {
   antilinkDB,
   AntilinkConfigDB,
   AntiStatusMentionDB,
+  AntiwordConfigDB,
   antiSpamDB,
   PDMDB,
   antiDemote,
@@ -278,6 +300,7 @@ module.exports = {
   antilinkDB,
   AntilinkConfigDB,
   AntiStatusMentionDB,
+  AntiwordConfigDB,
   antiSpamDB,
   PDMDB,
   antiDemote,

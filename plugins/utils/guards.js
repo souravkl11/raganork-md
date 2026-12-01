@@ -7,6 +7,7 @@ const dns = require("node:dns").promises;
 const fs = require("node:fs");
 const net = require("node:net");
 const config = require("../../config");
+const { adminAccessFor } = require("../../core/identity");
 const context = require("../../core/context");
 const { isHatchedId } = require("../../core/session/hatchery");
 const { uniqueTempPath } = require("../../core/helpers");
@@ -21,7 +22,7 @@ async function groupAdminGuard(message, { botAdmin = false, ownerOnly = false } 
   }
   const allowed =
     message.fromOwner ||
-    (!ownerOnly && config.ADMIN_ACCESS && (await isAdmin(message, message.sender)));
+    (!ownerOnly && adminAccessFor(message.jid) && (await isAdmin(message, message.sender)));
   if (!allowed) return false;
   if (botAdmin && !(await isAdmin(message))) {
     await message.sendReply(Lang.NOT_ADMIN);

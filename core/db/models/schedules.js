@@ -10,7 +10,6 @@ const events = require("../../events");
 const context = require("../../context");
 const { DataTypes, Op } = require("sequelize");
 
-// tells the scheduler this session's cron jobs are out of date, so no restart is needed
 function changed(kind) {
   events.emit("schedule:changed", { kind, accountId: context.accountId() });
 }

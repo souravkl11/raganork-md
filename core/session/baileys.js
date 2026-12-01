@@ -18,7 +18,6 @@ const ready = loadBaileys()
     console.error("Failed to load baileys:", err.message);
   });
 
-// resolved once per process: WA_VERSION env ("2.3000.x") > latest published > baileys default
 let waVersionPromise = null;
 function resolveWaVersion() {
   if (!waVersionPromise) {
@@ -36,7 +35,7 @@ function resolveWaVersion() {
         ]);
         if (Array.isArray(latest?.version)) return latest.version;
       } catch (_) {}
-      return undefined; // let baileys use its bundled version
+      return undefined;
     })();
   }
   return waVersionPromise;

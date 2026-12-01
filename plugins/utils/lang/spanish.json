@@ -283,7 +283,10 @@
       "REQUEST_ITEM": "*_{}. @{}_*\n  _• vía: {}_\n  _• a las: {}_\n\n",
       "ADD_RESULT": "_+{} {}_",
       "ADD_UNKNOWN_STATUS": "no se pudo añadir (estado {})",
-      "UNKNOWN_LOWER": "desconocido"
+      "UNKNOWN_LOWER": "desconocido",
+      "KICK_FAILED": "_No se pudo expulsar a ese miembro._",
+      "PROMOTE_FAILED": "_No se pudo promover a ese miembro._",
+      "DEMOTE_FAILED": "_No se pudo degradar a ese miembro._"
     },
     "afk": {
       "AFK_DESC": "Te pone AFK: lejos del teclado.",
@@ -625,7 +628,8 @@
       "MAKING_ALBUM_PDF": "_Creando un PDF con {} imágenes del álbum..._",
       "SAVED": "*_Imagen guardada correctamente_*\n_*Total de imágenes guardadas: {}*_\n*_Después de guardar todas las imágenes, usa '{p}pdf get' para obtener el resultado. ¡Las imágenes se borrarán después de la conversión!_*",
       "NEED_IMAGE": "_¡Responde a una imagen para agregarla a la conversión a PDF!_",
-      "NEED_REPLY": "_Responde a una imagen, o usa \"{p}pdf help\" para más información._"
+      "NEED_REPLY": "_Responde a una imagen, o usa \"{p}pdf help\" para más información._",
+      "BAD_IMAGE": "_No se pudo convertir esa imagen para el PDF. Envíala como JPEG o PNG._"
     },
     "update": {
       "DESC": "Busca y aplica actualizaciones del bot.",
@@ -852,7 +856,8 @@
       "CANCEL_BAD_ID": "_Indica un ID de mensaje válido_",
       "CANCELLED": "✅ *El mensaje programado {} se canceló correctamente*",
       "NOT_FOUND": "❌ *El mensaje no se encontró o ya fue enviado*",
-      "CANCEL_FAILED": "_No se pudo cancelar el mensaje programado_"
+      "CANCEL_FAILED": "_No se pudo cancelar el mensaje programado_",
+      "UNSUPPORTED": "_Ese tipo de mensaje no se puede programar. Responde a un texto, una imagen, un video, un audio, un documento o un sticker._"
     },
     "welcome": {
       "STATUS_ENABLED": "✅ Activado",
@@ -1358,7 +1363,14 @@
       "ALIAS_REMOVED": "_Alias `{p}{}` eliminado_",
       "ALIAS_NOT_FOUND": "_`{p}{}` no es un alias_",
       "ALIAS_BAD_NAME": "_Un alias es una sola palabra de letras y números, hasta 20 caracteres_",
-      "ALIAS_TAKEN": "_`{p}{}` ya es un comando, elige otro nombre_"
+      "ALIAS_TAKEN": "_`{p}{}` ya es un comando, elige otro nombre_",
+      "ADMINACCESS_DESC": "Permitir que los admins usen comandos de admin en este grupo",
+      "ADMINACCESS_GROUP_ONLY": "_Usa esto en el grupo que quieres cambiar._",
+      "ADMINACCESS_STATUS": "_Acceso de admins aquí: *{}* ({})_\n\n_{p}adminaccess on | off | reset_",
+      "ADMINACCESS_SET": "_El acceso de admins ahora está *{}* en este grupo._",
+      "ADMINACCESS_RESET": "_Este grupo vuelve a seguir el ajuste global (*{}*)._",
+      "ADMINACCESS_THIS_GROUP": "este grupo",
+      "ADMINACCESS_GLOBAL": "ajuste global"
     },
     "group_protect": {
       "DETECTS_OTHER_BOTS_MESSAGES_AND": "Detecta los mensajes de otros bots y los expulsa.",
@@ -1419,11 +1431,9 @@
       "AN_ERROR_OCCURRED_WHILE_UPDATING_2": "_Ocurrió un error al actualizar la configuración del antiestado._",
       "OWNER_SUDO": "dueño/sudo",
       "GROUP_ADMIN": "administrador del grupo",
-      "ACTIVATES_ANTIWORD_KICKS_IF_USER": "Activa el antipalabras y expulsa si el usuario envía palabras no permitidas",
-      "ANTIWORD_WARN_HAS_BEEN_ACTIVATED": "_¡La advertencia de antipalabras se activó en este grupo!_",
-      "ANTIWORD_WARN_DEACTIVATED": "_¡Advertencia de antipalabras desactivada!_",
-      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_Menú antipalabras de {}_\n\n_El antipalabras está actualmente *{}*_\n\n_Ej: {p}antiword on/off_\n_{p}antiword warn on/off_\n\n_Usa `{p}setvar ANTI_WORDS=palabra1,palabra2` para bloquear palabras personalizadas, o `ANTI_WORDS=auto` para detectar malas palabras automáticamente (¡ya viene activado por defecto!)_",
-      "ANTIWORD_ACTIVATED": "_¡Antipalabras activado!_",
+      "ANTIWORD_DESC": "Bloquea palabras prohibidas expulsando o advirtiendo al usuario, o eliminando el mensaje",
+      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_Menú antipalabras de {}_\n\n_El antipalabras está actualmente *{}*_\n\n_Ej: {p}antiword on/off_\n_{p}antiword mode kick|warn|delete_\n_{p}antiword warn on/off_\n\n_Usa `{p}setvar ANTI_WORDS=palabra1,palabra2` para bloquear palabras personalizadas, o `ANTI_WORDS=auto` para detectar malas palabras automáticamente (¡ya viene activado por defecto!)_",
+      "ANTIWORD_ACTIVATED": "_¡Antipalabras activado en modo *{}*!_",
       "ANTIWORD_TURNED_OFF": "_¡Antipalabras desactivado!_",
       "ACTION_USER_KICKED_FOR_EXCEEDING": "{}\n\n*Acción:* usuario expulsado por superar el límite de advertencias\n*Advertencias:* {}/{}",
       "WARNINGS_ERROR_FAILED_TO_KICK": "{}\n\n*Advertencias:* {}/{}\n*Error:* no se pudo expulsar al usuario",
@@ -1573,6 +1583,12 @@
       "VOICEMAIL_GREETING_RESET": "_Saludo del buzón restablecido al predeterminado._",
       "VOICEMAIL_AI_ON": "_Filtro de llamadas con IA activado. Las llamadas que no contestes las atiende Gemini, que toma el recado y te envía un resumen. El audio de la llamada se envía a Google._",
       "VOICEMAIL_AI_OFF": "_Filtro de llamadas con IA desactivado. El buzón usa el saludo normal._",
+      "AI_VOICE_HELP": "_`{p}call voice` muestra las voces de IA. Usa `{p}call voice <nombre>` para elegir una voz para las llamadas con IA y el filtro del buzón de voz._",
+      "AI_VOICE_LIST": "*Voz de IA actual:* {}\n\n*♂️ Voces masculinas*\n{}\n\n*♀️ Voces femeninas*\n{}\n\nUsa `{p}call voice <nombre>` para cambiar la voz o `{p}call voice default` para restablecer la selección.",
+      "AI_VOICE_DEFAULT": "Voz predeterminada de Gemini",
+      "AI_VOICE_INVALID": "_Voz desconocida. Usa `{p}call voice` para ver los nombres disponibles._",
+      "AI_VOICE_SET": "_Las llamadas con IA y el filtro del buzón de voz usarán la voz *{}*._",
+      "AI_VOICE_RESET": "_Las llamadas con IA y el filtro del buzón de voz usarán la voz predeterminada de Gemini._",
       "VOICEMAIL_AI_NO_KEY": "_Primero configura tu clave de Gemini: {p}setvar GEMINI_API_KEY=tu_clave_",
       "VOICEMAIL_NOTE_CURRENT": "*Instrucciones del asistente*\n\n{}\n\n_Para quitarlas: {p}voicemail note off_",
       "VOICEMAIL_NOTE_EMPTY": "_No hay instrucciones. Añádelas con {p}voicemail note <instrucciones>_",

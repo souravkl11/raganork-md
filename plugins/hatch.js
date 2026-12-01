@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// .hatch: link another number as a new bot in this process, from chat (qr or pairing code)
 const { Module } = require("../main");
 const context = require("../core/context");
 const hatchery = require("../core/session/hatchery");
@@ -13,7 +12,6 @@ const { getString } = require("./utils/lang");
 const Lang = getString("hatch");
 
 const WIZARD_TTL_MS = 3 * 60 * 1000;
-// chat key -> { step: "confirm" | "method" | "number", at, action? }
 const wizards = new Map();
 
 const p = (text) => text.replaceAll("{p}", helpPrefix());
@@ -189,7 +187,6 @@ async function proceed(m, action) {
   return await m.sendReply(Lang.MENU);
 }
 
-// the wizard's follow-up replies; anything that isn't an answer passes through untouched
 Module({ on: "text", fromMe: true }, async (m) => {
   if (!m.fromOwner || m.fromBot) return;
   const state = wizardFor(m);
@@ -224,7 +221,6 @@ Module({ on: "text", fromMe: true }, async (m) => {
   }
 
   if (state.step === "number") {
-    // only text made of phone-number characters counts as an answer
     if (!/^\+?[\d\s()-]+$/.test(text)) return;
     const number = cleanNumber(text);
     if (!isPhoneNumber(number)) return await m.sendReply(Lang.BAD_NUMBER);

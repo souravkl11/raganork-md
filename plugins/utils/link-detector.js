@@ -3,8 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// detects URLs and bare domains that WhatsApp renders as clickable links
-
 const validTLDs = [
   "com",
   "org",
@@ -272,11 +270,11 @@ function createLinkPatterns() {
     /\bhttps?:\/\/\S+/gi,
     /\bwww\.\S+\.\S+/gi,
     new RegExp(
-      `\\b[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]*\\.(${tldPattern})(?:\\/\\S*)?\\b`,
+      `\\b(?:[a-zA-Z0-9][a-zA-Z0-9-]*\\.)+(${tldPattern})(?:\\/\\S*)?\\b`,
       "gi"
     ),
     new RegExp(
-      `\\b[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]*\\.(${tldPattern})\\b`,
+      `\\b(?:[a-zA-Z0-9][a-zA-Z0-9-]*\\.)+(${tldPattern})\\b`,
       "gi"
     ),
   ];
@@ -311,17 +309,25 @@ function detectLinks(text) {
     return [];
   }
 
-  const urlPatterns = createLinkPatterns();
-  let foundLinks = [];
-
-  for (const pattern of urlPatterns) {
-    const matches = text.match(pattern);
-    if (matches) {
-      foundLinks = foundLinks.concat(matches);
+  const spans = [];
+  for (const pattern of createLinkPatterns()) {
+    for (const m of text.matchAll(pattern)) {
+      if (isValidLink(m[0])) spans.push({ start: m.index, end: m.index + m[0].length, link: m[0] });
     }
   }
 
-  return [...new Set(foundLinks)].filter(isValidLink);
+  // a match inside a longer one is the same link seen twice
+  const kept = spans.filter(
+    (a) =>
+      !spans.some(
+        (b) =>
+          b !== a &&
+          b.start <= a.start &&
+          b.end >= a.end &&
+          (b.end - b.start > a.end - a.start || (b.end - b.start === a.end - a.start && spans.indexOf(b) < spans.indexOf(a)))
+      )
+  );
+  return [...new Set(kept.sort((x, y) => x.start - y.start).map((s) => s.link))];
 }
 
 function hasLinks(text) {

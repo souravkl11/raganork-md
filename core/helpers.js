@@ -9,7 +9,6 @@ const os = require("os");
 const { Readable } = require("stream");
 const ffmpeg = require("fluent-ffmpeg");
 
-// process-wide ffmpeg guard: caps concurrent encodes and adds a kill timeout
 const FFMPEG_CONCURRENCY = Math.max(1, parseInt(process.env.FFMPEG_CONCURRENCY || "2", 10) || 2);
 const FFMPEG_TIMEOUT_S = Math.max(30, parseInt(process.env.FFMPEG_TIMEOUT || "600", 10) || 600);
 (function limitFfmpeg() {

@@ -65,7 +65,6 @@ Module(
     const { getLogs } = require("../core/logbuffer");
     const lines = Math.min(Math.max(parseInt(match[1]) || 300, 10), 5000);
     const sent = [];
-    // error log is the one that matters, so it goes first
     for (const [kind, label] of [
       ["err", "error"],
       ["out", "out"],

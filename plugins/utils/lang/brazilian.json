@@ -283,7 +283,10 @@
       "REQUEST_ITEM": "*_{}. @{}_*\n  _• via: {}_\n  _• em: {}_\n\n",
       "ADD_RESULT": "_+{} {}_",
       "ADD_UNKNOWN_STATUS": "não pôde ser adicionado (status {})",
-      "UNKNOWN_LOWER": "desconhecido"
+      "UNKNOWN_LOWER": "desconhecido",
+      "KICK_FAILED": "_Não foi possível remover esse membro._",
+      "PROMOTE_FAILED": "_Não foi possível promover esse membro._",
+      "DEMOTE_FAILED": "_Não foi possível rebaixar esse membro._"
     },
     "afk": {
       "AFK_DESC": "Coloca você como AFK - Longe do Teclado.",
@@ -625,7 +628,8 @@
       "MAKING_ALBUM_PDF": "_Criando um PDF com {} imagens do álbum..._",
       "SAVED": "*_Imagem salva com sucesso_*\n_*Total de imagens salvas: {}*_\n*_Depois de salvar todas as imagens, use '{p}pdf get' para obter o resultado. As imagens serão apagadas após a conversão!_*",
       "NEED_IMAGE": "_Responda a uma imagem para adicioná-la à conversão em PDF!_",
-      "NEED_REPLY": "_Responda a uma imagem, ou use \"{p}pdf help\" para mais informações._"
+      "NEED_REPLY": "_Responda a uma imagem, ou use \"{p}pdf help\" para mais informações._",
+      "BAD_IMAGE": "_Não foi possível converter essa imagem para o PDF. Envie como JPEG ou PNG._"
     },
     "update": {
       "DESC": "Verifica e aplica atualizações do bot.",
@@ -852,7 +856,8 @@
       "CANCEL_BAD_ID": "_Informe um ID de mensagem válido_",
       "CANCELLED": "✅ *Mensagem agendada {} cancelada com sucesso*",
       "NOT_FOUND": "❌ *Mensagem não encontrada ou já enviada*",
-      "CANCEL_FAILED": "_Falha ao cancelar a mensagem agendada_"
+      "CANCEL_FAILED": "_Falha ao cancelar a mensagem agendada_",
+      "UNSUPPORTED": "_Esse tipo de mensagem não pode ser agendado. Responda a um texto, imagem, vídeo, áudio, documento ou figurinha._"
     },
     "welcome": {
       "STATUS_ENABLED": "✅ Ativado",
@@ -1358,7 +1363,14 @@
       "ALIAS_REMOVED": "_Alias `{p}{}` removido_",
       "ALIAS_NOT_FOUND": "_`{p}{}` não é um alias_",
       "ALIAS_BAD_NAME": "_Um alias é uma única palavra de letras e números, até 20 caracteres_",
-      "ALIAS_TAKEN": "_`{p}{}` já é um comando, escolha outro nome_"
+      "ALIAS_TAKEN": "_`{p}{}` já é um comando, escolha outro nome_",
+      "ADMINACCESS_DESC": "Permitir que admins usem comandos de admin neste grupo",
+      "ADMINACCESS_GROUP_ONLY": "_Use isto no grupo que você quer alterar._",
+      "ADMINACCESS_STATUS": "_Acesso de admins aqui: *{}* ({})_\n\n_{p}adminaccess on | off | reset_",
+      "ADMINACCESS_SET": "_O acesso de admins agora está *{}* neste grupo._",
+      "ADMINACCESS_RESET": "_Este grupo volta a seguir a configuração global (*{}*)._",
+      "ADMINACCESS_THIS_GROUP": "este grupo",
+      "ADMINACCESS_GLOBAL": "configuração global"
     },
     "group_protect": {
       "DETECTS_OTHER_BOTS_MESSAGES_AND": "Detecta mensagens de outros bots e remove.",
@@ -1419,11 +1431,9 @@
       "AN_ERROR_OCCURRED_WHILE_UPDATING_2": "_Ocorreu um erro ao atualizar as configurações do anti status._",
       "OWNER_SUDO": "dono/sudo",
       "GROUP_ADMIN": "admin do grupo",
-      "ACTIVATES_ANTIWORD_KICKS_IF_USER": "Ativa o antipalavra e remove o usuário se ele enviar palavras não permitidas",
-      "ANTIWORD_WARN_HAS_BEEN_ACTIVATED": "_O aviso do antipalavra foi ativado neste grupo!_",
-      "ANTIWORD_WARN_DEACTIVATED": "_Aviso do antipalavra desativado!_",
-      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_Menu do antipalavra de {}_\n\n_O antipalavra está atualmente *{}*_\n\n_Ex: {p}antiword on/off_\n_{p}antiword warn on/off_\n\n_Use `{p}setvar ANTI_WORDS=palavra1,palavra2` para bloquear palavras personalizadas ou defina `ANTI_WORDS=auto` para detectar palavrões automaticamente (já vem ativado por padrão!)_",
-      "ANTIWORD_ACTIVATED": "_Antipalavra ativado!_",
+      "ANTIWORD_DESC": "Bloqueia palavras proibidas expulsando ou avisando o usuário, ou apagando a mensagem",
+      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_Menu do antipalavra de {}_\n\n_O antipalavra está atualmente *{}*_\n\n_Ex: {p}antiword on/off_\n_{p}antiword mode kick|warn|delete_\n_{p}antiword warn on/off_\n\n_Use `{p}setvar ANTI_WORDS=palavra1,palavra2` para bloquear palavras personalizadas ou defina `ANTI_WORDS=auto` para detectar palavrões automaticamente (já vem ativado por padrão!)_",
+      "ANTIWORD_ACTIVATED": "_Antipalavra ativado no modo *{}*!_",
       "ANTIWORD_TURNED_OFF": "_Antipalavra desativado!_",
       "ACTION_USER_KICKED_FOR_EXCEEDING": "{}\n\n*Ação:* Usuário removido por exceder o limite de avisos\n*Avisos:* {}/{}",
       "WARNINGS_ERROR_FAILED_TO_KICK": "{}\n\n*Avisos:* {}/{}\n*Erro:* Falha ao remover o usuário",
@@ -1573,6 +1583,12 @@
       "VOICEMAIL_GREETING_RESET": "_Saudação do correio de voz restaurada para o padrão._",
       "VOICEMAIL_AI_ON": "_Triagem por IA ativada. Ligações não atendidas são respondidas pelo Gemini, que anota o recado e envia um resumo. O áudio da ligação é enviado ao Google._",
       "VOICEMAIL_AI_OFF": "_Triagem por IA desativada. O correio de voz usa a saudação normal._",
+      "AI_VOICE_HELP": "_`{p}call voice` lista as vozes da IA. Use `{p}call voice <nome>` para escolher uma voz para as chamadas com IA e a triagem do correio de voz._",
+      "AI_VOICE_LIST": "*Voz atual da IA:* {}\n\n*♂️ Vozes masculinas*\n{}\n\n*♀️ Vozes femininas*\n{}\n\nUse `{p}call voice <nome>` para trocar a voz ou `{p}call voice default` para redefinir a escolha.",
+      "AI_VOICE_DEFAULT": "Voz padrão do Gemini",
+      "AI_VOICE_INVALID": "_Voz desconhecida. Use `{p}call voice` para ver os nomes disponíveis._",
+      "AI_VOICE_SET": "_As chamadas com IA e a triagem do correio de voz usarão a voz *{}*._",
+      "AI_VOICE_RESET": "_As chamadas com IA e a triagem do correio de voz usarão a voz padrão do Gemini._",
       "VOICEMAIL_AI_NO_KEY": "_Defina sua chave Gemini primeiro: {p}setvar GEMINI_API_KEY=sua_chave_",
       "VOICEMAIL_NOTE_CURRENT": "*Instruções do assistente*\n\n{}\n\n_Para remover: {p}voicemail note off_",
       "VOICEMAIL_NOTE_EMPTY": "_Nenhuma instrução definida. Adicione com {p}voicemail note <instruções>_",

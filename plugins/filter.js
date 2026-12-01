@@ -5,6 +5,7 @@
 
 const { Module } = require("../main");
 const config = require("../config");
+const { adminAccessFor } = require("../core/identity");
 const { isAdmin, filter } = require("./utils");
 
 const { helpPrefix } = require("../core/plugins/registry");
@@ -30,7 +31,7 @@ async function mayManage(message) {
   if (message.fromOwner) return true;
   return Boolean(
     message.isGroup &&
-      config.ADMIN_ACCESS &&
+      adminAccessFor(message.jid) &&
       (await isAdmin(message, message.sender))
   );
 }
@@ -198,7 +199,6 @@ async function toggleFilter(message, input) {
   if (!(await ownerForScope(message, scope))) return;
 
   try {
-    // flips the stored state, including re-enabling a disabled filter
     const toggled = await filter.toggle(trigger, message.jid, scope);
 
     if (toggled) {
@@ -248,6 +248,7 @@ async function testFilter(message, testText) {
 Module(
   {
     pattern: "filter(s|help)?(?:\\s+(.*))?$",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.DESC,
     usage: Lang.USAGE,
@@ -280,6 +281,7 @@ Module(
 Module(
   {
     pattern: "delfilter ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.DEL_DESC,
     usage: ".delfilter trigger\n.delfilter trigger global",
@@ -294,6 +296,7 @@ Module(
 Module(
   {
     pattern: "testfilter ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.TEST_DESC,
     usage: ".testfilter hello world",

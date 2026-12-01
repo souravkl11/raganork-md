@@ -283,7 +283,10 @@
       "REQUEST_ITEM": "*_{}. @{}_*\n  _• via: {}_\n  _• at: {}_\n\n",
       "ADD_RESULT": "_+{} {}_",
       "ADD_UNKNOWN_STATUS": "could not be added (status {})",
-      "UNKNOWN_LOWER": "unknown"
+      "UNKNOWN_LOWER": "unknown",
+      "KICK_FAILED": "_Could not remove that member._",
+      "PROMOTE_FAILED": "_Could not promote that member._",
+      "DEMOTE_FAILED": "_Could not demote that member._"
     },
     "afk": {
       "AFK_DESC": "It makes you AFK - Away From Keyboard.",
@@ -625,7 +628,8 @@
       "MAKING_ALBUM_PDF": "_Making a PDF from {} album images..._",
       "SAVED": "*_Successfully saved image_*\n_*Total saved images: {}*_\n*_After saving all images, use '{p}pdf get' to get the result. Images will be deleted after conversion!_*",
       "NEED_IMAGE": "_Reply to an image to add it for PDF conversion!_",
-      "NEED_REPLY": "_Reply to an image, or use \"{p}pdf help\" for more information._"
+      "NEED_REPLY": "_Reply to an image, or use \"{p}pdf help\" for more information._",
+      "BAD_IMAGE": "_Couldn't convert that image for the PDF. Send it as a JPEG or PNG._"
     },
     "update": {
       "DESC": "Checks for and applies bot updates.",
@@ -852,7 +856,8 @@
       "CANCEL_BAD_ID": "_Please provide a valid message ID_",
       "CANCELLED": "✅ *Scheduled message {} cancelled successfully*",
       "NOT_FOUND": "❌ *Message not found or already sent*",
-      "CANCEL_FAILED": "_Failed to cancel scheduled message_"
+      "CANCEL_FAILED": "_Failed to cancel scheduled message_",
+      "UNSUPPORTED": "_That message type can't be scheduled. Reply to text, an image, a video, audio, a document or a sticker._"
     },
     "welcome": {
       "STATUS_ENABLED": "✅ Enabled",
@@ -1358,7 +1363,14 @@
       "ALIAS_REMOVED": "_Removed the alias `{p}{}`_",
       "ALIAS_NOT_FOUND": "_`{p}{}` is not an alias_",
       "ALIAS_BAD_NAME": "_An alias is one word of letters and numbers, up to 20 characters_",
-      "ALIAS_TAKEN": "_`{p}{}` is already a command, pick another name_"
+      "ALIAS_TAKEN": "_`{p}{}` is already a command, pick another name_",
+      "ADMINACCESS_DESC": "Allow group admins to use admin commands in this group",
+      "ADMINACCESS_GROUP_ONLY": "_Use this in the group you want to change._",
+      "ADMINACCESS_STATUS": "_Admin access here: *{}* ({})_\n\n_{p}adminaccess on | off | reset_",
+      "ADMINACCESS_SET": "_Admin access is now *{}* in this group._",
+      "ADMINACCESS_RESET": "_This group follows the global setting again (*{}*)._",
+      "ADMINACCESS_THIS_GROUP": "this group",
+      "ADMINACCESS_GLOBAL": "global setting"
     },
     "group_protect": {
       "DETECTS_OTHER_BOTS_MESSAGES_AND": "Detects other bot's messages and kicks.",
@@ -1419,11 +1431,9 @@
       "AN_ERROR_OCCURRED_WHILE_UPDATING_2": "_An error occurred while updating anti status settings._",
       "OWNER_SUDO": "owner/sudo",
       "GROUP_ADMIN": "group admin",
-      "ACTIVATES_ANTIWORD_KICKS_IF_USER": "Activates antiword, kicks if user sends not allowed words",
-      "ANTIWORD_WARN_HAS_BEEN_ACTIVATED": "_Antiword warn has been activated in this group!_",
-      "ANTIWORD_WARN_DEACTIVATED": "_Antiword warn deactivated!_",
-      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_Antiword menu of {}_\n\n_Antiword is currently turned *{}*_\n\n_Eg: {p}antiword on/off_\n_{p}antiword warn on/off_\n\n_Use `{p}setvar ANTI_WORDS=word1,word2` to block custom words or set `ANTI_WORDS=auto` to auto detect bad words (It's already enabled by default!)_",
-      "ANTIWORD_ACTIVATED": "_Antiword activated!_",
+      "ANTIWORD_DESC": "Blocks disallowed words by kicking, warning, or deleting the message",
+      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_Antiword menu of {}_\n\n_Antiword is currently *{}*_\n\n_Eg: {p}antiword on/off_\n_{p}antiword mode kick|warn|delete_\n_{p}antiword warn on/off_\n\n_Use `{p}setvar ANTI_WORDS=word1,word2` to block custom words or set `ANTI_WORDS=auto` to auto detect bad words (It's already enabled by default!)_",
+      "ANTIWORD_ACTIVATED": "_Antiword activated in *{}* mode!_",
       "ANTIWORD_TURNED_OFF": "_Antiword turned off!_",
       "ACTION_USER_KICKED_FOR_EXCEEDING": "{}\n\n*Action:* User kicked for exceeding warning limit\n*Warnings:* {}/{}",
       "WARNINGS_ERROR_FAILED_TO_KICK": "{}\n\n*Warnings:* {}/{}\n*Error:* Failed to kick user",
@@ -1573,6 +1583,12 @@
       "VOICEMAIL_GREETING_RESET": "_Voicemail greeting reset to the default._",
       "VOICEMAIL_AI_ON": "_AI call screening is on. Calls you don't pick up are answered by Gemini, which takes a message and sends you a summary. Call audio is sent to Google._",
       "VOICEMAIL_AI_OFF": "_AI call screening is off. Voicemail uses the normal greeting._",
+      "AI_VOICE_HELP": "_`{p}call voice` - lists AI voices. Use `{p}call voice <name>` to select one for AI calls and voicemail screening._",
+      "AI_VOICE_LIST": "*Current AI voice:* {}\n\n*♂️ Male*\n{}\n\n*♀️ Female*\n{}\n\nUse `{p}call voice <name>` to change it or `{p}call voice default` to reset it.",
+      "AI_VOICE_DEFAULT": "Gemini default",
+      "AI_VOICE_INVALID": "_Unknown voice. Use `{p}call voice` to see the available names._",
+      "AI_VOICE_SET": "_AI calls and voicemail screening will use *{}*._",
+      "AI_VOICE_RESET": "_AI calls and voicemail screening will use Gemini’s default voice._",
       "VOICEMAIL_AI_NO_KEY": "_Set your Gemini key first: {p}setvar GEMINI_API_KEY=your_api_key_",
       "VOICEMAIL_NOTE_CURRENT": "*Assistant instructions*\n\n{}\n\n_Remove them with {p}voicemail note off_",
       "VOICEMAIL_NOTE_EMPTY": "_No instructions set. Add them with {p}voicemail note <instructions>_",
@@ -1590,4 +1606,4 @@
       "VOICEMAIL_FROM": "📞 *Voicemail from +{}* ({}s)"
     }
   }
-}
+}

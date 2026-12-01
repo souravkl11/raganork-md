@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// builds the envelope object every pipeline stage works on from a messages.upsert batch.
 const { isGroup, isStatus, senderOf, botIds } = require("../identity");
 
 function normalize(raw, sock) {
@@ -28,7 +27,6 @@ function normalize(raw, sock) {
   };
 }
 
-// branch order matches the old handler; first match wins
 function extractText(env) {
   const { msg, botNumber } = env;
   const m = msg.message;
@@ -62,7 +60,6 @@ function extractText(env) {
   return { text: false };
 }
 
-// "A ping" / "a ping" / ".Ping" all normalise to the same prefix
 function parseText(text) {
   if (!text) return null;
   const splitText = text.charAt(0).toLowerCase() + text.slice(1);

@@ -283,7 +283,10 @@
       "REQUEST_ITEM": "*_{}. @{}_*\n  _• via: {}_\n  _• pada: {}_\n\n",
       "ADD_RESULT": "_+{} {}_",
       "ADD_UNKNOWN_STATUS": "tidak dapat ditambahkan (status {})",
-      "UNKNOWN_LOWER": "tidak diketahui"
+      "UNKNOWN_LOWER": "tidak diketahui",
+      "KICK_FAILED": "_Tidak dapat mengeluarkan anggota itu._",
+      "PROMOTE_FAILED": "_Tidak dapat menjadikan anggota itu admin._",
+      "DEMOTE_FAILED": "_Tidak dapat mencopot admin anggota itu._"
     },
     "afk": {
       "AFK_DESC": "Membuat kamu AFK - Away From Keyboard (sedang tidak di depan layar).",
@@ -625,7 +628,8 @@
       "MAKING_ALBUM_PDF": "_Membuat PDF dari {} gambar album..._",
       "SAVED": "*_Berhasil menyimpan gambar_*\n_*Total gambar tersimpan: {}*_\n*_Setelah menyimpan semua gambar, gunakan '{p}pdf get' untuk mendapatkan hasilnya. Gambar akan dihapus setelah konversi!_*",
       "NEED_IMAGE": "_Balas sebuah gambar untuk menambahkannya ke konversi PDF!_",
-      "NEED_REPLY": "_Balas sebuah gambar, atau gunakan \"{p}pdf help\" untuk informasi lebih lanjut._"
+      "NEED_REPLY": "_Balas sebuah gambar, atau gunakan \"{p}pdf help\" untuk informasi lebih lanjut._",
+      "BAD_IMAGE": "_Tidak dapat mengonversi gambar itu untuk PDF. Kirim sebagai JPEG atau PNG._"
     },
     "update": {
       "DESC": "Mengecek dan menerapkan pembaruan bot.",
@@ -852,7 +856,8 @@
       "CANCEL_BAD_ID": "_Harap berikan ID pesan yang valid_",
       "CANCELLED": "✅ *Pesan terjadwal {} berhasil dibatalkan*",
       "NOT_FOUND": "❌ *Pesan tidak ditemukan atau sudah terkirim*",
-      "CANCEL_FAILED": "_Gagal membatalkan pesan terjadwal_"
+      "CANCEL_FAILED": "_Gagal membatalkan pesan terjadwal_",
+      "UNSUPPORTED": "_Jenis pesan itu tidak dapat dijadwalkan. Balas teks, gambar, video, audio, dokumen, atau stiker._"
     },
     "welcome": {
       "STATUS_ENABLED": "✅ Aktif",
@@ -1358,7 +1363,14 @@
       "ALIAS_REMOVED": "_Alias `{p}{}` dihapus_",
       "ALIAS_NOT_FOUND": "_`{p}{}` bukan alias_",
       "ALIAS_BAD_NAME": "_Alias adalah satu kata berisi huruf dan angka, maksimal 20 karakter_",
-      "ALIAS_TAKEN": "_`{p}{}` sudah menjadi perintah, pilih nama lain_"
+      "ALIAS_TAKEN": "_`{p}{}` sudah menjadi perintah, pilih nama lain_",
+      "ADMINACCESS_DESC": "Izinkan admin memakai perintah admin di grup ini",
+      "ADMINACCESS_GROUP_ONLY": "_Gunakan ini di grup yang ingin diubah._",
+      "ADMINACCESS_STATUS": "_Akses admin di sini: *{}* ({})_\n\n_{p}adminaccess on | off | reset_",
+      "ADMINACCESS_SET": "_Akses admin sekarang *{}* di grup ini._",
+      "ADMINACCESS_RESET": "_Grup ini kembali mengikuti pengaturan global (*{}*)._",
+      "ADMINACCESS_THIS_GROUP": "grup ini",
+      "ADMINACCESS_GLOBAL": "pengaturan global"
     },
     "group_protect": {
       "DETECTS_OTHER_BOTS_MESSAGES_AND": "Mendeteksi pesan bot lain dan mengeluarkannya.",
@@ -1419,11 +1431,9 @@
       "AN_ERROR_OCCURRED_WHILE_UPDATING_2": "_Terjadi kesalahan saat memperbarui pengaturan anti status._",
       "OWNER_SUDO": "owner/sudo",
       "GROUP_ADMIN": "admin grup",
-      "ACTIVATES_ANTIWORD_KICKS_IF_USER": "Mengaktifkan antiword, mengeluarkan pengguna jika mengirim kata yang tidak diizinkan",
-      "ANTIWORD_WARN_HAS_BEEN_ACTIVATED": "_Peringatan antiword telah diaktifkan di grup ini!_",
-      "ANTIWORD_WARN_DEACTIVATED": "_Peringatan antiword dinonaktifkan!_",
-      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_Menu antiword di {}_\n\n_Antiword saat ini *{}*_\n\n_Contoh: {p}antiword on/off_\n_{p}antiword warn on/off_\n\n_Gunakan `{p}setvar ANTI_WORDS=kata1,kata2` untuk memblokir kata kustom, atau atur `ANTI_WORDS=auto` untuk mendeteksi kata kasar secara otomatis (sudah aktif secara bawaan!)_",
-      "ANTIWORD_ACTIVATED": "_Antiword diaktifkan!_",
+      "ANTIWORD_DESC": "Memblokir kata terlarang dengan mengeluarkan atau memperingatkan pengguna, atau menghapus pesan",
+      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_Menu antiword di {}_\n\n_Antiword saat ini *{}*_\n\n_Contoh: {p}antiword on/off_\n_{p}antiword mode kick|warn|delete_\n_{p}antiword warn on/off_\n\n_Gunakan `{p}setvar ANTI_WORDS=kata1,kata2` untuk memblokir kata kustom, atau atur `ANTI_WORDS=auto` untuk mendeteksi kata kasar secara otomatis (sudah aktif secara bawaan!)_",
+      "ANTIWORD_ACTIVATED": "_Antiword diaktifkan dalam mode *{}*!_",
       "ANTIWORD_TURNED_OFF": "_Antiword dinonaktifkan!_",
       "ACTION_USER_KICKED_FOR_EXCEEDING": "{}\n\n*Tindakan:* Pengguna dikeluarkan karena melewati batas peringatan\n*Peringatan:* {}/{}",
       "WARNINGS_ERROR_FAILED_TO_KICK": "{}\n\n*Peringatan:* {}/{}\n*Error:* Gagal mengeluarkan pengguna",
@@ -1573,6 +1583,12 @@
       "VOICEMAIL_GREETING_RESET": "_Salam pesan suara dikembalikan ke bawaan._",
       "VOICEMAIL_AI_ON": "_Penyaringan panggilan AI aktif. Panggilan yang tidak kamu angkat dijawab Gemini, yang mencatat pesan dan mengirim ringkasan. Audio panggilan dikirim ke Google._",
       "VOICEMAIL_AI_OFF": "_Penyaringan panggilan AI nonaktif. Pesan suara memakai salam biasa._",
+      "AI_VOICE_HELP": "_`{p}call voice` menampilkan daftar suara AI. Gunakan `{p}call voice <nama>` untuk memilih suara bagi panggilan AI dan penyaringan pesan suara._",
+      "AI_VOICE_LIST": "*Suara AI saat ini:* {}\n\n*♂️ Suara pria*\n{}\n\n*♀️ Suara wanita*\n{}\n\nGunakan `{p}call voice <nama>` untuk mengganti suara atau `{p}call voice default` untuk mereset pilihan.",
+      "AI_VOICE_DEFAULT": "Suara bawaan Gemini",
+      "AI_VOICE_INVALID": "_Suara tidak dikenal. Gunakan `{p}call voice` untuk melihat nama suara yang tersedia._",
+      "AI_VOICE_SET": "_Panggilan AI dan penyaringan pesan suara akan menggunakan suara *{}*._",
+      "AI_VOICE_RESET": "_Panggilan AI dan penyaringan pesan suara akan menggunakan suara bawaan Gemini._",
       "VOICEMAIL_AI_NO_KEY": "_Atur kunci Gemini dulu: {p}setvar GEMINI_API_KEY=kunci_api_",
       "VOICEMAIL_NOTE_CURRENT": "*Instruksi asisten*\n\n{}\n\n_Hapus dengan {p}voicemail note off_",
       "VOICEMAIL_NOTE_EMPTY": "_Belum ada instruksi. Tambahkan dengan {p}voicemail note <instruksi>_",

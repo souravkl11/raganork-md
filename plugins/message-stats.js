@@ -3,7 +3,7 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-const { isAdmin, timeSince } = require("./utils");
+const { isAdmin, timeSince, kickMember } = require("./utils");
 const { Module } = require("../main");
 const { isOwner } = require("../core/identity");
 const { helpPrefix } = require("../core/plugins/registry");
@@ -245,11 +245,8 @@ Module(
         for (let member of inactiveMembers) {
           try {
             await new Promise((r) => setTimeout(r, 2000));
-            await message.client.groupParticipantsUpdate(
-              message.jid,
-              [member.jid],
-              "remove"
-            );
+            if (!(await kickMember(message.client, message.jid, member.jid)))
+              continue;
             kickCount++;
 
             if (kickCount % 5 === 0) {

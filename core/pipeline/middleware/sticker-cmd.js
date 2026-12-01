@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// a sticker bound to a command (.setcmd) stands in for that command's text
 const { stickcmd } = require("../../db/models/schedules");
 
 module.exports = async function stickerCmd(env, next) {

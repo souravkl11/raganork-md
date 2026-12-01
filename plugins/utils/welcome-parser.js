@@ -12,16 +12,15 @@ async function parseWelcomeMessage(template, messageObject, participants = []) {
       messageObject.jid
     );
     const participantCount = groupMetadata.participants.length;
-    const first = participants[0];
-    const participant = typeof first === "string" ? first : first?.id;
-    let participantNumber = "";
-    let participantName = "";
-    if (participant) {
-      participantNumber = participant.split("@")[0];
-      participantName = participantNumber;
-    }
+    const ids = participants
+      .map((entry) => (typeof entry === "string" ? entry : entry?.id))
+      .filter(Boolean);
+    const participant = ids[0];
+    const numbers = ids.map((id) => id.split("@")[0]);
+    const participantNumber = numbers.map((n) => `@${n}`).join(" ");
+    const participantName = numbers.join(", ");
     let parsedMessage = template
-      .replace(/\$mention/g, `@${participantNumber}`)
+      .replace(/\$mention/g, participantNumber)
       .replace(/\$user/g, participantName)
       .replace(/\$group/g, groupMetadata.subject || "Unknown Group")
       .replace(/\$desc/g, groupMetadata.desc || "No description")
@@ -73,7 +72,7 @@ async function parseWelcomeMessage(template, messageObject, participants = []) {
     }
     return {
       text: parsedMessage,
-      mentions: participant ? [participant] : [],
+      mentions: ids,
       profilePic: profilePicBuffer,
       groupPic: groupPicBuffer,
     };

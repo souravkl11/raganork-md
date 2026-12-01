@@ -19,7 +19,6 @@ function isAllowedCaller(from, callerPn) {
 
 const willReject = (from, callerPn) => config.REJECT_CALLS === true && !isAllowedCaller(from, callerPn);
 
-// rejects incoming calls when REJECT_CALLS is on, unless the caller is in ALLOWED_CALLS
 async function handleCall(bot, callUpdate) {
   try {
     logger.info({ session: bot.sessionId }, `Incoming call.`);

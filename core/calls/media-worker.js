@@ -144,7 +144,6 @@ async function loadMlowEncoder() {
         state = 0;
         wasm._oc_destroy_encoder(previous);
       }
-      // reuse the packet buffer for the encoder status code
       state = wasm._oc_create_encoder(16000, 1, 2048, packetPtr);
       if (!state || wasm.HEAP32[packetPtr >> 2] !== 0) throw new Error("create encoder");
       for (const [name, [request, value]] of Object.entries(controls)) {

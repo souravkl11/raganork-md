@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// typed registry of known config keys; unknown keys are treated as session-scoped strings.
 // only keys already used as booleans/numbers are typed; the rest stay raw strings because
 // their readers (and gist plugins) compare or split them as strings.
 
@@ -17,6 +16,7 @@ const entries = {
   ALWAYS_ONLINE: { type: "bool", default: false },
   MANGLISH_CHATBOT: { type: "bool", default: false },
   ADMIN_ACCESS: { type: "bool", default: false },
+  ADMIN_ACCESS_GROUPS: { type: "string", default: "" },
   AUTOMUTE_MSG: { type: "string", default: "_Group automuted!_\n_(edit AUTOMUTE_MSG)_" },
   ANTIWORD_WARN: { type: "string", default: "" },
   ANTI_SPAM: { type: "string", default: "919074309534-1632403322@g.us" },
@@ -43,6 +43,7 @@ const entries = {
   REJECT_CALLS: { type: "bool", default: false },
   ALLOWED_CALLS: { type: "string", default: "" },
   CALL_REJECT_MESSAGE: { type: "string", default: "" },
+  CALL_AI_VOICE: { type: "string", default: "" },
   CALL_VOICEMAIL: { type: "bool", default: false },
   CALL_VOICEMAIL_DELAY: { type: "string", default: "15" },
   CALL_VOICEMAIL_SECONDS: { type: "string", default: "60" },
@@ -80,8 +81,6 @@ const entries = {
   CMD_CONCURRENCY: { type: "int", default: 8, scope: "global" },
   CMD_TIMEOUT: { type: "int", default: 300, scope: "global" },
 
-  // built in config.js / read straight from env by their consumers
-  // "frame" also logs raw group frames (debugOn/frameDebugOn in core/helpers.js)
   DEBUG: { type: "string", default: false, scope: "global", env: (raw) => (raw === "frame" ? "frame" : legacyBool(raw)), external: true },
   DATABASE_URL: { type: "string", scope: "global", external: true },
   SESSION: { type: "string", scope: "global", external: true },

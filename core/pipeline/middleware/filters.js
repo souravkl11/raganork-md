@@ -3,8 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// chat filters: an auto-reply when someone else's text matches a trigger. commands
-// still run afterwards.
 const { filter } = require("../../db/functions");
 const context = require("../../context");
 

@@ -15,7 +15,7 @@ const path = require("path");
 
 const { helpPrefix } = require("../core/plugins/registry");
 
-const { setVar, delVar } = require("./manage");
+const { setVar } = require("./manage");
 const { getString } = require("./utils/lang");
 const Lang = getString("mention");
 
@@ -47,7 +47,7 @@ async function setMentionReply(data) {
 async function deleteMentionReply() {
   try {
     await deleteMedia("mention");
-    return await delVar("MENTION_REPLY");
+    return await setVar("MENTION_REPLY", "");
   } catch (error) {
     console.error("Error deleting mention reply:", error);
     return false;
@@ -148,7 +148,7 @@ Module(
               await saveMedia("mention", data, replyMsg.mimetype || null);
               mentionData.type = mediaType;
               mentionData.media = "mention";
-              mentionData.caption = replyMsg.text || "";
+              mentionData.caption = replyMsg.caption || "";
             } else if (replyMsg.text) {
               mentionData.type = "text";
               mentionData.content = replyMsg.text;

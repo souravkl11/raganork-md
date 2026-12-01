@@ -32,6 +32,23 @@ const getFileType = async (buffer) => {
   }
 };
 
+// pdfkit reads only jpeg and png, so anything else goes through ffmpeg
+async function pdfImage(buffer, type) {
+  if (/^image\/(jpeg|png)$/.test(type?.mime)) return buffer;
+  const input = uniqueTempPath("topdf-in");
+  const output = uniqueTempPath("topdf-out.png");
+  try {
+    await fileSystem.writeFile(input, buffer);
+    const { runFfmpeg } = require("../core/helpers");
+    await runFfmpeg(require("fluent-ffmpeg")(input).outputOptions(["-frames:v", "1", "-y"]), output);
+    return await fileSystem.readFile(output);
+  } catch {
+    return null;
+  } finally {
+    await Promise.all([input, output].map((f) => fileSystem.unlink(f).catch(() => {})));
+  }
+}
+
 const imageFiles = async (directory) =>
   (await fileSystem.readdir(directory)).filter((fileName) => fileName.includes("topdf")).sort();
 
@@ -50,9 +67,7 @@ async function saveImage(directory, buffer) {
   throw new Error("could not save the image");
 }
 
-// true once sent; a pdfkit failure is answered here
 async function sendPdf(message, imagePaths) {
-  // pdfkit is heavy, only load it when a pdf is actually built
   const { convert: imageToPdf, sizes } = require("image-to-pdf");
   const output = uniqueTempPath("converted.pdf");
   try {
@@ -121,8 +136,13 @@ Module(
       try {
         const images = [];
         for (const file of allImages) {
-          const type = await getFileType(await fileSystem.readFile(file)).catch(() => null);
-          if (type?.mime.startsWith("image")) images.push(file);
+          const buffer = await fileSystem.readFile(file);
+          const type = await getFileType(buffer).catch(() => null);
+          if (!type?.mime.startsWith("image")) continue;
+          const converted = await pdfImage(buffer, type);
+          if (!converted) continue;
+          if (converted !== buffer) await fileSystem.writeFile(file, converted);
+          images.push(file);
         }
         if (!images.length) return await message.sendReply(Lang.NO_ALBUM_IMAGES);
         await message.send(Lang.MAKING_ALBUM_PDF.format(images.length));
@@ -141,7 +161,9 @@ Module(
       const detectedFileType = await getFileType(repliedMessageBuffer);
 
       if (detectedFileType && detectedFileType.mime.startsWith("image")) {
-        const total = await saveImage(imageInputDirectory, repliedMessageBuffer);
+        const image = await pdfImage(repliedMessageBuffer, detectedFileType);
+        if (!image) return await message.sendReply(Lang.BAD_IMAGE);
+        const total = await saveImage(imageInputDirectory, image);
         return await message.sendReply(
           Lang.SAVED.format(total).replaceAll("{p}", prefix)
         );

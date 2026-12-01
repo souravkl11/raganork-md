@@ -11,7 +11,6 @@ const VV_WRAPPERS = [
 const MEDIA_TYPES = ["imageMessage", "videoMessage", "audioMessage"];
 const TEXT_TYPES = ["extendedTextMessage", "conversation"];
 
-// returns a clean (non view once) copy of a view once message, or null. covers the wrapped
 function extractViewOnce(message) {
   if (!message) return null;
   const root = message.ephemeralMessage?.message || message;

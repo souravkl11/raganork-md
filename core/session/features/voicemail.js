@@ -135,6 +135,8 @@ function handleVoicemail(bot, call) {
   };
   call.once("ready", playGreeting);
   const answerTimer = setTimeout(() => {
+    if (!bot.sock) return;
+    if (call.ended || !(config.CALL_VOICEMAIL === true && !willReject(call.from, call.callerPn))) return;
     screen?.connect();
     call.answer();
     setTimeout(playGreeting, 3000).unref?.();

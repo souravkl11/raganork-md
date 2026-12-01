@@ -31,13 +31,22 @@ function isNumeric(n) {
 const userOf = (jid) => jid?.split("@")[0].split(":")[0];
 
 async function isAdmin(message, user = null) {
-  // group member ids can be lids or phone numbers
   const own = message.client.user;
   const wanted = (user ? [user] : [own?.lid, own?.id]).map(userOf).filter(Boolean);
   const metadata = await message.client.groupMetadata(message.jid);
   return metadata.participants.some(
     (p) => p.admin !== null && [p.id, p.lid, p.phoneNumber].some((jid) => wanted.includes(userOf(jid)))
   );
+}
+
+async function kickMember(client, jid, user) {
+  try {
+    const result = await client.groupParticipantsUpdate(jid, [user], "remove");
+    return result?.[0]?.status === "200";
+  } catch (error) {
+    console.error("Kick error:", error);
+    return false;
+  }
 }
 
 function mentionjid(jid) {
@@ -237,6 +246,7 @@ module.exports = {
   parseUptime,
   isNumeric,
   isAdmin,
+  kickMember,
   mentionjid,
   getJson,
   bytesToSize,

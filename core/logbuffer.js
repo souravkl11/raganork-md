@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// keeps the tail of stdout/stderr in memory, and reads pm2's log files, for the .log command
 const fs = require("fs");
 
 const MAX_BUFFER_BYTES = 512 * 1024;
@@ -58,7 +57,6 @@ function readFileTail(filePath, lines) {
     fd = fs.openSync(filePath, "r");
     fs.readSync(fd, buf, 0, length, size - length);
     let text = buf.toString("utf8");
-    // drop the partial first line when we started mid-file
     if (length < size) text = text.slice(text.indexOf("\n") + 1);
     return lastLines(text, lines);
   } catch {

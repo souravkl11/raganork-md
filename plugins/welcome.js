@@ -66,12 +66,12 @@ async function showHelp(message) {
 }
 
 function greetingCommand(name, store) {
-  // each word gets its own strings so translations can inflect them
   const L = (key) => Lang[`${key}_${name.toUpperCase()}`];
 
   Module(
     {
       pattern: `${name} ?(.*)`,
+      adminOnly: true,
       fromMe: false,
       desc: L("DESC").format(PLACEHOLDERS),
       usage: L("USAGE"),
@@ -133,6 +133,7 @@ function greetingCommand(name, store) {
   Module(
     {
       pattern: `test${name} ?(.*)`,
+      adminOnly: true,
       fromMe: false,
       desc: L("TEST_DESC"),
       usage: `.test${name}`,

@@ -115,7 +115,6 @@ const SessionVariable = sequelize.define('SessionVariable', {
     timestamps: true
 });
 
-// memoized: plugin table syncs wait on this single run
 let initializing = null;
 function initializeDatabase() {
     if (!initializing) initializing = runInitializeDatabase();

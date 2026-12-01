@@ -203,7 +203,7 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `NOLOG` | `false` | don't log command errors or reply with them |
 | `SUPPORT_GROUP` | `https://t.me/raganork_in` | link shown in update notices |
 
-Some variables are changed through their commands rather than by hand: `CHATBOT` (`.chatbot`), `ANTIWORD_WARN` (`.antiword`) and `ANTI_DELETE_JID` (`.antidelete`). Performance and hosting variables are listed below; they only work in `config.env` or your platform's environment settings, as do `SESSION`, `PAIRING_NUMBER` and `DATABASE_URL`.
+Some variables are changed through their commands rather than by hand: `CHATBOT` (`.chatbot`) and `ANTI_DELETE_JID` (`.antidelete`). Performance and hosting variables are listed below; they only work in `config.env` or your platform's environment settings, as do `SESSION`, `PAIRING_NUMBER` and `DATABASE_URL`.
 
 ## Running the Bot
 

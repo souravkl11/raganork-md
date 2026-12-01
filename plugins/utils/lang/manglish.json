@@ -284,7 +284,10 @@
       "ADD_RESULT": "_+{} {}_",
       "ADD_UNKNOWN_STATUS": "add cheyyan pattiyilla (status {})",
       "UNKNOWN_LOWER": "ariyatha",
-      "LEAVING": "Njan left avatte. Bye!"
+      "LEAVING": "Njan left avatte. Bye!",
+      "KICK_FAILED": "_Aa member-ine remove cheyyan pattiyilla._",
+      "PROMOTE_FAILED": "_Aa member-ine promote cheyyan pattiyilla._",
+      "DEMOTE_FAILED": "_Aa member-ine demote cheyyan pattiyilla._"
     },
     "afk": {
       "AFK_DESC": "It makes you AFK - Away From Keyboard.",
@@ -626,7 +629,8 @@
       "MAKING_ALBUM_PDF": "_{} album images-il ninnu PDF undakkunnu..._",
       "SAVED": "*_Image vijayakaramaayi save aayi_*\n_*Aake save aaya images: {}*_\n*_Ella images-um save cheythaal '{p}pdf get' upayogichu result edukkuka. Conversion kazhinjaal images delete aakum!_*",
       "NEED_IMAGE": "_PDF aakkan image cherkkan oru imageinu reply cheyyuka!_",
-      "NEED_REPLY": "_Oru imageinu reply cheyyuka, allenkil koodutal vivarangalkku \"{p}pdf help\" upayogikku._"
+      "NEED_REPLY": "_Oru imageinu reply cheyyuka, allenkil koodutal vivarangalkku \"{p}pdf help\" upayogikku._",
+      "BAD_IMAGE": "_PDF-nu vendi aa image convert cheyyan pattiyilla. JPEG allenkil PNG aayi ayakkuka._"
     },
     "update": {
       "DESC": "Bot updates check cheythu install cheyyunnu.",
@@ -853,7 +857,8 @@
       "CANCEL_BAD_ID": "_Sheriyaya message ID tharuka_",
       "CANCELLED": "✅ *Scheduled message {} vijayakaramaayi cancel aayi*",
       "NOT_FOUND": "❌ *Message kandilla allenkil nerathe ayachu*",
-      "CANCEL_FAILED": "_Scheduled message cancel cheyyan pattiyilla_"
+      "CANCEL_FAILED": "_Scheduled message cancel cheyyan pattiyilla_",
+      "UNSUPPORTED": "_Aa message type schedule cheyyan pattilla. Text, image, video, audio, document allenkil sticker-ine reply cheyyuka._"
     },
     "welcome": {
       "STATUS_ENABLED": "✅ On aakki",
@@ -1359,7 +1364,14 @@
       "ALIAS_REMOVED": "_`{p}{}` alias maatti_",
       "ALIAS_NOT_FOUND": "_`{p}{}` oru alias alla_",
       "ALIAS_BAD_NAME": "_Alias letters um numbers um ulla oru vakku aayirikkanam, 20 aksharam vare_",
-      "ALIAS_TAKEN": "_`{p}{}` already oru command aanu, vere peru kodukku_"
+      "ALIAS_TAKEN": "_`{p}{}` already oru command aanu, vere peru kodukku_",
+      "ADMINACCESS_DESC": "Ee groupil admins-nu admin commands upayogikkan anuvadikkuka",
+      "ADMINACCESS_GROUP_ONLY": "_Maattan uddheshikkunna groupil ithu upayogikkuka._",
+      "ADMINACCESS_STATUS": "_Ivide admin access: *{}* ({})_\n\n_{p}adminaccess on | off | reset_",
+      "ADMINACCESS_SET": "_Ee groupil admin access ippol *{}* aanu._",
+      "ADMINACCESS_RESET": "_Ee group veendum global setting pinthudarunnu (*{}*)._",
+      "ADMINACCESS_THIS_GROUP": "ee group",
+      "ADMINACCESS_GLOBAL": "global setting"
     },
     "group_protect": {
       "DETECTS_OTHER_BOTS_MESSAGES_AND": "Mattu bots-inte messages kandupidichu kick cheyyum.",
@@ -1420,11 +1432,9 @@
       "AN_ERROR_OCCURRED_WHILE_UPDATING_2": "_Anti status settings update cheyyumbol oru error vannu._",
       "OWNER_SUDO": "owner/sudo",
       "GROUP_ADMIN": "group admin",
-      "ACTIVATES_ANTIWORD_KICKS_IF_USER": "Antiword activate cheyyum, user anuvadhikkatha vakkukal ayachaal kick cheyyum",
-      "ANTIWORD_WARN_HAS_BEEN_ACTIVATED": "_Ee groupil antiword warn activate aayi!_",
-      "ANTIWORD_WARN_DEACTIVATED": "_Antiword warn deactivate aayi!_",
-      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_{} inte antiword menu_\n\n_Antiword ippol *{}* aanu_\n\n_Eg: {p}antiword on/off_\n_{p}antiword warn on/off_\n\n_Custom vakkukal block cheyyan `{p}setvar ANTI_WORDS=word1,word2` use cheyyu, allenkil `ANTI_WORDS=auto` set cheythu moshamaaya vakkukal auto kandupidikkan (already default aayi enable aanu!)_",
-      "ANTIWORD_ACTIVATED": "_Antiword activate aayi!_",
+      "ANTIWORD_DESC": "Anuvadhikkatha vakkukal ayachaal kick cheyyum, warn cheyyum, allenkil message delete cheyyum",
+      "ANTIWORD_MENU_OF_ANTIWORD_IS": "_{} inte antiword menu_\n\n_Antiword ippol *{}* aanu_\n\n_Eg: {p}antiword on/off_\n_{p}antiword mode kick|warn|delete_\n_{p}antiword warn on/off_\n\n_Custom vakkukal block cheyyan `{p}setvar ANTI_WORDS=word1,word2` use cheyyu, allenkil `ANTI_WORDS=auto` set cheythu moshamaaya vakkukal auto kandupidikkan (already default aayi enable aanu!)_",
+      "ANTIWORD_ACTIVATED": "_Antiword *{}* modeil activate aayi!_",
       "ANTIWORD_TURNED_OFF": "_Antiword off aayi!_",
       "ACTION_USER_KICKED_FOR_EXCEEDING": "{}\n\n*Action:* Warning limit kazhinja user-ne kick cheythu\n*Warnings:* {}/{}",
       "WARNINGS_ERROR_FAILED_TO_KICK": "{}\n\n*Warnings:* {}/{}\n*Error:* User-ne kick cheyyan pattiyilla",
@@ -1574,6 +1584,12 @@
       "VOICEMAIL_GREETING_RESET": "_Voicemail greeting default aakki._",
       "VOICEMAIL_AI_ON": "_AI call screening on aanu. Nee edukkatha call Gemini edukkum, message vangi summary ayakkum. Call audio Google-ilekku pokum._",
       "VOICEMAIL_AI_OFF": "_AI call screening off aanu. Voicemail sadha greeting upayogikkum._",
+      "AI_VOICE_HELP": "_`{p}call voice` koduthaal AI voice list kaanaam. AI callsinum voicemail screeninginum voice thiranjedukkaan `{p}call voice <peru>` use cheyyu._",
+      "AI_VOICE_LIST": "*Ippozhathe AI voice:* {}\n\n*♂️ Aan shabdangal*\n{}\n\n*♀️ Pen shabdangal*\n{}\n\nVoice maattaan `{p}call voice <peru>`, choice reset cheyyaan `{p}call voice default` use cheyyu.",
+      "AI_VOICE_DEFAULT": "Geminiyude default voice",
+      "AI_VOICE_INVALID": "_Aa voice kandilla. Labhyamaaya perukal kaanaan `{p}call voice` use cheyyu._",
+      "AI_VOICE_SET": "_AI callsinum voicemail screeninginum *{}* voice use cheyyum._",
+      "AI_VOICE_RESET": "_AI callsinum voicemail screeninginum Geminiyude default voice use cheyyum._",
       "VOICEMAIL_AI_NO_KEY": "_Aadyam Gemini key set cheyyu: {p}setvar GEMINI_API_KEY=your_api_key_",
       "VOICEMAIL_NOTE_CURRENT": "*Assistant-nte instructions*\n\n{}\n\n_Kalayan: {p}voicemail note off_",
       "VOICEMAIL_NOTE_EMPTY": "_Instructions onnum set cheythittilla. {p}voicemail note <instructions> vachu cherkkuka_",
@@ -1591,4 +1607,4 @@
       "VOICEMAIL_FROM": "📞 *+{} il ninnu voicemail* ({}s)"
     }
   }
-}
+}

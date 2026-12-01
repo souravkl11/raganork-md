@@ -3,7 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// detects the host platform. platform env vars win; the install dir is the fallback.
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");

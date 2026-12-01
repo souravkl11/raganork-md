@@ -87,7 +87,6 @@ const uploadToImgbb = async (imagePath) => {
   }
 };
 
-// fetches a user-supplied URL: every hop must be a public http(s) host, and the body is capped
 async function fetchPublic(url, { maxBytes, timeout = 60000, maxRedirects = 5 } = {}) {
   let current = url;
   for (let hop = 0; hop <= maxRedirects; hop++) {

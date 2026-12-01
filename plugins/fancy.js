@@ -13,12 +13,14 @@ Module({
      desc: Lang.DESC
  }, (async (message, match) => {
      if (!match[1] && !message.reply_message.message) return await message.sendReply(Lang.USAGE+String.fromCharCode(8206).repeat(4001)+fancy.list(Lang.SAMPLE,fancy));
-    const id = match[1].match(/\d/g)?.join('')
+    const lead = match[1].match(/^\s*(\d+)(?:\s+([\s\S]*))?$/)
+    const id = lead?.[1]
+    const text = lead ? lead[2] || '' : match[1]
      try {
         if (id === undefined && !message.reply_message){
             return await message.sendReply(fancy.list(match[1],fancy));
         }
-        return await message.sendReply(fancy.apply(fancy[parseInt(id)-1],message.reply_message.text || match[1].replace(id,'')))    
+        return await message.sendReply(fancy.apply(fancy[parseInt(id)-1],text || message.reply_message.text))    
     } catch {
         return await message.sendReply(Lang.NO_STYLE)
      }

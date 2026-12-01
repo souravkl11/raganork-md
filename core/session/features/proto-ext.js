@@ -53,7 +53,6 @@ function moveToEnd(obj, key) {
   obj[key] = value;
 }
 
-// kind: "string" | "int32" | "int64" | "bool" | a message type
 function extendType(Type, fields, flags = []) {
   const byNo = new Map(fields.map((f) => [f.no, f]));
   const wanted = new Set(byNo.keys());

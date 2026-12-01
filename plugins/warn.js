@@ -7,6 +7,7 @@ const { Module } = require("../main");
 const config = require("../config");
 const {
   isAdmin,
+  kickMember,
   getWarn,
   setWarn,
   resetWarn,
@@ -17,7 +18,7 @@ const {
 } = require("./utils");
 const { setVar } = require("./manage");
 const { isSudo } = require("../core/sudo");
-const { isBot } = require("../core/identity");
+const { isBot, adminAccessFor } = require("../core/identity");
 
 const { helpPrefix } = require("../core/plugins/registry");
 const { getString } = require("./utils/lang");
@@ -47,9 +48,12 @@ async function checkWarnings(message, targetUser) {
       remaining > 0 ? remaining : 0
     );
 
+    const mentions = [targetUser];
     warnings.slice(0, 5).forEach((warn, index) => {
       const date = new Date(warn.timestamp).toLocaleString();
-      const warnedByNumeric = warn.warnedBy?.split("@")[0];
+      const warnedBy = warn.warnedBy.replace(/:\d+(?=@)/, "");
+      const warnedByNumeric = warnedBy.split("@")[0];
+      mentions.push(warnedBy);
       warningsList += Lang.HISTORY_ITEM.format(index + 1, warn.reason, warnedByNumeric, date);
     });
 
@@ -65,7 +69,7 @@ async function checkWarnings(message, targetUser) {
 
     await message.client.sendMessage(message.jid, {
       text: warningsList,
-      mentions: [targetUser, ...warnings.slice(0, 5).map((w) => w.warnedBy)],
+      mentions,
     });
   } catch (error) {
     console.error("Warning check error:", error);
@@ -158,6 +162,7 @@ async function warnStats(message) {
 Module(
   {
     pattern: "warn(ings|list|stats)?(?:\\s+(.*))?$",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.WARN_DESC,
     usage: Lang.WARN_USAGE,
@@ -184,7 +189,9 @@ Module(
       return await checkWarnings(message, user);
     }
 
-    const targetUser = message.mention?.[0] || message.reply_message?.jid;
+    const leadingNumber = args.match(/^@(\d+)/)?.[1];
+    const leadingMention = message.mention?.find((jid) => jid.split(/[:@]/)[0] === leadingNumber);
+    const targetUser = leadingMention || message.reply_message?.jid || message.mention?.[0];
     if (!targetUser) {
       return await message.sendReply(Lang.WARN_HELP.replaceAll("{p}", helpPrefix()));
     }
@@ -212,23 +219,13 @@ Module(
       const remaining = warnData.remaining;
 
       if (warnData.exceeded) {
-        try {
-          await message.client.groupParticipantsUpdate(
-            message.jid,
-            [targetUser],
-            "remove"
-          );
-
-          await message.client.sendMessage(message.jid, {
-            text: Lang.KICKED.format(targetNumericId, reason, currentWarns, getWarnLimit()),
-            mentions: [targetUser],
-          });
-        } catch (kickError) {
-          await message.client.sendMessage(message.jid, {
-            text: Lang.KICK_FAILED.format(targetNumericId, currentWarns, getWarnLimit()),
-            mentions: [targetUser],
-          });
-        }
+        const kicked = await kickMember(message.client, message.jid, targetUser);
+        await message.client.sendMessage(message.jid, {
+          text: kicked
+            ? Lang.KICKED.format(targetNumericId, reason, currentWarns, getWarnLimit())
+            : Lang.KICK_FAILED.format(targetNumericId, currentWarns, getWarnLimit()),
+          mentions: [targetUser],
+        });
       } else {
         await message.client.sendMessage(message.jid, {
           text:
@@ -247,6 +244,7 @@ Module(
 Module(
   {
     pattern: "rmwarn ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.RMWARN_DESC,
     usage: ".rmwarn @user\n.rmwarn reply",
@@ -258,7 +256,7 @@ Module(
       return;
     }
 
-    let adminAccess = config.ADMIN_ACCESS
+    let adminAccess = adminAccessFor(message.jid)
       ? await isAdmin(message, message.sender)
       : false;
     if (!message.fromOwner && !adminAccess) return;
@@ -305,6 +303,7 @@ Module(
 Module(
   {
     pattern: "resetwarn ?(.*)",
+    adminOnly: true,
     fromMe: false,
     desc: Lang.RESETWARN_DESC,
     usage: ".resetwarn @user\n.resetwarn reply",
@@ -316,7 +315,7 @@ Module(
       return;
     }
 
-    let adminAccess = config.ADMIN_ACCESS
+    let adminAccess = adminAccessFor(message.jid)
       ? await isAdmin(message, message.sender)
       : false;
     if (!message.fromOwner && !adminAccess) return;

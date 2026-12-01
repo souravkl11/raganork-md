@@ -3,11 +3,6 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-// counts messages per user and chat; at the limit a PM sender is blocked, a group
-// member's messages in the window are deleted and they are kicked (admins only get a
-// notice). stragglers from the same burst are deleted without a second kick. a blocked
-// PM ends the message; group messages carry on. a failing check is logged and the
-// message carries on.
 const { antispam } = require("../../db/functions");
 const {
   trackSpamMessage,
@@ -47,7 +42,6 @@ const COUNTED_TYPES = [
   "audioMessage",
 ];
 
-// "chat|user" -> expiry; set once a member is punished so the rest of the burst is just deleted
 const punished = new Map();
 
 async function deleteMessages(sock, jid, participant, ids) {
@@ -120,11 +114,17 @@ async function check(env) {
       const ids = await getRecentSpamIds(userJid, jid, msgTime);
       clearSpamTracker(userJid, jid);
       await deleteMessages(sock, jid, userJid, ids);
+      const result = await sock.groupParticipantsUpdate(jid, [userJid], "remove");
+      const removed = result?.[0]?.status === "200";
       await sock.sendMessage(
         jid,
-        { text: `_Spam detected! @${userJid?.split("@")[0]} kicked!_`, mentions: [userJid] },
+        {
+          text: removed
+            ? `_Spam detected! @${userJid?.split("@")[0]} kicked!_`
+            : `_Spam detected! Could not remove @${userJid?.split("@")[0]}._`,
+          mentions: [userJid],
+        },
       );
-      await sock.groupParticipantsUpdate(jid, [userJid], "remove");
     } else {
       await sock.sendMessage(
         jid,

@@ -115,7 +115,6 @@ const config = new Proxy(baseConfig, {
       return () => store.snapshot();
     }
 
-    // read live so commands follow MODE; anything but "public" keeps them owner-only
     if (key === "isPrivate") {
       return store.get("MODE") !== "public";
     }

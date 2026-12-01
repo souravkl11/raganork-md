@@ -17,7 +17,6 @@ const { getTotalUserCount } = require("../core/store");
 const { parseAliveMessage, sendAliveMessage } = require("./utils/alive-parser");
 const { getString } = require("./utils/lang");
 const Lang = getString("commands");
-// optional CAT_<USE> keys translate category names in .menu/.list
 const category = (use) => Lang[`CAT_${use.toUpperCase()}`] || use;
 
 

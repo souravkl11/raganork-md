@@ -18,14 +18,11 @@ const PluginDB = sequelize.define("Plugin", {
 });
 
 async function installPlugin(address, file) {
-  var Plugin = await PluginDB.findAll({
-    where: { url: address },
-  });
-
-  if (Plugin.length >= 1) {
-    return false;
-  } else {
-    return await PluginDB.create({ url: address, name: file });
-  }
+  const rows = await PluginDB.findAll({ where: { name: file } });
+  if (!rows.length) return await PluginDB.create({ url: address, name: file });
+  const [keep, ...extra] = rows;
+  for (const row of extra) await row.destroy();
+  if (keep.url !== address) await keep.update({ url: address });
+  return keep;
 }
 module.exports = { PluginDB: PluginDB, installPlugin: installPlugin };
