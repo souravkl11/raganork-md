@@ -755,21 +755,21 @@ async function checkAntiword(message) {
 
   const setting = (config.ANTI_WORDS || "auto").trim();
   const auto = setting.toLowerCase() === "auto";
-  const word = containsDisallowedWords(
+  const blocked = containsDisallowedWords(
     text,
     auto ? badWords : setting.split(","),
     { wholeWord: auto }
   );
-  if (!word) return false;
+  if (!blocked) return false;
   if (message.fromOwner || (await isAdmin(message, message.sender))) return false;
   // without admin nothing is enforced, so notices would only spam
   if (!(await isAdmin(message))) return false;
 
-  const notice = Lang.WORD_NOT_ALLOWED.format(word);
+  const notice = Lang.WORD_NOT_ALLOWED;
   if (conf.mode === "warn") {
     await warnMember(message, message.sender, Lang.REASON_WORD, notice);
   } else {
-    await message.sendReply(notice);
+    await message.sendMessage(notice);
     if (conf.mode === "kick" && !(await kickMember(message.client, message.jid, message.sender))) {
       console.error("Antiword kick failed", message.jid, message.sender);
     }

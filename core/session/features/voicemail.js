@@ -13,7 +13,7 @@ const { screeningOn, createScreen, liveMessage } = require("./call-screen");
 
 const { logger } = config;
 
-const TTS_LANGS = { spanish: "es", turkish: "tr", indonesian: "id", brazilian: "pt", chinese: "zh-CN" };
+const TTS_LANGS = { spanish: "es", turkish: "tr", indonesian: "id", brazilian: "pt", chinese: "zh-CN", french: "fr" };
 const MAX_RECORD_SECONDS = 300;
 const SCREEN_RECORD_SECONDS = 185;
 

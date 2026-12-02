@@ -3,7 +3,7 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-const LOCALES = { spanish: "es", brazilian: "pt-BR", chinese: "zh-CN", turkish: "tr", indonesian: "id" };
+const LOCALES = { spanish: "es", brazilian: "pt-BR", chinese: "zh-CN", turkish: "tr", indonesian: "id", french: "fr" };
 
 const TAG = /\{\s*([\p{L}\p{M}\p{N}.\- ]{1,40}?)\s*\}/gu;
 

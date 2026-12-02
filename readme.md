@@ -143,7 +143,7 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `HANDLERS` | `.,` | characters that start a command |
 | `MULTI_HANDLERS` | `false` | commands work with or without a prefix |
 | `SUDO` | | numbers allowed to use the bot like the owner (manage with `.setsudo`) |
-| `LANGUAGE` | `english` | `english`, `manglish` or `turkish` (restart needed) |
+| `LANGUAGE` | `english` | `english`, `manglish`, `turkish`, `indonesian`, `brazilian`, `hinglish`, `chinese`, `spanish`, or `french` (restart needed) |
 | `BOT_NAME` | `Raganork` | bot name |
 | `BOT_INFO` | `Raganork;Ryzen;default` | `name;owner;image url`, also set with `.setinfo` |
 | `ALIVE` | | reply for `.alive` (see `.setalive help`) |

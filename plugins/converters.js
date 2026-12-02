@@ -287,7 +287,12 @@ Module(
   }
 );
 
-async function changeRate(message, rate, { label, progress }) {
+async function changeRate(message, rate, {
+  label,
+  progress,
+  keepVideo = false,
+  audioFilters = [`asetrate=44100*${rate}`],
+}) {
   const reply = message.reply_message;
   if (!reply || (!reply.audio && !reply.video && !reply.album))
     return await message.sendReply(Lang.MP3_NEED_REPLY);
@@ -295,7 +300,7 @@ async function changeRate(message, rate, { label, progress }) {
   const convert = (file) =>
     withTempFile("rate.mp3", async (out) => {
       await runFfmpeg(
-        ffmpeg(file).outputOptions(["-y", "-af", `asetrate=44100*${rate}`]),
+        ffmpeg(file).audioFilters(audioFilters),
         out
       );
       return fs.readFileSync(out);
@@ -334,6 +339,8 @@ async function changeRate(message, rate, { label, progress }) {
       Lang.ALERT_DURATION_MORE_THAN_2
     );
   await withDownload(reply, async (savedFile) => {
+    if (keepVideo && reply.video) return await sendRateVideo(message, savedFile, rate, label);
+
     let audio;
     try {
       audio = await convert(savedFile);
@@ -342,6 +349,33 @@ async function changeRate(message, rate, { label, progress }) {
       return await message.sendReply(Lang.FAILED_TO_PROCESS_THIS_FILE);
     }
     await message.sendMessage(audio, "audio", { quoted: message.quoted });
+  });
+}
+
+async function sendRateVideo(message, file, rate, label) {
+  return withTempFile("rate.mp4", async (out) => {
+    try {
+      await runFfmpeg(
+        ffmpeg(file)
+          .videoFilters(`setpts=PTS/${rate}`, "pad=ceil(iw/2)*2:ceil(ih/2)*2")
+          .audioFilters(`atempo=${rate}`)
+          .videoCodec("libx264")
+          .audioCodec("aac")
+          .outputOptions([
+            "-map 0:v:0",
+            "-map 0:a:0?",
+            "-fps_mode:v vfr",
+            "-enc_time_base:v 1:90000",
+            "-pix_fmt yuv420p",
+            "-movflags +faststart",
+          ]),
+        out
+      );
+    } catch (err) {
+      console.error(`${label} failed:`, err.message);
+      return await message.sendReply(Lang.FAILED_TO_PROCESS_THIS_FILE);
+    }
+    return await message.sendMessage({ url: out }, "video", { quoted: message.quoted });
   });
 }
 
@@ -385,14 +419,32 @@ Module(
     await changeRate(message, 0.9, { label: Lang.SLOW, progress: Lang.SLOWING });
   }
 );
+const DEFAULT_SPED_RATE = 1.2;
+const MIN_SPED_RATE = 0.5;
+const MAX_SPED_RATE = 2;
+
 Module(
   {
-    pattern: "sped ?(.*)",
+    pattern: "(?:sped|speed|fast)(?!\\S)(.*)",
     use: "edit",
     desc: Lang.SPEEDS_UP_MUSIC_INCREASES_PITCH,
+    usage: ".sped [0.5–2] | .speed 1.5x | .fast 2",
   },
   async (message, match) => {
-    await changeRate(message, 1.2, { label: Lang.SPED, progress: Lang.SPEEDING });
+    const input = match[1].trim();
+    const multiplier = input.match(/^(\d+(?:[.,]\d+)?|[.,]\d+)[x×]?$/i);
+    const rate = input ? Number(multiplier?.[1].replace(",", ".")) : DEFAULT_SPED_RATE;
+    if (!Number.isFinite(rate) || rate < MIN_SPED_RATE || rate > MAX_SPED_RATE) {
+      return await message.sendReply(
+        Lang.BAD_SPED_RATE.format(MIN_SPED_RATE, MAX_SPED_RATE).replaceAll("{p}", helpPrefix())
+      );
+    }
+    await changeRate(message, rate, {
+      label: Lang.SPED,
+      progress: Lang.SPEEDING,
+      keepVideo: true,
+      audioFilters: ["aresample=44100", `asetrate=44100*${rate}`, "aresample=44100"],
+    });
   }
 );
 Module(

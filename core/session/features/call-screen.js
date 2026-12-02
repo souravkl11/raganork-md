@@ -24,6 +24,7 @@ const LANGUAGES = {
   indonesian: "Indonesian",
   brazilian: "Brazilian Portuguese",
   chinese: "Chinese",
+  french: "French",
 };
 
 const END_CALL = {
