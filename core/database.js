@@ -134,7 +134,8 @@ async function runInitializeDatabase() {
         logger.info('WhatsappSession tables synced.');
 
         await BotVariable.sync();
-        logger.info('BotVariable table synced.');
+        await SessionVariable.sync();
+        logger.info('BotVariable and SessionVariable tables synced.');
 
     } catch (error) {
         logger.error('DB initialization error:', error);
