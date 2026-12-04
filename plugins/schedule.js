@@ -4,7 +4,9 @@
 // License with additional terms. See the LICENSE and NOTICE files.
 
 const { Module } = require("../main");
+const crypto = require("crypto");
 const { scheduledMessages } = require("./utils/db/schedulers");
+const { saveMedia, deleteMedia, MAX_MEDIA_BYTES } = require("../core/db/models/media");
 const { helpPrefix } = require("../core/plugins/registry");
 const { getString } = require("./utils/lang");
 const Lang = getString("schedule");
@@ -17,7 +19,6 @@ function isValidJID(text) {
   );
 }
 const pad = (n) => String(n).padStart(2, "0");
-const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
 
 function localDate(year, month, day, hours, minutes) {
   const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
@@ -107,10 +108,13 @@ function fromNow(date, now = new Date()) {
 
 async function createMessageObject(replyMessage) {
   let messageObj = {};
+  let media = null;
+  // the bytes go to stored_media once the whole message checks out; the row keeps only the name
   const encode = async () => {
     const buffer = await replyMessage.download("buffer");
     if (buffer.length > MAX_MEDIA_BYTES) throw new Error("MEDIA_TOO_LARGE");
-    return buffer.toString("base64");
+    media = buffer;
+    return true;
   };
   if (replyMessage.text) {
     messageObj.text = replyMessage.text;
@@ -144,7 +148,11 @@ async function createMessageObject(replyMessage) {
   }
   const { _mediaType, ...rest } = messageObj;
   if (!Object.keys(rest).length) throw new Error("UNSUPPORTED");
-  return JSON.stringify(messageObj);
+  if (media) {
+    messageObj._media = `schedule-${crypto.randomBytes(6).toString("hex")}`;
+    await saveMedia(messageObj._media, media, replyMessage.mimetype || null);
+  }
+  return { json: JSON.stringify(messageObj), media: messageObj._media };
 }
 
 async function listScheduled(m) {
@@ -230,8 +238,13 @@ Module(
       );
     }
     try {
-      const messageData = await createMessageObject(m.reply_message);
-      await scheduledMessages.add(jid, messageData, scheduleTime);
+      const { json, media } = await createMessageObject(m.reply_message);
+      try {
+        await scheduledMessages.add(jid, json, scheduleTime);
+      } catch (error) {
+        if (media) await deleteMedia(media).catch(() => {});
+        throw error;
+      }
       await m.sendReply(
         Lang.SCHEDULED.format(formatTime(originalTime), fromNow(originalTime), jid)
       );

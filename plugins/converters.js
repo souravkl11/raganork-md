@@ -147,7 +147,7 @@ Module(
 
 Module(
   {
-    pattern: "sticker(?!audio) ?(.*)",
+    pattern: "sticker(?!audio| +audio(?:\\s|$)) ?(.*)",
     use: "edit",
     desc: Lang.STICKER_DESC,
   },
@@ -272,7 +272,7 @@ Module(
           );
         } catch (err) {
           console.error("FFmpeg error:", err);
-          return await message.sendReply(Lang.MP3_NEED_REPLY);
+          return await message.sendReply(Lang.THAT_VIDEO_HAS_NO_AUDIO);
         }
         const stream = fs.createReadStream(audioPath);
         try {
@@ -1109,14 +1109,14 @@ async function quotedOfReply(message) {
 
 Module(
   {
-    pattern: "stickeraudio ?(.*)",
+    pattern: "(?:stickeraudio|sticker +audio(?=\\s|$)) ?(.*)|^sticker +audio(?=\\s|$) ?(.*)",
     use: "edit",
     desc: Lang.MAKES_A_STICKER_THAT_PLAYS,
   },
   async (message, match) => {
     const reply = message.reply_message;
     const key = `${message.jid}:${message.sender}`;
-    const label = match[1]?.trim() || undefined;
+    const label = (match[1] ?? match[2])?.trim() || undefined;
     const usage = Lang.STICKERAUDIO_USAGE;
     if (!mediaKind(reply))
       return await message.send(usage);

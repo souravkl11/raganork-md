@@ -93,14 +93,15 @@ class ReplyMessage extends Base {
         this.width = quotedMsg.documentMessage.width;
         this.mediaKey = quotedMsg.documentMessage.mediaKey;
         this.document = true;
-      } else if (quotedMsg.videoMessage) {
-        this.message = quotedMsg.videoMessage.caption || "";
-        this.caption = quotedMsg.videoMessage.caption || "";
-        this.url = quotedMsg.videoMessage.url;
-        this.mimetype = quotedMsg.videoMessage.mimetype;
-        this.height = quotedMsg.videoMessage.height;
-        this.width = quotedMsg.videoMessage.width;
-        this.mediaKey = quotedMsg.videoMessage.mediaKey;
+      } else if (quotedMsg.videoMessage || quotedMsg.ptvMessage) {
+        const vid = quotedMsg.videoMessage || quotedMsg.ptvMessage;
+        this.message = vid.caption || "";
+        this.caption = vid.caption || "";
+        this.url = vid.url;
+        this.mimetype = vid.mimetype;
+        this.height = vid.height;
+        this.width = vid.width;
+        this.mediaKey = vid.mediaKey;
         this.video = true;
       } else if (quotedMsg.albumMessage) {
         this.album = true;

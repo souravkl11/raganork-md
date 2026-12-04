@@ -9,10 +9,10 @@ const {
   addID3,
   getBuffer,
   uploadToImgbb,
-  uploadToCatbox,
   withTempFile,
 } = require("./utils");
-const { fetchPublicBuffer } = require("./utils/upload");
+const { loadMedia, mediaRef } = require("../core/db/models/media");
+const { uploadFile, fetchPublicBuffer } = require("./utils/upload");
 const ffmpeg = require("fluent-ffmpeg");
 const webp = require("node-webpmux");
 const { runFfmpeg, loadBaileys } = require("../core/helpers");
@@ -89,7 +89,7 @@ Module(
     const inf = input
       ? input
       : usingDefault
-        ? Lang.DEFAULT_AUDIO_DATA.format(DEFAULT_IMAGE)
+        ? Lang.DEFAULT_AUDIO_DATA.format("")
         : config.AUDIO_DATA;
     if (usingDefault) {
       await m.sendReply(
@@ -99,10 +99,14 @@ Module(
     const spl = inf.split(";");
     let image;
     try {
-      const botImage = config.BOT_INFO.split(";")[3];
-      image = spl[2]
-        ? await fetchImage(spl[2].trim(), Boolean(input) && !m.fromOwner)
-        : await getBuffer(!botImage || botImage === "default" ? DEFAULT_IMAGE : botImage);
+      const botImage = config.BOT_INFO.split(";")[2];
+      if (spl[2]) {
+        image = await fetchImage(spl[2].trim(), Boolean(input) && !m.fromOwner);
+      } else if (mediaRef(botImage)) {
+        image = (await loadMedia(mediaRef(botImage)))?.data ?? await getBuffer(DEFAULT_IMAGE);
+      } else {
+        image = await getBuffer(!botImage || botImage === "default" ? DEFAULT_IMAGE : botImage);
+      }
     } catch (e) {
       return await m.sendReply(Lang.THUMB_FAILED.format(e.message));
     }
@@ -219,9 +223,12 @@ Module(
       );
     const file = await reply.download();
     try {
-      const result = isImage ? await uploadToImgbb(file) : await uploadToCatbox(file);
-      if (!result?.url) throw new Error(result?.error || "no link returned");
-      return await m.sendReply(result.url);
+      if (isImage) {
+        const image = await uploadToImgbb(file);
+        if (image?.url) return await m.sendReply(image.url);
+      }
+      const { url, temporary } = await uploadFile(file);
+      return await m.sendReply(temporary ? Lang.URL_TEMPORARY.format(url) : url);
     } catch (e) {
       console.error("url upload failed:", e.message);
       return await m.sendReply(Lang.UPLOAD_FAILED.format(e.message));

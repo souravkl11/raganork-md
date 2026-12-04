@@ -10,7 +10,7 @@ const { helpPrefix, commandName } = require("../core/plugins/registry");
 const os = require("os");
 const path = require("path");
 const fs = require("fs");
-const { uploadToImgbb } = require("./utils/upload");
+const { saveMedia, loadMedia, mediaRef, MAX_MEDIA_BYTES } = require("../core/db/models/media");
 const { bytesToSize } = require("./utils/misc");
 const { setVar } = require("./manage");
 const { getTotalUserCount } = require("../core/store");
@@ -242,10 +242,7 @@ Module(
     const botName = infoParts[0] || Lang.MY_BOT;
     const botOwner = infoParts[1] || Lang.NA;
     const botVersion = VERSION;
-    let botImageLink = infoParts[2] || "";
-    if (botImageLink === "default") {
-      botImageLink = path.join(__dirname, "utils", "images", "default.png");
-    }
+    const imageSetting = infoParts[2] || "default";
 
     const fill = {
       name: botName,
@@ -262,19 +259,15 @@ Module(
     };
     const menu = Lang.MENU.replace(/\{(\w+)\}/g, (all, key) => (key in fill ? fill[key] : all));
     try {
-      if (
-        botImageLink === path.join(__dirname, "utils", "images", "default.png")
-      ) {
-        await message.client.sendMessage(message.jid, {
-          image: fs.readFileSync(botImageLink),
-          caption: menu,
-        });
+      let image;
+      const stored = mediaRef(imageSetting);
+      if (imageSetting === "default" || stored) {
+        if (stored) image = (await loadMedia(stored))?.data;
+        image ??= await fs.promises.readFile(path.join(__dirname, "utils", "images", "default.png"));
       } else {
-        await message.client.sendMessage(message.jid, {
-          image: { url: botImageLink },
-          caption: menu,
-        });
+        image = { url: imageSetting };
       }
+      await message.client.sendMessage(message.jid, { image, caption: menu });
     } catch (error) {
       console.error("Error sending menu:", error);
       await message.client.sendMessage(message.jid, {
@@ -373,38 +366,22 @@ Module(
     desc: Lang.SETIMAGE_DESC,
     use: "settings",
   },
-  async (message, match) => {
-    if (!message.reply_message || !message.reply_message.image) {
-      return await message.sendReply(Lang.SETIMAGE_NEED.format(helpPrefix()));
-    }
+  async (message) => {
+    const reply = message.reply_message;
+    if (!reply?.image) return await message.sendReply(Lang.SETIMAGE_NEED.format(helpPrefix()));
 
+    const file = await reply.download();
     try {
-      const downloadedFile = await message.reply_message.download();
-
-      const uploadRes = await uploadToImgbb(downloadedFile);
-
-      try {
-        fs.unlinkSync(downloadedFile);
-      } catch (e) {
-        console.log("Failed to delete temp file:", downloadedFile);
+      if ((await fs.promises.stat(file)).size > MAX_MEDIA_BYTES) {
+        return await message.sendReply(Lang.SETIMAGE_TOO_LARGE);
       }
-
-      const url = uploadRes.url || uploadRes.display_url;
-      if (!url) {
-        return await message.sendReply(Lang.UPLOAD_FAILED);
-      }
-
+      const ref = await saveMedia("bot-image", await fs.promises.readFile(file), reply.mimetype || "image/jpeg");
       const parts = config.BOT_INFO.split(";");
-      parts[2] = url;
+      parts[2] = ref;
       await setVar("BOT_INFO", parts.join(";"));
-      return await message.sendReply(
-        Lang.SETIMAGE_DONE.format(url)
-      );
-    } catch (error) {
-      console.error("Error setting image:", error);
-      return await message.sendReply(
-        Lang.SETIMAGE_FAILED
-      );
+      return await message.sendReply(Lang.SETIMAGE_DONE);
+    } finally {
+      await fs.promises.unlink(file).catch((error) => console.error("Failed to delete bot image download:", error.message));
     }
   }
 );

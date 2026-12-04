@@ -13,6 +13,7 @@ const IMGBB_BASE_URL = "https://imgbb.com/";
 const IMGBB_UPLOAD_URL = "https://imgbb.com/json";
 const IMGBB_LIMIT = 33554432;
 const CATBOX_LIMIT = 209715200;
+const TMPFILES_LIMIT = 100 * 1024 * 1024;
 const TIMEOUT_MS = 30000;
 
 const uploadToCatbox = async (filePath) => {
@@ -22,6 +23,8 @@ const uploadToCatbox = async (filePath) => {
   }
   const form = new FormData();
   form.append("reqtype", "fileupload");
+  const { CATBOX_USERHASH } = require("../../config");
+  if (CATBOX_USERHASH) form.append("userhash", CATBOX_USERHASH);
   form.append("fileToUpload", fs.createReadStream(filePath));
   try {
     const response = await axios.post("https://catbox.moe/user/api.php", form, {
@@ -32,10 +35,39 @@ const uploadToCatbox = async (filePath) => {
     if (!/^https?:\/\//.test(url)) throw new Error(url || "empty response");
     return { url };
   } catch (error) {
-    console.error("Error uploading file to Catbox:", error.message);
-    throw new Error(`Catbox upload failed: ${error.message}`);
+    const body = error.response?.data;
+    const detail = typeof body === "string" && body.trim() ? body.trim() : error.message;
+    throw new Error(`Catbox upload failed: ${detail}`);
   }
 };
+
+async function uploadToTmpfiles(filePath) {
+  if (fs.statSync(filePath).size > TMPFILES_LIMIT) {
+    throw new Error("Tmpfiles upload exceeds the 100MB limit.");
+  }
+  const form = new FormData();
+  form.append("file", fs.createReadStream(filePath));
+  const { data } = await axios.post("https://tmpfiles.org/api/v1/upload", form, {
+    headers: form.getHeaders(),
+    timeout: TIMEOUT_MS,
+  });
+  if (data?.status !== "success" || !/^https?:\/\//.test(data.data?.url)) {
+    throw new Error(data?.message || "No file link returned");
+  }
+  return { url: data.data.url };
+}
+
+async function uploadFile(filePath) {
+  try {
+    return { ...await uploadToCatbox(filePath), temporary: false };
+  } catch (catboxError) {
+    try {
+      return { ...await uploadToTmpfiles(filePath), temporary: true };
+    } catch (tmpfilesError) {
+      throw new Error(`${catboxError.message}; Tmpfiles: ${tmpfilesError.message}`);
+    }
+  }
+}
 
 const fetchAuthToken = async () => {
   try {
@@ -132,6 +164,8 @@ async function fetchPublicBuffer(url, options) {
 module.exports = {
   uploadToImgbb,
   uploadToCatbox,
+  uploadToTmpfiles,
+  uploadFile,
   fetchPublic,
   fetchPublicBuffer,
 };

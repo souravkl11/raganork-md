@@ -9,6 +9,7 @@ const { cachedList } = require("../cache");
 const events = require("../../events");
 const context = require("../../context");
 const { DataTypes, Op } = require("sequelize");
+const { deleteMedia } = require("./media");
 
 function changed(kind) {
   events.emit("schedule:changed", { kind, accountId: context.accountId() });
@@ -117,6 +118,15 @@ const ScheduledMessageDB = sequelize.define("scheduled_messages", {
   isSent: { type: DataTypes.BOOLEAN, defaultValue: false },
 }, accountOptions("scheduled_messages"));
 
+async function dropMedia(id) {
+  const row = await ScheduledMessageDB.findOne({ where: { id }, attributes: ["message"], raw: true });
+  let name;
+  try {
+    name = JSON.parse(row?.message || "{}")._media;
+  } catch {}
+  if (name) await deleteMedia(name).catch((error) => console.error("Failed to delete scheduled media:", error.message));
+}
+
 const scheduledMessages = {
   async getDueForSending() {
     return await ScheduledMessageDB.findAll({
@@ -139,12 +149,14 @@ const scheduledMessages = {
     return true;
   },
   async markAsSent(messageId) {
+    await dropMedia(messageId);
     const result = await ScheduledMessageDB.destroy({
       where: { id: messageId },
     });
     return result > 0;
   },
   async delete(messageId) {
+    await dropMedia(messageId);
     const result = await ScheduledMessageDB.destroy({
       where: { id: messageId },
     });
