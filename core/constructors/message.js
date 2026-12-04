@@ -244,8 +244,10 @@ class Message extends Base {
       throw new Error("Baileys helpers are not ready to send group status.");
     }
 
-    const { quoted, ...messageOptions } = options;
+    const { quoted, closeFriends: closeFriendsOpt, style = {}, ...messageOptions } = options;
     const payload = this._buildGroupStatusPayload(content, messageOptions);
+    const closeFriends = closeFriendsOpt ?? payload.closeFriends ?? {};
+    delete payload.closeFriends;
 
     if ((payload.image || payload.video) && payload.text && !payload.caption) {
       payload.caption = payload.text;
@@ -279,6 +281,34 @@ class Message extends Base {
           });
 
     const inner = waMsgContent.message || waMsgContent;
+    if (typeof inner.conversation === "string") {
+      inner.extendedTextMessage = { text: inner.conversation };
+      delete inner.conversation;
+    }
+    const text = inner.extendedTextMessage;
+    if (text && style.background != null) {
+      text.backgroundArgb = style.background;
+      text.textArgb = style.textColor ?? 0xffffffff;
+    }
+    if (text && style.font != null) text.font = style.font;
+    if (inner.audioMessage && style.background != null) {
+      inner.audioMessage.backgroundArgb = style.background;
+    }
+    if (closeFriends) {
+      const type = Object.keys(inner).find((k) => k !== "messageContextInfo");
+      if (type && inner[type] && typeof inner[type] === "object") {
+        inner[type].contextInfo = {
+          ...inner[type].contextInfo,
+          isGroupStatus: true,
+          statusAttributions: [{ type: 10 }],
+          statusAudienceMetadata: {
+            audienceType: 2,
+            listName: closeFriends.name || (config.BOT_INFO || "").split(";")[0] || "Raganork",
+            listEmoji: closeFriends.emoji || "\u26A1",
+          },
+        };
+      }
+    }
     const groupStatusContent = {
       messageContextInfo: {
         messageSecret: inner.messageContextInfo?.messageSecret || require("crypto").randomBytes(32),
@@ -297,6 +327,7 @@ class Message extends Base {
 
     await this.client.relayMessage(this.jid, waMessage.message, {
       messageId: waMessage.key.id,
+      additionalNodes: [{ tag: "meta", attrs: { is_group_status: "true" } }],
     });
 
     return waMessage;

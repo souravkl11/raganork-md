@@ -124,6 +124,7 @@ function Module(info, func) {
   if (info.bypassQueue) hidden("bypassQueue", true);
   if (info.status) hidden("status", true);
   if (info.adminOnly) hidden("adminOnly", true);
+  if (info.followUp) hidden("followUp", true);
   if (commandInfo.pattern !== undefined) {
     hidden("rawPattern", info.pattern);
     hidden("useHandler", info.handler ?? true);

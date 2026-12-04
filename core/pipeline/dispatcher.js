@@ -14,6 +14,9 @@ const { parseText, isControlMessage } = require("./normalize");
 const { classify, POLICY } = require("./errors");
 const { createQueue } = require("./queue");
 
+const { parse, groupOn } = require("./group-access");
+const groupAccess = derived("GROUP_ACCESS", parse);
+
 const disabledCommandList = derived("DISABLED_COMMANDS", (raw) =>
   typeof raw === "string" ? raw.split(",") : [],
 );
@@ -230,10 +233,12 @@ function runCommand(cmd, env, disabled, pattern) {
 function dispatch(env) {
   env.parsedText = applyAlias(parseText(env.text));
   const disabled = disabledCommandList();
+  const groupOff = env.jid.endsWith("@g.us") && !groupOn(groupAccess(), env.jid) && !isOwnerMessage(env);
   for (const cmd of commands) {
     try {
       const pattern = patternFor(cmd);
       if (!matches(cmd, env, pattern) || !permitted(cmd, env)) continue;
+      if (groupOff && (isUserCommand(cmd) || cmd.followUp)) continue;
       runCommand(cmd, env, disabled, pattern).catch((error) => {
         console.error(`[dispatcher] ${cmd.pattern || cmd.on} failed before it started:`, error?.stack || error);
       });

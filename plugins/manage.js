@@ -26,6 +26,7 @@ function containsDisallowedWords(str, disallowedWords, { wholeWord = false } = {
 const { Module } = require("../main");
 const { filter, groupAdminGuard, hostOnly } = require("./utils");
 const config = require("../config");
+const groupAccess = require("../core/pipeline/group-access");
 const catalog = require("../core/config/catalog");
 const ui = require("../core/ui");
 const fs = require("fs");
@@ -34,7 +35,7 @@ const { resolveVoice } = require("../core/calls/voices");
 const { adminAccessFor, adminAccessOverride, adminAccessGlobal, withAdminAccess } = require("../core/identity");
 const context = require("../core/context");
 const identity = require("../core/identity");
-const { needsRestart, scopeOf } = require("../core/config/schema");
+const { needsRestart, scopeOf, commandFor } = require("../core/config/schema");
 
 const { helpPrefix, commandName } = require("../core/plugins/registry");
 const { getString } = require("./utils/lang");
@@ -116,6 +117,9 @@ Module(
         Lang.PROTECTED.format(key.trim().toUpperCase(), helpPrefix())
       );
     }
+    if (commandFor(key)) {
+      return await message.sendReply(Lang.USE_VIA.format(helpPrefix() + commandFor(key), key.trim().toUpperCase()));
+    }
 
     if (isGlobalKey(key) && !(await hostOnly(message))) return;
 
@@ -194,6 +198,9 @@ Module(
       return await message.sendReply(
         Lang.PROTECTED.format(key.toUpperCase(), helpPrefix())
       );
+    }
+    if (commandFor(key)) {
+      return await message.sendReply(Lang.USE_VIA.format(helpPrefix() + commandFor(key), key.toUpperCase()));
     }
     if (isGlobalKey(key) && !(await hostOnly(message))) return;
     try {
@@ -799,6 +806,63 @@ async function toggleFilter(message, input) {
     console.error("Filter toggle error:", error);
     await message.sendReply(Lang.FILTER_FAILED);
   }
+}
+
+// Commands from different chats can update the same account before its DB write finishes.
+const groupAccessWrites = new Map();
+async function saveGroupAccess(on, jids) {
+  const account = context.accountId();
+  const previous = groupAccessWrites.get(account) || Promise.resolve();
+  let switched = false;
+  const write = previous.catch(() => {}).then(() => {
+    switched = Boolean(jids) && groupAccess.switchesToAllowlist(config.GROUP_ACCESS, jids, on);
+    const value = jids ? groupAccess.setGroups(config.GROUP_ACCESS, jids, on) : groupAccess.setAll(on);
+    return setVar("GROUP_ACCESS", value, false);
+  });
+  groupAccessWrites.set(account, write);
+  try {
+    await write;
+    return switched;
+  } finally {
+    if (groupAccessWrites.get(account) === write) groupAccessWrites.delete(account);
+  }
+}
+
+for (const [name, on] of [["enablegroup", true], ["disablegroup", false]]) {
+  Module(
+    {
+      pattern: name + "(?:\\s+(.*))?$",
+      fromMe: true,
+      use: "settings",
+      desc: on ? Lang.ENABLE_GROUP_DESC : Lang.DISABLE_GROUP_DESC,
+    },
+    async (message, match) => {
+      const input = (match[1] || "").trim();
+      const here = input.toLowerCase() === "this" && message.jid.endsWith("@g.us");
+      // bare command only reports: the settings menu button runs it without arguments
+      if (!input || (input.toLowerCase() === "this" && !here)) {
+        const { all, except } = groupAccess.parse(config.GROUP_ACCESS);
+        const status = all ? Lang.GROUP_DEFAULT_ON : Lang.GROUP_DEFAULT_OFF;
+        const text = status.format([...except].join(", ") || Lang.GROUP_NONE) + "\n\n" + Lang.GROUP_USAGE;
+        return message.sendReply(text.replaceAll("{p}", helpPrefix()));
+      }
+
+      let jids, reply;
+      if (input.toLowerCase() === "all") {
+        reply = on ? Lang.GROUP_ALL_ON : Lang.GROUP_ALL_OFF;
+      } else {
+        jids = here ? [message.jid] : [...new Set(input.split(/[\s,]+/).filter(Boolean))];
+        const bad = jids.filter((jid) => !groupAccess.isGroupJid(jid));
+        if (!jids.length || bad.length) {
+          return message.sendReply(Lang.GROUP_INVALID.format(bad.join(", ") || input));
+        }
+        if (!here) reply = (on ? Lang.GROUP_LIST_ON : Lang.GROUP_LIST_OFF).format(jids.length);
+        else reply = on ? Lang.GROUP_THIS_ON : Lang.GROUP_THIS_OFF;
+      }
+      if (await saveGroupAccess(on, jids)) reply += "\n\n" + Lang.GROUP_ALLOWLIST_ON;
+      return message.sendReply(reply.replaceAll("{p}", helpPrefix()));
+    }
+  );
 }
 
 Module(

@@ -394,6 +394,8 @@ async function sendVideoDetails(message, video) {
 Module(
   {
     on: "text",
+    // a numbered reply continues a search command, so group access applies to it
+    followUp: true,
   },
   async (message, match) => {
     const numberMatch = message.text?.match(/^\d+$/);

@@ -20,6 +20,13 @@ const Lang = getString("commands");
 const category = (use) => Lang[`CAT_${use.toUpperCase()}`] || use;
 
 
+const formatUsage = (name, usage) => {
+  const p = helpPrefix();
+  const text = usage.replaceAll("{p}", p).replace(/^\./gm, p);
+  if (/^[.{]/.test(usage.trim())) return text;
+  return text.toLowerCase().startsWith(`${name} `) ? `${p}${text}` : `${p}${name} ${text}`;
+};
+
 const retrieveCommandDetails = (name) => {
   const foundCommand = commands.find(
     (cmd) => cmd.pattern && commandName(cmd) === name.toLowerCase()
@@ -28,6 +35,7 @@ const retrieveCommandDetails = (name) => {
   return {
     name: name.toLowerCase(),
     ...foundCommand,
+    adminOnly: foundCommand.adminOnly,
   };
 };
 
@@ -54,10 +62,16 @@ Module(
     let infoMessage = Lang.INFO_HEADER;
     infoMessage += Lang.INFO_COMMAND.format(commandDetails.name);
     infoMessage += Lang.INFO_DESCRIPTION.format(commandDetails.desc || Lang.NA);
-    infoMessage += Lang.INFO_OWNER.format(commandDetails.fromMe ? Lang.YES : Lang.NO);
+    infoMessage += Lang.INFO_OWNER.format(
+      commandDetails.fromMe
+        ? Lang.YES
+        : commandDetails.adminOnly
+          ? Lang.INFO_OWNER_OR_ADMINS.replaceAll("{p}", helpPrefix())
+          : Lang.NO
+    );
     if (commandDetails.use) infoMessage += Lang.INFO_TYPE.format(category(commandDetails.use));
     if (commandDetails.usage)
-      infoMessage += Lang.INFO_USAGE.format(`${helpPrefix()}${commandDetails.name} ${commandDetails.usage}`);
+      infoMessage += Lang.INFO_USAGE.format(formatUsage(commandDetails.name, commandDetails.usage));
     if (commandDetails.warn)
       infoMessage += Lang.INFO_WARNING.format(commandDetails.warn);
 
@@ -101,7 +115,7 @@ Module(
       categorizedCommands[use].forEach((cmd) => {
         responseMessage += `• \`${handlerPrefix}${cmd.name}\`\n`;
         if (cmd.desc) responseMessage += Lang.LIST_DESC.format(cmd.desc);
-        if (cmd.usage) responseMessage += Lang.LIST_USAGE.format(cmd.usage);
+        if (cmd.usage) responseMessage += Lang.LIST_USAGE.format(formatUsage(cmd.name, cmd.usage));
         if (cmd.warn) responseMessage += Lang.LIST_WARNING.format(cmd.warn);
         responseMessage += "\n";
       });
@@ -296,7 +310,7 @@ Module(
         response += Lang.INFO_COMMAND.format(handlerPrefix + name);
         response += Lang.INFO_DESCRIPTION.format(cmd.desc || Lang.NA);
         if (cmd.use) response += Lang.INFO_TYPE.format(category(cmd.use));
-        if (cmd.usage) response += Lang.INFO_USAGE.format(cmd.usage);
+        if (cmd.usage) response += Lang.INFO_USAGE.format(formatUsage(name, cmd.usage));
         if (cmd.warn) response += Lang.INFO_WARNING.format(cmd.warn);
         response += "\n";
       }

@@ -32,6 +32,7 @@ const entries = {
     default: [],
     env: (raw) => (raw ? raw.split(",") : []),
   },
+  GROUP_ACCESS: { type: "string", default: "", command: "enablegroup" },
   ALIASES: { type: "string", default: "" },
   ANTI_BOT: { type: "string", default: "" },
   ANTISPAM_COUNT: { type: "string", default: "6/10" },
@@ -109,4 +110,6 @@ module.exports = {
   typeOf: (key) => entryFor(key).type,
   scopeOf: (key) => entryFor(key).scope,
   needsRestart: (key) => entryFor(key).restart === true,
+  // keys whose value only a command can write safely; setvar/delvar point there instead
+  commandFor: (key) => entryFor(String(key).trim().toUpperCase()).command || null,
 };

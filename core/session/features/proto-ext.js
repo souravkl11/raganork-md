@@ -138,6 +138,10 @@ function install(proto) {
     { no: 75, name: "partiallySelectedContent", kind: PartialContent },
     { no: 76, name: "afterReadDuration", kind: "uint32" },
   ]);
+  extendType(ContextInfo.StatusAudienceMetadata, [
+    { no: 2, name: "listName", kind: "string" },
+    { no: 3, name: "listEmoji", kind: "string" },
+  ]);
 
   const wrappers = [
     { no: 134, name: "audioStickerMessage", key: "stickerMessage", futureProof: true, when: (v) => v.audioMessage },

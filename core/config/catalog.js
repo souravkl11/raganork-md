@@ -10,6 +10,7 @@ const CATEGORIES = [
     name: "General",
     items: [
       { key: "MODE", title: "Bot mode", kind: "enum", options: [{ value: "private" }, { value: "public" }], desc: "who can use commands" },
+      { key: "GROUP_ACCESS", title: "Group access", kind: "text", desc: "which groups members can use commands in", via: "enablegroup" },
       { key: "HANDLERS", title: "Command prefixes", kind: "text", desc: "characters that start a command" },
       { key: "MULTI_HANDLERS", title: "With & without prefix", kind: "bool", desc: "commands work with or without prefix" },
       { key: "LANGUAGE", title: "Language", kind: "enum", options: ["english", "manglish", "turkish", "indonesian", "brazilian", "hinglish", "chinese", "spanish", "french"].map((value) => ({ value })) },
