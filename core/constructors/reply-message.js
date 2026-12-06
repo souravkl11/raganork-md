@@ -19,6 +19,17 @@ const Base = require("./base");
 const { uniqueTempPath } = require("../helpers");
 const { isSpoiler, isZap, isStickerAudio } = require("../session/features/new-media");
 
+const DOC_KINDS = [
+  ["image", /^image\/(jpeg|png|webp|bmp)$/, /\.(jpe?g|png|webp|bmp)$/i],
+  ["video", /^video\//, /\.(mp4|mov|mkv|webm|avi|3gp|m4v)$/i],
+  ["audio", /^audio\//, /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|amr)$/i],
+];
+
+function documentKind(mimetype, fileName) {
+  const hit = DOC_KINDS.find(([, mime, ext]) => mime.test(mimetype || "") || ext.test(fileName || ""));
+  return hit?.[0] || null;
+}
+
 class ReplyMessage extends Base {
   constructor(client, data) {
     super(client);
@@ -93,6 +104,8 @@ class ReplyMessage extends Base {
         this.width = quotedMsg.documentMessage.width;
         this.mediaKey = quotedMsg.documentMessage.mediaKey;
         this.document = true;
+        const kind = documentKind(this.mimetype, this.fileName);
+        if (kind) this[kind] = true;
       } else if (quotedMsg.videoMessage || quotedMsg.ptvMessage) {
         const vid = quotedMsg.videoMessage || quotedMsg.ptvMessage;
         this.message = vid.caption || "";
@@ -205,6 +218,8 @@ class ReplyMessage extends Base {
       ext = this.mimetype.split("/")[1];
     }
 
+    const docExt = this.document && /\.([a-z0-9]{1,5})$/i.exec(this.fileName || "")?.[1];
+    if (docExt) ext = docExt.toLowerCase();
     const filename = uniqueTempPath(`temp.${ext}`);
 
     if (returnType === "buffer") {

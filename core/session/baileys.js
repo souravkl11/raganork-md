@@ -18,6 +18,12 @@ const ready = loadBaileys()
     console.error("Failed to load baileys:", err.message);
   });
 
+async function liveWebVersion() {
+  const res = await fetch("https://web.whatsapp.com/sw.js", { signal: AbortSignal.timeout(5000) });
+  const revision = (await res.text()).match(/client_revision\\?":(\d+)/)?.[1];
+  return revision ? [2, 3000, Number(revision)] : null;
+}
+
 let waVersionPromise = null;
 function resolveWaVersion() {
   if (!waVersionPromise) {
@@ -33,7 +39,11 @@ function resolveWaVersion() {
             setTimeout(() => reject(new Error("timeout")), 5000).unref?.(),
           ),
         ]);
-        if (Array.isArray(latest?.version)) return latest.version;
+        if (latest?.isLatest !== false && Array.isArray(latest?.version)) return latest.version;
+      } catch (_) {}
+      try {
+        const live = await liveWebVersion();
+        if (live) return live;
       } catch (_) {}
       return undefined;
     })();

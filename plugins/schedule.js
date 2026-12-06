@@ -119,18 +119,18 @@ async function createMessageObject(replyMessage) {
   if (replyMessage.text) {
     messageObj.text = replyMessage.text;
   }
-  if (replyMessage.image) {
+  if (replyMessage.image && !replyMessage.document) {
     messageObj.image = await encode();
     if (replyMessage.caption) messageObj.caption = replyMessage.caption;
     messageObj._mediaType = "image";
   }
-  if (replyMessage.video) {
+  if (replyMessage.video && !replyMessage.document) {
     messageObj.video = await encode();
     if (replyMessage.caption) messageObj.caption = replyMessage.caption;
     messageObj._mediaType = "video";
     if (replyMessage.gifPlayback) messageObj.gifPlayback = true;
   }
-  if (replyMessage.audio) {
+  if (replyMessage.audio && !replyMessage.document) {
     messageObj.audio = await encode();
     messageObj.mimetype = replyMessage.mimetype || "audio/mp4";
     messageObj._mediaType = "audio";
