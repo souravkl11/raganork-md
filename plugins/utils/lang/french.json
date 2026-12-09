@@ -1537,6 +1537,7 @@
       "TIMEOUT": "⌛ _Le délai d’association est écoulé. Relance {p}hatch pour réessayer._",
       "FAILED": "❌ _Impossible d’associer le nouveau bot. Relance {p}hatch pour réessayer._",
       "PAIR_FAILED": "❌ _WhatsApp n’a pas fourni de code d’association. Vérifie le numéro ou essaie {p}hatch qr._",
+      "PAIR_LIMITED": "⏳ _WhatsApp limite les codes d’association pour le moment. Patiente un peu ou essaie {p}hatch qr._",
       "CANCELLED": "_Annulé._",
       "NOTHING_TO_CANCEL": "_Aucune association en cours._",
       "CANCEL_WORD": "annuler",

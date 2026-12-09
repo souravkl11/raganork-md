@@ -27,7 +27,6 @@ const { botIds } = require("../core/identity");
 const { helpPrefix } = require("../core/plugins/registry");
 const badWords = require("./utils/badwords");
 const { containsDisallowedWords, listOf } = require("./manage");
-const { isGroupStatusPost } = require("../core/session/features/status-stanza");
 const { debugOn } = require("../core/helpers");
 const { getGroupName } = require("../core/store");
 const { getString } = require("./utils/lang");
@@ -459,10 +458,8 @@ const STATUS_KINDS = {
     defaultReply: Lang.USER_POSTING_STATUSES_IN_THIS,
     warnReason: Lang.POSTING_A_STATUS_IN_THE,
     detect: (message) => {
-      const m = message.data?.message;
-      return Boolean(
-        m?.groupStatusMessageV2 || m?.groupStatusMessage || isGroupStatusPost(message.jid, message.id)
-      );
+      const { message: m, isGroupStatus, statusKind } = message.data || {};
+      return Boolean(isGroupStatus || statusKind === "group" || m?.groupStatusMessageV2 || m?.groupStatusMessage);
     },
     remove: (message) => message.revokeGroupStatus(message.data.key),
   },

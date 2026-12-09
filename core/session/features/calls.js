@@ -28,7 +28,12 @@ async function handleCall(bot, callUpdate) {
         const callerNumber = callerNumbers(_call.from, _call.callerPn)[0] || "";
 
         if (!isAllowedCaller(_call.from, _call.callerPn)) {
-          await bot.sock.rejectCall(_call.id, _call.from);
+          await bot.sock.rejectCall(_call.id, _call.from).catch((rejectError) => {
+            logger.warn(
+              { session: bot.sessionId, callId: _call.id, err: rejectError?.message },
+              `Failed to reject call`,
+            );
+          });
           logger.info(
             {
               session: bot.sessionId,

@@ -1542,6 +1542,7 @@
       "TIMEOUT": "⌛ _Bağlama süresi doldu. Tekrar denemek için {p}hatch kullanın._",
       "FAILED": "❌ _Yeni bot bağlanamadı. Tekrar denemek için {p}hatch kullanın._",
       "PAIR_FAILED": "❌ _WhatsApp eşleme kodu vermedi. Numarayı kontrol edin veya {p}hatch qr deneyin._",
+      "PAIR_LIMITED": "⏳ _WhatsApp şu anda eşleme kodlarını sınırlıyor. Bir süre bekleyin veya {p}hatch qr deneyin._",
       "CANCELLED": "_İptal edildi._",
       "NOTHING_TO_CANCEL": "_Şu anda bağlanan bir şey yok._",
       "CANCEL_WORD": "iptal",

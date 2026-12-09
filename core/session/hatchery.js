@@ -108,7 +108,7 @@ async function startHatch({ manager, method, report }) {
     method,
     onQr: (qr) => emit("qr", { qr }),
     onCode: (code) => emit("code", { code, number: method.number }),
-    onPairingError: () => fail("pairing"),
+    onPairingError: (_error, { rateLimited } = {}) => fail(rateLimited ? "pairing-limit" : "pairing"),
     onClose: async (statusCode) => {
       if (run.done) return true;
       const { DisconnectReason } = bindings;

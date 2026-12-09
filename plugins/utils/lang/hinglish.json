@@ -1537,6 +1537,7 @@
       "TIMEOUT": "⌛ _Linking ka time khatam. Dobara try karne ke liye {p}hatch chalao._",
       "FAILED": "❌ _Naya bot link nahi ho paya. Dobara try karne ke liye {p}hatch chalao._",
       "PAIR_FAILED": "❌ _WhatsApp ne pairing code nahi diya. Number check karo, ya {p}hatch qr try karo._",
+      "PAIR_LIMITED": "⏳ _WhatsApp abhi pairing code limit kar raha hai. Thodi der ruko, ya {p}hatch qr try karo._",
       "CANCELLED": "_Cancel ho gaya._",
       "NOTHING_TO_CANCEL": "_Abhi kuch link nahi ho raha._",
       "CANCEL_WORD": "cancel",

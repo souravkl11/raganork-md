@@ -77,7 +77,7 @@ async function sendInteractive(client, jid, content, { quoted = null, ephemeralE
     header: media
       ? { title: header || "", hasMediaAttachment: true, ...media }
       : { title: header || "", hasMediaAttachment: false },
-    nativeFlowMessage: { buttons: buildInteractiveButtons(cleaned) },
+    nativeFlowMessage: { buttons: buildInteractiveButtons(cleaned), messageVersion: 1 },
   };
 
   const ctx = {

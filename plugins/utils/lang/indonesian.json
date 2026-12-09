@@ -1537,6 +1537,7 @@
       "TIMEOUT": "⌛ _Waktu penautan habis. Gunakan {p}hatch untuk mencoba lagi._",
       "FAILED": "❌ _Bot baru tidak bisa ditautkan. Gunakan {p}hatch untuk mencoba lagi._",
       "PAIR_FAILED": "❌ _WhatsApp tidak memberi kode penautan. Periksa nomornya, atau coba {p}hatch qr._",
+      "PAIR_LIMITED": "⏳ _WhatsApp sedang membatasi kode penautan. Tunggu sebentar, atau coba {p}hatch qr._",
       "CANCELLED": "_Dibatalkan._",
       "NOTHING_TO_CANCEL": "_Tidak ada yang sedang ditautkan._",
       "CANCEL_WORD": "batal",

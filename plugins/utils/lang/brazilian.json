@@ -1537,6 +1537,7 @@
       "TIMEOUT": "⌛ _O tempo para vincular acabou. Use {p}hatch para tentar de novo._",
       "FAILED": "❌ _Não foi possível vincular o novo bot. Use {p}hatch para tentar de novo._",
       "PAIR_FAILED": "❌ _O WhatsApp não gerou um código de pareamento. Confira o número ou tente {p}hatch qr._",
+      "PAIR_LIMITED": "⏳ _O WhatsApp está limitando códigos de pareamento agora. Espere um pouco ou tente {p}hatch qr._",
       "CANCELLED": "_Cancelado._",
       "NOTHING_TO_CANCEL": "_Nada está sendo vinculado agora._",
       "CANCEL_WORD": "cancelar",

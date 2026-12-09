@@ -90,13 +90,6 @@ function createSessionCaches() {
       checkperiod: 30,
       deleteOnExpire: true,
     }),
-    editSecrets: new SafeNodeCache({
-      stdTTL: 20 * 60,
-      maxLimit: 20000,
-      useClones: false,
-      checkperiod: 60,
-      deleteOnExpire: true,
-    }),
     revokedIds: new SafeNodeCache({
       stdTTL: 15 * 60,
       maxLimit: 2000,

@@ -10,14 +10,15 @@ const { handleCall } = require("./features/calls");
 const { wireVoicemail } = require("./features/voicemail");
 const { callsFor } = require("../calls/manager");
 const { ANTI_DELETE_MODES } = require("./features/antidelete");
-const { readEncryptedEdit, rememberEditSecret, trackOwnEdits, isOwnEdit } = require("./features/message-edit");
-const { bridgeStatusStanzas, logGroupFrames } = require("./features/status-stanza");
+const { isSecretEnvelope, trackOwnEdits, isOwnEdit } = require("./features/message-edit");
+const { logGroupFrames } = require("./features/status-stanza");
 const { debugOn } = require("../helpers");
 const { trackOwnChannelPosts, markOwnChannelPost, patchChannelSend } = require("./features/channels");
 const { forgetRevoked } = require("./features/revoke-guard");
 
+const STALE_EDIT_SECONDS = 5 * 60;
+
 function wireEvents(bot) {
-  bridgeStatusStanzas(bot.sock);
   logGroupFrames(bot.sock);
   trackOwnChannelPosts(bot.sock);
   patchChannelSend(bot.sock);
@@ -67,7 +68,6 @@ function wireEvents(bot) {
     for (const message of upsert.messages) {
       markOwnChannelPost(message, bot.sock);
       forgetRevoked(bot, message);
-      rememberEditSecret(bot, message);
       if (message.key && message.key.id && message.key.remoteJid) {
         const cacheKey = `${message.key.remoteJid}_${message.key.id}`;
         bot.messageCache.set(cacheKey, message);
@@ -89,14 +89,8 @@ function wireEvents(bot) {
       // the handler only reads messages[0]
       for (const m of upsert.messages) {
         try {
-          // an encrypted edit is handled as the new message it carries, never as the empty envelope
-          const encrypted = await readEncryptedEdit(bot, m);
-          const incoming = encrypted ? encrypted.edited : m;
-          if (!incoming) {
-            logger.debug({ session: bot.sessionId, reason: encrypted.reason }, `Encrypted edit skipped`);
-            continue;
-          }
-          await handler({ messages: [incoming], type: upsert.type }, bot.sock, this);
+          if (isSecretEnvelope(m)) continue;
+          await handler({ messages: [m], type: upsert.type }, bot.sock, this);
         } catch (e) {
           logger.error(
             { session: bot.sessionId, err: e },
@@ -120,6 +114,8 @@ function wireEvents(bot) {
       try {
         if (update.update?.message?.editedMessage) {
           if (isOwnEdit(bot, update.key.id)) continue;
+          const editedAt = Number(update.update.messageTimestamp);
+          if (Number.isFinite(editedAt) && editedAt > 0 && Date.now() / 1000 - editedAt > STALE_EDIT_SECONDS) continue;
           const newMessageObject = {
             key: update.key,
             message: update.update.message.editedMessage.message,

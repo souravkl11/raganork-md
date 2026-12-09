@@ -79,11 +79,19 @@ function formatCode(code) {
   return text.length === 8 ? `${text.slice(0, 4)}-${text.slice(4)}` : text;
 }
 
+const isRateLimited = (error) => /rate-overlimit/i.test(error?.message || "") || error?.data === 429;
+const RATE_LIMIT_COOLDOWN_MS = 15 * 60 * 1000;
+
 async function handlePairing(bot, sock) {
   const method = bot.loginMethod;
   if (method?.type !== "pairing") return false;
   if (sock.__pairingRequested) return true;
   sock.__pairingRequested = true;
+  if (bot.pairingBlockedUntil > Date.now()) {
+    const minutes = Math.ceil((bot.pairingBlockedUntil - Date.now()) / 60000);
+    console.log(`⏳ [${bot.sessionId}] Pairing codes are rate-limited; trying again in about ${minutes} min.`);
+    return true;
+  }
   try {
     const code = await sock.requestPairingCode(method.number, method.code || defaultPairingCode());
     if (bot.hatch?.onCode) {
@@ -95,10 +103,16 @@ async function handlePairing(bot, sock) {
     console.log("📱 Open WhatsApp → Settings → Linked Devices → Link a Device → Link with phone number instead");
     console.log("⏰ Enter the code soon, it expires in about a minute.\n");
   } catch (error) {
-    sock.__pairingRequested = false;
+    const rateLimited = isRateLimited(error);
+    if (rateLimited) bot.pairingBlockedUntil = Date.now() + RATE_LIMIT_COOLDOWN_MS;
+    else sock.__pairingRequested = false;
     config.logger.error({ session: bot.sessionId, err: error }, "Failed to request pairing code");
-    console.error(`[${bot.sessionId}] Could not get a pairing code: ${error.message}`);
-    await bot.hatch?.onPairingError?.(error);
+    console.error(
+      rateLimited
+        ? `[${bot.sessionId}] WhatsApp is rate-limiting pairing codes for +${method.number}. Wait a while before trying again, or use a QR code.`
+        : `[${bot.sessionId}] Could not get a pairing code: ${error.message}`,
+    );
+    await bot.hatch?.onPairingError?.(error, { rateLimited });
   }
   return true;
 }

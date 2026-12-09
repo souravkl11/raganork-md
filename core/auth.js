@@ -23,6 +23,21 @@ const STORAGE_VERSION = 3;
 const FLUSH_INTERVAL = 3000;
 const WRITE_CHUNK = 300;
 const LOAD_RETRY_DELAYS = [1000, 3000, 8000];
+const SECRET_TYPE = "message-secret";
+const SECRET_TTL_MS = 20 * 60 * 1000;
+const SECRET_CACHE_MAX = 5000;
+const KEY_TYPES = [
+  "pre-key",
+  "session",
+  "sender-key",
+  "sender-key-memory",
+  "app-state-sync-key",
+  "app-state-sync-version",
+  "lid-mapping",
+  "device-list",
+  "tctoken",
+  "identity-key",
+];
 
 const sessionStore = new Map();
 let flushTimer = null;
@@ -70,10 +85,16 @@ function rawKeyName(name) {
   return name;
 }
 
+function belongsTo(name, type) {
+  if (!name.startsWith(`${type}-`)) return false;
+  return !KEY_TYPES.some((known) => known.length > type.length && name.startsWith(`${known}-`));
+}
+
 function newSessionEntry() {
   return {
     creds: {},
     keys: {},
+    secretCache: new Map(),
     dirtyKeys: new Set(),
     deletedKeys: new Set(),
     credsDirty: false,
@@ -325,6 +346,45 @@ class CustomAuthState {
     this.sessionData.deletedKeys.add(keyName);
   }
 
+  _getSecrets(ids) {
+    const cache = this.sessionData.secretCache;
+    const result = {};
+    for (const id of ids) {
+      const cached = cache.get(id);
+      if (!cached) continue;
+      if (Date.now() - cached.at > SECRET_TTL_MS) cache.delete(id);
+      else result[id] = deserialize(cached.text);
+    }
+    return result;
+  }
+
+  _setSecrets(bucket) {
+    const cache = this.sessionData.secretCache;
+    const now = Date.now();
+    for (const [id, record] of Object.entries(bucket)) {
+      cache.delete(id);
+      if (record) cache.set(id, { text: serialize(record), at: now });
+    }
+    for (const [id, { at }] of cache) {
+      if (cache.size <= SECRET_CACHE_MAX && now - at <= SECRET_TTL_MS) break;
+      cache.delete(id);
+    }
+  }
+
+  async *_listIds(type) {
+    if (type === SECRET_TYPE) {
+      yield* [...this.sessionData.secretCache.keys()];
+      return;
+    }
+    for (const name of Object.keys(this.sessionData.keys)) {
+      if (belongsTo(name, type)) yield name.slice(type.length + 1);
+    }
+  }
+
+  _dropSecrets() {
+    this.sessionData.secretCache.clear();
+  }
+
   _parseLegacyFileMap(fileMap, source) {
     try {
       this.sessionData.creds = fileMap["creds.json"]
@@ -341,6 +401,7 @@ class CustomAuthState {
     this.sessionData.keys = {};
     for (const [filename, contentString] of Object.entries(fileMap)) {
       if (!filename.endsWith(".json") || filename === "creds.json") continue;
+      if (filename.startsWith(`${SECRET_TYPE}-`)) continue;
       try {
         this.sessionData.keys[filename.slice(0, -5)] = deserialize(contentString);
       } catch (e) {
@@ -370,6 +431,7 @@ class CustomAuthState {
     });
     const keys = {};
     for (const row of rows) {
+      if (row.keyName.startsWith(`${SECRET_TYPE}-`)) continue;
       try {
         keys[row.keyName] = deserialize(row.value);
       } catch (e) {
@@ -570,6 +632,7 @@ class CustomAuthState {
   startFresh() {
     if (!initAuthCreds) throw new Error("Baileys is not loaded yet");
     for (const keyName of Object.keys(this.sessionData.keys)) this._deleteKeyByName(keyName);
+    this._dropSecrets();
     this.sessionData.creds = initAuthCreds();
     this.sessionData.credsDirty = true;
   }
@@ -604,14 +667,15 @@ class CustomAuthState {
 
   getBaileysKeysInterface() {
     return {
-      get: (type, ids) => this.keyStore.get(type, ids),
-      set: (data) => this.keyStore.set(data),
-      transaction: (handler) => this.keyStore.transaction(handler),
-      prefetch: async (type, ids) => {
-        if (this.keyStore.isInTransaction()) {
-          await this.keyStore.prefetch(type, ids);
-        }
+      get: (type, ids) =>
+        type === SECRET_TYPE ? this._getSecrets(ids) : this.keyStore.get(type, ids),
+      set: async (data) => {
+        const { [SECRET_TYPE]: bucket, ...rest } = data;
+        if (bucket) this._setSecrets(bucket);
+        if (Object.keys(rest).length) await this.keyStore.set(rest);
       },
+      listIds: (type) => this._listIds(type),
+      transaction: (handler) => this.keyStore.transaction(handler),
     };
   }
 

@@ -11,10 +11,6 @@ if (fs.existsSync("./config.env")) {
 
 require("./core/logbuffer").install();
 
-const { suppressLibsignalLogs } = require("./core/helpers");
-
-suppressLibsignalLogs();
-
 const { logger } = require("./config");
 const { boot } = require("./core/app");
 

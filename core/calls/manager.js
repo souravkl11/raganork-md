@@ -290,7 +290,8 @@ class CallManager {
     try {
       ack = await sock.query(offer);
     } catch (err) {
-      this._finish(call, "server");
+      if (err?.output?.statusCode === 408) this._hangup(call, "server");
+      else this._finish(call, "server");
       throw codeError("OFFER_FAILED", err?.message || "offer failed");
     }
     if (ack?.attrs?.error) {
@@ -382,7 +383,7 @@ class CallManager {
     if (!enc) return;
     if (!(await this.available())) return;
 
-    const callKey = await this._decryptCallKey(from, enc);
+    const callKey = await this._decryptCallKey(from, enc, callerPn);
     const creator = act.attrs["call-creator"] || from;
     const call = new Call(this, { id: callId, peer: creator, direction: "in" });
     Object.assign(call, {
@@ -412,9 +413,10 @@ class CallManager {
     }
   }
 
-  async _decryptCallKey(from, enc) {
+  async _decryptCallKey(from, enc, callerPn) {
     const { proto, unpadRandomMax16 } = await loadBaileys();
     const repo = this.sock.signalRepository;
+    if (isLid(from) && callerPn) await repo.migrateSession(callerPn, from).catch(() => {});
     const jid = isLid(from) ? from : (await repo.lidMapping.getLIDForPN(from).catch(() => null)) || from;
     const plain = await repo.decryptMessage({ jid, type: enc.attrs.type, ciphertext: enc.content });
     const key = proto.Message.decode(unpadRandomMax16(plain)).call?.callKey;

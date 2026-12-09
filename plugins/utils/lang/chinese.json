@@ -1537,6 +1537,7 @@
       "TIMEOUT": "⌛ _关联超时。请使用 {p}hatch 重试。_",
       "FAILED": "❌ _新机器人关联失败。请使用 {p}hatch 重试。_",
       "PAIR_FAILED": "❌ _WhatsApp 没有返回配对码。请检查号码,或改用 {p}hatch qr。_",
+      "PAIR_LIMITED": "⏳ _WhatsApp 目前限制了配对码请求。请稍等片刻,或改用 {p}hatch qr。_",
       "CANCELLED": "_已取消。_",
       "NOTHING_TO_CANCEL": "_当前没有正在关联的机器人。_",
       "CANCEL_WORD": "取消",

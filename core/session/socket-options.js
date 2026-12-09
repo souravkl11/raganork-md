@@ -42,12 +42,14 @@ function buildSocketOptions(bot, version) {
       }
       return cached;
     },
+    recentMessageCache: { maxMessages: 512, ttlMs: 300_000 },
     getMessage: async (key) => {
       if (!key || !key.remoteJid || !key.id || isRevoked(bot, key.id)) {
         return undefined;
       }
       const cacheKey = `${key.remoteJid}_${key.id}`;
-      const message = bot.messageCache.get(cacheKey)?.message;
+      const entry = bot.messageCache.get(cacheKey);
+      const message = !!entry?.key?.fromMe === !!key.fromMe ? entry?.message : undefined;
       if (!message) {
         logger.debug(
           { session: bot.sessionId, key },

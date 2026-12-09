@@ -87,6 +87,7 @@ async function begin(m, method) {
         timeout: Lang.TIMEOUT,
         duplicate: Lang.DUPLICATE,
         pairing: Lang.PAIR_FAILED,
+        "pairing-limit": Lang.PAIR_LIMITED,
         cancelled: null,
       }[data.reason];
       if (text !== null) await send({ text: p(text ?? Lang.FAILED) });

@@ -1538,6 +1538,7 @@
       "TIMEOUT": "⌛ _Linking time kazhinju. Veendum try cheyyan {p}hatch use cheyyu._",
       "FAILED": "❌ _Puthiya bot link cheyyan pattiyilla. Veendum try cheyyan {p}hatch use cheyyu._",
       "PAIR_FAILED": "❌ _WhatsApp pairing code thannilla. Number check cheyyu, allenkil {p}hatch qr try cheyyu._",
+      "PAIR_LIMITED": "⏳ _WhatsApp ippo pairing code limit cheyyunnu. Kurachu neram wait cheyyu, allenkil {p}hatch qr try cheyyu._",
       "CANCELLED": "_Cancel cheythu._",
       "NOTHING_TO_CANCEL": "_Ippol onnum link aavunnilla._",
       "CANCEL_WORD": "cancel",

@@ -5,42 +5,6 @@
 
 const { loadBaileys, frameDebugOn } = require("../../helpers");
 
-// an Android companion gets statuses as <status> stanzas, which Baileys ignores (so they go
-// unacked and are resent). the payload is identical, so relay it to the <message> handler,
-// which acks with class=status.
-//   from=status@broadcast  a contact's status update
-//   from=<group>@g.us      a status posted to that group (skmsg, decrypts like a group message)
-const groupStatusIds = new Set();
-const MAX_TRACKED = 500;
-
-function rememberGroupStatus(jid, id) {
-  groupStatusIds.add(`${jid}:${id}`);
-  if (groupStatusIds.size > MAX_TRACKED) {
-    groupStatusIds.delete(groupStatusIds.values().next().value);
-  }
-}
-
-// the decrypted message may not carry a groupStatusMessage wrapper, so remember which
-// ids came in as a group <status>
-function isGroupStatusPost(jid, id) {
-  return groupStatusIds.has(`${jid}:${id}`);
-}
-
-function bridgeStatusStanzas(sock) {
-  const ws = sock?.ws;
-  if (!ws?.on || !ws?.emit) return false;
-  ws.on("CB:status", (node) => {
-    const from = node?.attrs?.from;
-    const isGroup = typeof from === "string" && from.endsWith("@g.us");
-    if (from !== "status@broadcast" && !isGroup) return;
-    // step aside once Baileys has a <status> handler of its own
-    if (ws.listenerCount && ws.listenerCount("CB:status") > 1) return;
-    if (isGroup && node.attrs.id) rememberGroupStatus(from, node.attrs.id);
-    ws.emit("CB:message", node);
-  });
-  return true;
-}
-
 const isHosted = (jid) => jid?.endsWith("@hosted") || jid?.endsWith("@hosted.lid");
 
 async function relayGroupStatusStanza(sock, jid, message, attrs = {}) {
@@ -137,9 +101,6 @@ function logGroupFrames(sock) {
 }
 
 module.exports = {
-  bridgeStatusStanzas,
-  isGroupStatusPost,
-  rememberGroupStatus,
   relayGroupStatusStanza,
   logGroupFrames,
   describe,

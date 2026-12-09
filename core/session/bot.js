@@ -50,7 +50,6 @@ class WhatsAppBot {
     this.groupCache = caches.groupCache;
     this.contactCache = caches.contactCache;
     this.messageCache = caches.messageCache;
-    this.editSecrets = caches.editSecrets;
     this.revokedIds = caches.revokedIds;
   }
 

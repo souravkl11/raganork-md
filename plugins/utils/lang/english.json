@@ -1537,6 +1537,7 @@
       "TIMEOUT": "⌛ _Linking timed out. Run {p}hatch to try again._",
       "FAILED": "❌ _The new bot couldn't be linked. Run {p}hatch to try again._",
       "PAIR_FAILED": "❌ _WhatsApp didn't give a pairing code. Check the number, or try {p}hatch qr._",
+      "PAIR_LIMITED": "⏳ _WhatsApp is limiting pairing codes right now. Wait a while, or try {p}hatch qr._",
       "CANCELLED": "_Cancelled._",
       "NOTHING_TO_CANCEL": "_Nothing is being linked right now._",
       "CANCEL_WORD": "cancel",
