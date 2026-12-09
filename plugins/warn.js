@@ -92,6 +92,7 @@ async function listWarnings(message) {
     );
 
     let mentions = [];
+    const tableRows = [];
 
     sortedUsers.forEach(([userJid, userWarnings], index) => {
       const userNumericId = userJid?.split("@")[0];
@@ -115,14 +116,21 @@ async function listWarnings(message) {
       warnList += "\n";
 
       mentions.push(userJid);
+      const reason = userWarnings[0]?.reason || "";
+      tableRows.push([index + 1, `${warnCount}/${getWarnLimit()}`, status, reason.length > 30 ? reason.substring(0, 30) + "..." : reason, userNumericId]);
     });
 
-    warnList += Lang.LIST_FOOTER.format(sortedUsers.length, helpPrefix());
+    const footer = Lang.LIST_FOOTER.format(sortedUsers.length, helpPrefix());
+    warnList += footer;
 
-    await message.client.sendMessage(message.jid, {
+    await message.sendTable({
+      title: Lang.LIST_HEADER.format(getWarnLimit()).trim(),
+      headers: ["#", Lang.TABLE_WARNS, Lang.TABLE_STATUS, Lang.TABLE_LATEST, "ID"],
+      rows: tableRows,
+      footer,
       text: warnList,
       mentions,
-    });
+    }, { quoted: null });
   } catch (error) {
     console.error("Warning list error:", error);
     await message.sendReply(Lang.LIST_FAILED);

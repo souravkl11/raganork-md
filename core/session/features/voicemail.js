@@ -7,7 +7,7 @@ const config = require("../../../config");
 const { callsFor } = require("../../calls/manager");
 const { willReject } = require("./calls");
 const audio = require("../../calls/audio");
-const { ownerTarget } = require("../../identity");
+const { ownerTarget, phoneLabel } = require("../../identity");
 const { loadMedia, mediaRef } = require("../../db/models/media");
 const { screeningOn, createScreen, liveMessage } = require("./call-screen");
 
@@ -56,13 +56,8 @@ async function greetingPcm(Lang) {
 }
 
 async function callerNumber(bot, call) {
-  if (call.callerPn) return call.callerPn.split("@")[0].split(":")[0];
-  const jid = call.peer || "";
-  if (jid.endsWith("@lid")) {
-    const pn = await bot.sock.signalRepository.lidMapping.getPNForLID(jid).catch(() => null);
-    if (pn) return pn.split("@")[0].split(":")[0];
-  }
-  return jid.split("@")[0].split(":")[0];
+  const Lang = require("../../../plugins/utils/lang").getString("call");
+  return (await phoneLabel(bot.sock, call.callerPn || call.peer)) || Lang.UNKNOWN_NUMBER;
 }
 
 function screenReport(Lang, number, duration, screen) {

@@ -319,7 +319,7 @@ Module(
     }
     return await message.client.sendMessage(
       message.jid,
-      { text: msg, mentions: approvalJids },
+      { text: msg, mentions: [...approvalJids, ...approvalList.map((x) => x.requestor).filter(Boolean)] },
       { quoted: message.data }
     );
   }

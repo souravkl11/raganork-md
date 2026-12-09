@@ -61,21 +61,33 @@ Module(
 
     let infoMessage = Lang.INFO_HEADER;
     infoMessage += Lang.INFO_COMMAND.format(commandDetails.name);
-    infoMessage += Lang.INFO_DESCRIPTION.format(commandDetails.desc || Lang.NA);
-    infoMessage += Lang.INFO_OWNER.format(
+    const description = Lang.INFO_DESCRIPTION.format(commandDetails.desc || Lang.NA);
+    infoMessage += description;
+    const owner = Lang.INFO_OWNER.format(
       commandDetails.fromMe
         ? Lang.YES
         : commandDetails.adminOnly
           ? Lang.INFO_OWNER_OR_ADMINS.replaceAll("{p}", helpPrefix())
           : Lang.NO
     );
-    if (commandDetails.use) infoMessage += Lang.INFO_TYPE.format(category(commandDetails.use));
-    if (commandDetails.usage)
-      infoMessage += Lang.INFO_USAGE.format(formatUsage(commandDetails.name, commandDetails.usage));
-    if (commandDetails.warn)
-      infoMessage += Lang.INFO_WARNING.format(commandDetails.warn);
+    infoMessage += owner;
+    const type = commandDetails.use ? Lang.INFO_TYPE.format(category(commandDetails.use)) : "";
+    infoMessage += type;
+    const usage = commandDetails.usage ? formatUsage(commandDetails.name, commandDetails.usage) : "";
+    if (usage) infoMessage += Lang.INFO_USAGE.format(usage);
+    const warning = commandDetails.warn ? Lang.INFO_WARNING.format(commandDetails.warn) : "";
+    infoMessage += warning;
 
-    await message.sendReply(infoMessage);
+    await message.sendCard({
+      blocks: [
+        `## ${helpPrefix()}${commandDetails.name}`,
+        (description + owner + type).trim(),
+        usage && Lang.INFO_USAGE.format("").trim(),
+        usage && { code: usage },
+        warning && `> ${warning.trim()}`,
+      ].filter(Boolean),
+      text: infoMessage,
+    });
   }
 );
 
@@ -109,9 +121,15 @@ Module(
 
     let responseMessage = Lang.LIST_TOTAL.format(totalCommandCount);
     const handlerPrefix = helpPrefix();
+    const tables = [];
 
     for (const use in categorizedCommands) {
       responseMessage += Lang.LIST_CATEGORY.format(category(use).toUpperCase());
+      tables.push({
+        title: `*${category(use).toUpperCase()}*`,
+        headers: [Lang.TABLE_COMMAND, Lang.TABLE_DESCRIPTION],
+        rows: categorizedCommands[use].map((cmd) => [handlerPrefix + cmd.name, cmd.desc || Lang.NA]),
+      });
       categorizedCommands[use].forEach((cmd) => {
         responseMessage += `• \`${handlerPrefix}${cmd.name}\`\n`;
         if (cmd.desc) responseMessage += Lang.LIST_DESC.format(cmd.desc);
@@ -120,7 +138,7 @@ Module(
         responseMessage += "\n";
       });
     }
-    await message.sendReply(responseMessage);
+    await message.sendTable({ title: Lang.LIST_TOTAL.format(totalCommandCount).trim(), tables, text: responseMessage });
   }
 );
 
@@ -233,6 +251,14 @@ Module(
     let final = "";
     let i = 0;
     const handlerPrefix = helpPrefix();
+    const COLUMNS = 3;
+    const tables = types.map((n) => {
+      const names = cmd_obj[n].map((x) => handlerPrefix + x.trim());
+      const rows = [];
+      for (let k = 0; k < names.length; k += COLUMNS) rows.push(Array.from({ length: COLUMNS }, (_, c) => names[k + c] || ""));
+      const label = category(n).toUpperCase();
+      return { title: label, headers: [label, ...Array(COLUMNS - 1).fill("")], rows };
+    });
     for (const n of types) {
       for (const x of cmd_obj[n]) {
         i = i + 1;
@@ -281,6 +307,20 @@ Module(
       } else {
         image = { url: imageSetting };
       }
+      if (require("../core/ui").enabled()) {
+        try {
+          const header = Lang.MENU_CARD.replace(/\{(\w+)\}/g, (all, key) => (key in fill ? fill[key] : all));
+          const body = image.url ? Buffer.from(await (await fetch(image.url)).arrayBuffer()) : image;
+          return await require("../core/rich-response").sendRichImage(message.client, message.jid, {
+            image: body,
+            title: header,
+            tables,
+            footer: Lang.MENU_FOOTER.replaceAll("{p}", handlerPrefix),
+          });
+        } catch (error) {
+          console.error("[ui] rich menu failed, falling back to the image:", error.message);
+        }
+      }
       await message.client.sendMessage(message.jid, { image, caption: menu });
     } catch (error) {
       console.error("Error sending menu:", error);
@@ -304,9 +344,11 @@ Module(
     }
     const handlerPrefix = helpPrefix();
     let response = Lang.GAMES_HEADER;
+    const rows = [];
     gameCommands.forEach((cmd) => {
       const name = commandName(cmd);
       if (name) {
+        rows.push([handlerPrefix + name, cmd.desc || Lang.NA]);
         response += Lang.INFO_COMMAND.format(handlerPrefix + name);
         response += Lang.INFO_DESCRIPTION.format(cmd.desc || Lang.NA);
         if (cmd.use) response += Lang.INFO_TYPE.format(category(cmd.use));
@@ -315,7 +357,12 @@ Module(
         response += "\n";
       }
     });
-    await message.sendReply(response);
+    await message.sendTable({
+      title: Lang.GAMES_HEADER.trim(),
+      headers: [Lang.TABLE_COMMAND, Lang.TABLE_DESCRIPTION],
+      rows,
+      text: response,
+    });
   }
 );
 

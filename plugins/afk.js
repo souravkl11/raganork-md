@@ -173,6 +173,7 @@ Module(
 
       let afkList = Lang.LIST_HEADER.format(cache.size);
       let count = 1;
+      const rows = [];
 
       for (const [jid, data] of cache.entries()) {
         const timeAFK = formatDuration(
@@ -180,12 +181,17 @@ Module(
         );
         const lastSeen = timeSince(data.lastSeen);
         afkList += Lang.LIST_ITEM.format(count, jid.split("@")[0], data.reason, timeAFK, lastSeen, data.messageCount);
+        rows.push([count, data.reason, timeAFK, lastSeen, data.messageCount, jid.split("@")[0]]);
         count++;
       }
 
-      return await message.sendMessage(afkList, "text", {
+      return await message.sendTable({
+        title: Lang.LIST_HEADER.format(cache.size).trim(),
+        headers: ["#", Lang.TABLE_REASON, Lang.TABLE_AFK_FOR, Lang.TABLE_LAST_SEEN, Lang.TABLE_MESSAGES, "ID"],
+        rows,
+        text: afkList,
         mentions: Array.from(cache.keys()),
-      });
+      }, { quoted: null });
     }
 
     if (isAFK(userJid)) {

@@ -162,6 +162,7 @@ async function listScheduled(m) {
       return await m.sendReply(Lang.NONE_PENDING);
     }
     let response = Lang.LIST_HEADER;
+    const rows = [];
     pending.sort((a, b) => a.scheduleTime.getTime() - b.scheduleTime.getTime());
     pending.forEach((msg, index) => {
       const due = dueOf(msg.scheduleTime);
@@ -169,9 +170,17 @@ async function listScheduled(m) {
       let content = preview.text || preview.caption || Lang.MEDIA_MESSAGE;
       if (content.length > 30) content = content.substring(0, 30) + "...";
       response += Lang.LIST_ITEM.format(index + 1, msg.id, msg.jid, formatTime(due), fromNow(due), content);
+      rows.push([msg.id, msg.jid, formatTime(due), fromNow(due), content]);
     });
-    response += Lang.LIST_FOOTER.format(helpPrefix());
-    await m.sendReply(response);
+    const footer = Lang.LIST_FOOTER.format(helpPrefix());
+    response += footer;
+    await m.sendTable({
+      title: Lang.LIST_HEADER.trim(),
+      headers: ["ID", Lang.TABLE_TO, Lang.TABLE_TIME, Lang.TABLE_IN, Lang.TABLE_CONTENT],
+      rows,
+      footer,
+      text: response,
+    });
   } catch (error) {
     console.error("List scheduled error:", error);
     await m.sendReply(Lang.LIST_FAILED);

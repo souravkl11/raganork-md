@@ -194,4 +194,26 @@ const sendList = (client, jid, opts, sendOpts) => send(client, jid, opts, null, 
 
 const sendButtons = (client, jid, opts, sendOpts) => send(client, jid, opts, opts.buttons.map(toNativeButton), sendOpts);
 
-module.exports = { enabled, cmd, clip, sendInteractive, sendLegacyList, sendList, sendButtons, LIMITS };
+async function sendTable(client, jid, { title, headers, rows, tables, footer, text, mentions }, { quoted = null } = {}) {
+  if (enabled()) {
+    try {
+      return await require("./rich-response").sendRichTable(client, jid, { title, headers, rows, tables, footer, quoted });
+    } catch (err) {
+      console.error("[ui] rich table failed, falling back to text:", err.message);
+    }
+  }
+  return client.sendMessage(jid, { text, ...(mentions?.length ? { mentions } : {}) }, quoted ? { quoted } : {});
+}
+
+async function sendCard(client, jid, { blocks, text, mentions }, { quoted = null } = {}) {
+  if (enabled()) {
+    try {
+      return await require("./rich-response").sendRichMarkdown(client, jid, { blocks, quoted });
+    } catch (err) {
+      console.error("[ui] rich card failed, falling back to text:", err.message);
+    }
+  }
+  return client.sendMessage(jid, { text, ...(mentions?.length ? { mentions } : {}) }, quoted ? { quoted } : {});
+}
+
+module.exports = { enabled, cmd, clip, sendInteractive, sendLegacyList, sendList, sendButtons, sendTable, sendCard, LIMITS };

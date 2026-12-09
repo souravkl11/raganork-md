@@ -82,6 +82,7 @@ Module(
       }
 
       let final_msg = Lang.MSGS_HEADER.format(usersWithMessages.length);
+      const tableRows = [];
 
       for (let userObj of usersWithMessages) {
         let user = userObj.jid;
@@ -102,10 +103,16 @@ Module(
           types_msg += Lang.STICKER.format(userStat.stickerMessages);
         if (userStat.otherMessages > 0)
           types_msg += Lang.OTHERS.format(userStat.otherMessages);
-        final_msg += Lang.MSGS_ITEM.format(user.split("@")[0], name, count, lastMsg, types_msg);
+        final_msg += Lang.MSGS_ITEM.format(name, count, lastMsg, types_msg);
+        tableRows.push([tableRows.length + 1, name, count, lastMsg, user.split("@")[0]]);
       }
 
-      return await message.sendReply(final_msg);
+      return await message.sendTable({
+        title: Lang.MSGS_HEADER.format(usersWithMessages.length).trim(),
+        headers: ["#", Lang.TABLE_MEMBER, Lang.TABLE_MSGS, Lang.TABLE_LAST_MSG, "ID"],
+        rows: tableRows,
+        text: final_msg,
+      });
     }
   }
 );
@@ -270,10 +277,14 @@ Module(
 
         responseMsg += Lang.KICK_HINT.format(helpPrefix(), durationStr);
 
-        return await message.client.sendMessage(message.jid, {
+        return await message.sendTable({
+          title: Lang.INACTIVE_HEADER.format(durationStr, inactiveMembers.length).trim(),
+          headers: ["#", Lang.TABLE_MEMBER, Lang.TABLE_LAST_MSG, Lang.TABLE_MSGS, "ID"],
+          rows: inactiveMembers.map((m, i) => [i + 1, m.name, m.lastMessage, m.totalMessages, m.jid.split("@")[0]]),
+          footer: (dataWarning ? Lang.DATA_WARNING.format(dataStart ? Lang.DATA_FROM.format(timeSince(dataStart)) : Lang.DATA_NONE).trim() + "\n\n" : "") + Lang.KICK_HINT.format(helpPrefix(), durationStr).trim(),
           text: responseMsg,
           mentions: inactiveMembers.map((m) => m.jid),
-        });
+        }, { quoted: null });
       }
     }
   }
@@ -346,6 +357,7 @@ Module(
         }
 
         let responseMsg = Lang.USERS_HEADER.format(topUsers.length, scopeText);
+        const rows = [];
 
         for (let i = 0; i < topUsers.length; i++) {
           const user = topUsers[i];
@@ -354,20 +366,27 @@ Module(
           const lastMessage = timeSince(user.lastMessageAt);
 
           responseMsg += Lang.USERS_ITEM.format(rank, user.jid.split("@")[0], name, user.totalMessages, isGlobal ? Lang.ACROSS_ALL : "", lastMessage);
+          rows.push([rank, name, user.totalMessages, lastMessage, user.jid.split("@")[0]]);
         }
 
+        let tip = "";
         if (isGlobal) {
-          responseMsg += Lang.TIP_CHAT.format(helpPrefix());
+          tip = Lang.TIP_CHAT.format(helpPrefix());
         } else if (message.isGroup) {
-          responseMsg += Lang.TIP_GLOBAL.format(helpPrefix());
+          tip = Lang.TIP_GLOBAL.format(helpPrefix());
         }
+        responseMsg += tip;
 
         const mentions = topUsers.map((user) => user.jid);
 
-        return await message.client.sendMessage(message.jid, {
+        return await message.sendTable({
+          title: Lang.USERS_HEADER.format(topUsers.length, scopeText).trim(),
+          headers: ["#", Lang.TABLE_MEMBER, Lang.TABLE_MSGS, Lang.TABLE_LAST_MSG, "ID"],
+          rows,
+          footer: tip.trim(),
           text: responseMsg,
-          mentions: mentions,
-        });
+          mentions,
+        }, { quoted: null });
       } catch (error) {
         console.error("Error in users command:", error);
         return await message.sendReply(

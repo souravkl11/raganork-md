@@ -289,7 +289,12 @@ Module(
       const lines = keys.map(
         (key) => `*${key}*: ${showValue(key, config[key], message)}`
       );
-      await message.sendReply(Lang.ALL_VARS.format(lines.join("\n")));
+      await message.sendTable({
+        title: Lang.ALL_VARS.format("").trim(),
+        headers: [Lang.TABLE_VARIABLE, Lang.TABLE_VALUE],
+        rows: keys.map((key) => [key, showValue(key, config[key], message)]),
+        text: Lang.ALL_VARS.format(lines.join("\n")),
+      });
     } catch (error) {
       await message.sendReply(
         Lang.ALLVAR_FAILED.format(error.message)

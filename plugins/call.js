@@ -7,7 +7,7 @@ const fs = require("fs");
 const { Module } = require("../main");
 const config = require("../config");
 const context = require("../core/context");
-const { botIds, ownerTarget } = require("../core/identity");
+const { botIds, ownerTarget, phoneLabel } = require("../core/identity");
 const { callsFor } = require("../core/calls/manager");
 const { maleVoices, femaleVoices, resolveVoice } = require("../core/calls/voices");
 const audio = require("../core/calls/audio");
@@ -54,7 +54,7 @@ function pickTarget(message, arg) {
   return message.reply_message?.jid || null;
 }
 
-const display = (target) => target.split("@")[0].split(":")[0];
+const display = async (message, target) => (await phoneLabel(message.client, target)) || Lang.UNKNOWN_NUMBER;
 
 function recordingTarget(message, summary) {
   const to = ownerTarget(message.client);
@@ -80,9 +80,8 @@ async function prepareVideo(buffer) {
   return { h264: clip.h264, pcm };
 }
 
-function aiCall({ message, bot, call, target, task, calling, sentKey }) {
+function aiCall({ message, bot, call, number, task, calling, sentKey }) {
   const sock = message.client;
-  const number = display(target);
   // the transcript never goes to others in the chat
   const { to, label } = recordingTarget(message, true);
   const here = !label;
@@ -195,25 +194,26 @@ Module(
       }
     }
 
+    const shown = await display(message, target);
     let call;
     try {
       call = await manager.call(target, { video: isVideo });
     } catch (err) {
       const reasons = {
         UNAVAILABLE: Lang.UNAVAILABLE,
-        NOT_ON_WA: Lang.NOT_ON_WA.format(display(target)),
+        NOT_ON_WA: Lang.NOT_ON_WA.format(shown),
         BAD_TARGET: p(Lang.NO_TARGET),
         NO_LID: Lang.NO_LID,
         SELF: Lang.SELF,
-        NO_DEVICES: Lang.NOT_ON_WA.format(display(target)),
+        NO_DEVICES: Lang.NOT_ON_WA.format(shown),
       };
       return await message.sendReply(reasons[err.code] || Lang.FAILED.format(err.message));
     }
-    let status = (isVideo ? Lang.CALLING_VIDEO : Lang.CALLING).format(display(target));
+    let status = (isVideo ? Lang.CALLING_VIDEO : Lang.CALLING).format(shown);
     const sending = message.sendReply(status);
     const sentKey = sending.then((sent) => sent.key);
     if (task) {
-      aiCall({ message, bot, call, target, task, calling: status, sentKey });
+      aiCall({ message, bot, call, number: shown, task, calling: status, sentKey });
       return await sentKey;
     }
     const sentAt = Date.now();
@@ -259,12 +259,12 @@ Module(
       call.once("played", () => setTimeout(() => call.hangup(), 1500));
     };
     call.once("accepted", () => {
-      status = Lang.PICKED_UP.format(display(target));
+      status = Lang.PICKED_UP.format(shown);
       show(status);
       setTimeout(startPlayback, 1000);
     });
     call.once("end", async () => {
-      const summary = Lang.ENDED.format(display(target), endSummary(call));
+      const summary = Lang.ENDED.format(shown, endSummary(call));
       const ended = `${status}\n${Lang.CALL_ENDED.format(endSummary(call))}`;
       if (Date.now() - sentAt > EDIT_WINDOW_MS || !(await show(ended))) await message.sendReply(ended);
       const { to, label } = recordingTarget(message, summary);

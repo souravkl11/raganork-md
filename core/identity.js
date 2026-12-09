@@ -125,7 +125,17 @@ function ownerTarget(sock) {
   return ids.rawLid ? ids.lid : ids.pn;
 }
 
+async function phoneLabel(sock, jid) {
+  const user = (j) => String(j).split("@")[0].split(":")[0];
+  const raw = String(jid || "");
+  if (!raw.includes("@")) return /^\d{7,15}$/.test(raw) ? `+${raw}` : null;
+  if (!raw.endsWith("@lid")) return `+${user(raw)}`;
+  const pn = await sock.signalRepository?.lidMapping?.getPNForLID(raw).catch(() => null);
+  return pn ? `+${user(pn)}` : null;
+}
+
 module.exports = {
+  phoneLabel,
   getSudoMap,
   getSudoList,
   isSudo,

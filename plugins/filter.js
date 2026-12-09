@@ -131,6 +131,7 @@ async function listFilters(message, scopeArg) {
     }
 
     let msg = Lang.LIST_HEADER;
+    const rows = [];
 
     filters.forEach((f, index) => {
       const scopeEmoji =
@@ -155,9 +156,20 @@ async function listFilters(message, scopeArg) {
         f.scope,
         f.enabled ? "" : Lang.LIST_DISABLED
       );
+      rows.push([
+        index + 1,
+        f.trigger + optionsStr,
+        f.response.substring(0, 50) + (f.response.length > 50 ? "..." : ""),
+        f.scope + (f.enabled ? "" : Lang.LIST_DISABLED),
+      ]);
     });
 
-    await message.sendReply(msg);
+    await message.sendTable({
+      title: Lang.LIST_HEADER.trim(),
+      headers: ["#", Lang.TABLE_TRIGGER, Lang.TABLE_RESPONSE, Lang.TABLE_SCOPE],
+      rows,
+      text: msg,
+    });
   } catch (error) {
     console.error("Filter listing error:", error);
     await message.sendReply(Lang.LIST_FAILED);
