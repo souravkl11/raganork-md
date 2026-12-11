@@ -33,6 +33,8 @@ const entries = {
     env: (raw) => (raw ? raw.split(",") : []),
   },
   GROUP_ACCESS: { type: "string", default: "", command: "enablegroup" },
+  EPHEMERAL_HOURS: { type: "string", default: "", command: "disappear" },
+  EPHEMERAL_CHATS: { type: "string", default: "", command: "disappear" },
   ALIASES: { type: "string", default: "" },
   ANTI_BOT: { type: "string", default: "" },
   ANTISPAM_COUNT: { type: "string", default: "6/10" },

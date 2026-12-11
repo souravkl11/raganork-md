@@ -27,6 +27,7 @@ const { Module } = require("../main");
 const { filter, groupAdminGuard, hostOnly } = require("./utils");
 const config = require("../config");
 const groupAccess = require("../core/pipeline/group-access");
+const disappearing = require("../core/disappearing");
 const catalog = require("../core/config/catalog");
 const ui = require("../core/ui");
 const fs = require("fs");
@@ -869,6 +870,54 @@ for (const [name, on] of [["enablegroup", true], ["disablegroup", false]]) {
     }
   );
 }
+
+Module(
+  {
+    pattern: "disappear(?:\\s+(.*))?$",
+    fromMe: true,
+    use: "settings",
+    desc: Lang.DISAPPEAR_DESC,
+  },
+  async (message, match) => {
+    const p = helpPrefix();
+    const [, scope = "", value = ""] = (match[1] || "").trim().match(/^(\S*)\s*(.*)$/);
+    const where = scope.toLowerCase();
+    const chats = disappearing.parseChats(config.EPHEMERAL_CHATS);
+    const here = chats.get(message.jid);
+    const show = (hours) => (hours ? Lang.DISAPPEAR_HOURS.format(hours) : Lang.DISAPPEAR_OFF);
+
+    if (!where || where === "status") {
+      const text = Lang.DISAPPEAR_STATUS.format(
+        show(disappearing.globalHours()),
+        here === undefined ? Lang.DISAPPEAR_NO_OVERRIDE : show(here),
+        chats.size
+      );
+      return message.sendReply((text + "\n\n" + Lang.DISAPPEAR_USAGE).replaceAll("{p}", p));
+    }
+
+    if (where === "all") {
+      const hours = disappearing.parseHours(value);
+      if (hours === null) return message.sendReply(Lang.DISAPPEAR_INVALID.replaceAll("{p}", p));
+      await setVar("EPHEMERAL_HOURS", hours ? String(hours) : "");
+      return message.sendReply(hours ? Lang.DISAPPEAR_ALL_SET.format(hours) : Lang.DISAPPEAR_ALL_OFF);
+    }
+
+    if (where === "here") {
+      if (value.trim().toLowerCase() === "reset") {
+        chats.delete(message.jid);
+        await setVar("EPHEMERAL_CHATS", disappearing.formatChats(chats));
+        return message.sendReply(Lang.DISAPPEAR_RESET);
+      }
+      const hours = disappearing.parseHours(value);
+      if (hours === null) return message.sendReply(Lang.DISAPPEAR_INVALID.replaceAll("{p}", p));
+      chats.set(message.jid, hours);
+      await setVar("EPHEMERAL_CHATS", disappearing.formatChats(chats));
+      return message.sendReply(hours ? Lang.DISAPPEAR_HERE_SET.format(hours) : Lang.DISAPPEAR_HERE_OFF);
+    }
+
+    return message.sendReply(Lang.DISAPPEAR_USAGE.replaceAll("{p}", p));
+  }
+);
 
 Module(
   {
