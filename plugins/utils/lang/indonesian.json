@@ -695,6 +695,7 @@
       "TYPE": "*Tipe:* `{}`\n",
       "CAPTION": "*Keterangan:* _{}_\n",
       "MEDIA_URL": "*URL Media:* `{}`\n",
+      "STICKER_AUDIO": "STIKER + AUDIO",
       "SET_ON": "*Diatur pada:* _{}_",
       "UPLOAD_FAILED": "Gagal mengunggah media! Silakan coba lagi.",
       "TOO_LARGE": "_File itu terlalu besar. Media balasan mention maksimal {} MB._",
@@ -705,7 +706,7 @@
       "SET_ERROR": "Terjadi kesalahan saat mengatur balasan mention! Silakan coba lagi.",
       "SET_TEXT": "Balasan mention berhasil diatur!\n\n*Isi:* _{}_",
       "NEED_INPUT": "Silakan berikan input untuk perintah set!\n\n*Cara pakai:*\n• Balas pesan apa pun dan ketik `{p}mention set`\n• Atau gunakan `{p}mention set <teks>` untuk pesan teks",
-      "HELP": "*Bantuan Balasan Mention Otomatis*\n\n*Apa itu?*\nKetika seseorang men-mention bot atau pengguna sudo, bot otomatis mengirim pesan balasan yang tersimpan.\n\n*Perintah:* _(Hanya owner)_\n• `{p}mention set` - Balas pesan apa pun untuk menjadikannya balasan mention\n• `{p}mention set <teks>` - Atur teks sebagai balasan mention\n• `{p}mention get` - Lihat balasan mention saat ini\n• `{p}mention del` - Hapus balasan mention\n\n*Tipe yang Didukung:*\n• Pesan teks\n• Gambar _(dengan keterangan)_\n• Video _(dengan keterangan)_\n• File audio\n• Stiker\n• Dokumen\n\n*Cara kerja:*\n1. Atur balasan mention menggunakan perintah di atas\n2. Ketika seseorang men-mention @bot atau @sudo dalam pesan\n3. Bot otomatis mengirim balasan yang tersimpan\n\n*Contoh:*\n• Balas gambar dan ketik `{p}mention set`\n• `{p}mention set Halo! Saya bot`\n• `{p}mention get` - untuk melihat balasan saat ini\n• `{p}mention del` - untuk menghapus balasan\n\n_Catatan: File media diunggah ke penyimpanan cloud agar lebih andal._",
+      "HELP": "*Bantuan Balasan Mention Otomatis*\n\n*Apa itu?*\nKetika seseorang men-mention bot atau pengguna sudo, bot otomatis mengirim pesan balasan yang tersimpan.\n\n*Perintah:* _(Hanya owner)_\n• `{p}mention set` - Balas pesan apa pun untuk menjadikannya balasan mention\n• `{p}mention set <teks>` - Atur teks sebagai balasan mention\n• `{p}mention get` - Lihat balasan mention saat ini\n• `{p}mention del` - Hapus balasan mention\n\n*Tipe yang Didukung:*\n• Pesan teks\n• Gambar _(dengan keterangan)_\n• Video _(dengan keterangan)_\n• File audio\n• Stiker _(beserta audionya)_\n• Dokumen\n\n*Cara kerja:*\n1. Atur balasan mention menggunakan perintah di atas\n2. Ketika seseorang men-mention @bot atau @sudo dalam pesan\n3. Bot otomatis mengirim balasan yang tersimpan\n\n*Contoh:*\n• Balas gambar dan ketik `{p}mention set`\n• `{p}mention set Halo! Saya bot`\n• `{p}mention get` - untuk melihat balasan saat ini\n• `{p}mention del` - untuk menghapus balasan",
       "UNKNOWN": "Subperintah tidak dikenal: `{}`\n\n*Perintah tersedia:*\n• `{p}mention set` - Atur balasan mention\n• `{p}mention get` - Lihat balasan mention saat ini\n• `{p}mention del` - Hapus balasan mention\n• `{p}mention help` - Tampilkan bantuan"
     },
     "autodl": {

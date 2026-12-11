@@ -695,6 +695,7 @@
       "TYPE": "*类型：* `{}`\n",
       "CAPTION": "*说明文字：* _{}_\n",
       "MEDIA_URL": "*媒体链接：* `{}`\n",
+      "STICKER_AUDIO": "贴纸 + 音频",
       "SET_ON": "*设置时间：* _{}_",
       "UPLOAD_FAILED": "上传媒体失败！请重试。",
       "TOO_LARGE": "_文件太大。提及回复的媒体最大为 {} MB。_",
@@ -705,7 +706,7 @@
       "SET_ERROR": "设置提及回复时出错！请重试。",
       "SET_TEXT": "提及回复设置成功！\n\n*内容：* _{}_",
       "NEED_INPUT": "请为设置命令提供输入内容！\n\n*用法：*\n• 回复任意消息并输入 `{p}mention set`\n• 或使用 `{p}mention set <text>` 设置文本消息",
-      "HELP": "*自动提及回复帮助*\n\n*这是什么？*\n当有人提及机器人或 sudo 用户时，机器人会自动发送已保存的回复消息。\n\n*命令：* _（仅限机器人主人）_\n• `{p}mention set` - 回复任意消息以将其设为提及回复\n• `{p}mention set <text>` - 将文本设为提及回复\n• `{p}mention get` - 查看当前提及回复\n• `{p}mention del` - 删除提及回复\n\n*支持的类型：*\n• 文本消息\n• 图片 _（可带说明文字）_\n• 视频 _（可带说明文字）_\n• 音频文件\n• 贴纸\n• 文档\n\n*工作原理：*\n1. 使用上述命令设置提及回复\n2. 当有人在消息中提及 @bot 或 @sudo 时\n3. 机器人自动发送已保存的回复\n\n*示例：*\n• 回复一张图片并输入 `{p}mention set`\n• `{p}mention set 你好！我是机器人`\n• `{p}mention get` - 查看当前回复\n• `{p}mention del` - 删除回复\n\n_注意：媒体文件会上传到云存储以确保可靠性。_",
+      "HELP": "*自动提及回复帮助*\n\n*这是什么？*\n当有人提及机器人或 sudo 用户时，机器人会自动发送已保存的回复消息。\n\n*命令：* _（仅限机器人主人）_\n• `{p}mention set` - 回复任意消息以将其设为提及回复\n• `{p}mention set <text>` - 将文本设为提及回复\n• `{p}mention get` - 查看当前提及回复\n• `{p}mention del` - 删除提及回复\n\n*支持的类型：*\n• 文本消息\n• 图片 _（可带说明文字）_\n• 视频 _（可带说明文字）_\n• 音频文件\n• 贴纸 _（包括贴纸音频）_\n• 文档\n\n*工作原理：*\n1. 使用上述命令设置提及回复\n2. 当有人在消息中提及 @bot 或 @sudo 时\n3. 机器人自动发送已保存的回复\n\n*示例：*\n• 回复一张图片并输入 `{p}mention set`\n• `{p}mention set 你好！我是机器人`\n• `{p}mention get` - 查看当前回复\n• `{p}mention del` - 删除回复",
       "UNKNOWN": "未知子命令：`{}`\n\n*可用命令：*\n• `{p}mention set` - 设置提及回复\n• `{p}mention get` - 查看当前提及回复\n• `{p}mention del` - 删除提及回复\n• `{p}mention help` - 显示帮助"
     },
     "autodl": {

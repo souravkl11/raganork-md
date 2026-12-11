@@ -695,6 +695,7 @@
       "TYPE": "*Tipo:* `{}`\n",
       "CAPTION": "*Pie de foto:* _{}_\n",
       "MEDIA_URL": "*URL del archivo:* `{}`\n",
+      "STICKER_AUDIO": "STICKER + AUDIO",
       "SET_ON": "*Establecida el:* _{}_",
       "UPLOAD_FAILED": "¡No se pudo subir el archivo! Inténtalo de nuevo.",
       "TOO_LARGE": "_Ese archivo es demasiado grande. El medio de la respuesta a menciones puede ser de hasta {} MB._",
@@ -705,7 +706,7 @@
       "SET_ERROR": "¡Error al establecer la respuesta de mención! Inténtalo de nuevo.",
       "SET_TEXT": "¡Respuesta de mención establecida correctamente!\n\n*Contenido:* _{}_",
       "NEED_INPUT": "¡Indica el contenido para el comando set!\n\n*Uso:*\n• Responde a cualquier mensaje y escribe `{p}mention set`\n• O usa `{p}mention set <texto>` para un mensaje de texto",
-      "HELP": "*Ayuda de respuesta automática a menciones*\n\n*¿Qué es?*\nCuando alguien menciona al bot o a los usuarios sudo, el bot envía automáticamente un mensaje de respuesta guardado.\n\n*Comandos:* _(Solo el dueño)_\n• `{p}mention set` - Responde a cualquier mensaje para usarlo como respuesta de mención\n• `{p}mention set <texto>` - Establece un texto como respuesta de mención\n• `{p}mention get` - Ver la respuesta de mención actual\n• `{p}mention del` - Borrar la respuesta de mención\n\n*Tipos compatibles:*\n• Mensajes de texto\n• Imágenes _(con pie de foto)_\n• Videos _(con pie de foto)_\n• Archivos de audio\n• Stickers\n• Documentos\n\n*Cómo funciona:*\n1. Establece una respuesta de mención con los comandos de arriba\n2. Cuando alguien mencione @bot o @sudo en un mensaje\n3. El bot enviará automáticamente la respuesta guardada\n\n*Ejemplos:*\n• Responde a una imagen y escribe `{p}mention set`\n• `{p}mention set ¡Hola! Soy un bot`\n• `{p}mention get` - para ver la respuesta actual\n• `{p}mention del` - para borrar la respuesta\n\n_Nota: Los archivos multimedia se suben a la nube para mayor confiabilidad._",
+      "HELP": "*Ayuda de respuesta automática a menciones*\n\n*¿Qué es?*\nCuando alguien menciona al bot o a los usuarios sudo, el bot envía automáticamente un mensaje de respuesta guardado.\n\n*Comandos:* _(Solo el dueño)_\n• `{p}mention set` - Responde a cualquier mensaje para usarlo como respuesta de mención\n• `{p}mention set <texto>` - Establece un texto como respuesta de mención\n• `{p}mention get` - Ver la respuesta de mención actual\n• `{p}mention del` - Borrar la respuesta de mención\n\n*Tipos compatibles:*\n• Mensajes de texto\n• Imágenes _(con pie de foto)_\n• Videos _(con pie de foto)_\n• Archivos de audio\n• Stickers _(con su audio)_\n• Documentos\n\n*Cómo funciona:*\n1. Establece una respuesta de mención con los comandos de arriba\n2. Cuando alguien mencione @bot o @sudo en un mensaje\n3. El bot enviará automáticamente la respuesta guardada\n\n*Ejemplos:*\n• Responde a una imagen y escribe `{p}mention set`\n• `{p}mention set ¡Hola! Soy un bot`\n• `{p}mention get` - para ver la respuesta actual\n• `{p}mention del` - para borrar la respuesta",
       "UNKNOWN": "Subcomando desconocido: `{}`\n\n*Comandos disponibles:*\n• `{p}mention set` - Establecer respuesta de mención\n• `{p}mention get` - Ver la respuesta de mención actual\n• `{p}mention del` - Borrar la respuesta de mención\n• `{p}mention help` - Mostrar ayuda"
     },
     "autodl": {

@@ -9,6 +9,8 @@ require("./string-format");
 const { commands } = require("./plugins/registry");
 const { loadAll } = require("./plugins/loader");
 const { handle } = require("./pipeline");
+const { normalize } = require("./pipeline/normalize");
+const { dispatch } = require("./pipeline/dispatcher");
 const { ownerTarget } = require("./identity");
 
 const ready = loadAll();
@@ -19,6 +21,13 @@ ready.catch((error) => {
 const handler = async (message, client) => {
   await ready;
   await handle(message, client);
+};
+
+// offline catch-up skips the middleware and only reaches plugins marked `offline`
+const handleOffline = async (message, client) => {
+  await ready;
+  const env = normalize({ messages: [message] }, client);
+  if (env) dispatch({ ...env, offline: true });
 };
 
 const groupUpdate = async (client, update) => {
@@ -91,4 +100,4 @@ const startEvent = async (client) => {
   );
 };
 
-module.exports = { handler, groupUpdate, startEvent, ready };
+module.exports = { handleOffline, handler, groupUpdate, startEvent, ready };

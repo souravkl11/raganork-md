@@ -4,9 +4,10 @@
 // License with additional terms. See the LICENSE and NOTICE files.
 
 const config = require("../../../config");
-const { getFullMessage, getGroupName } = require("../../store");
-const { ownerTarget } = require("../../identity");
+const { getFullMessage, getGroupName, getNearestMessage } = require("../../store");
+const { ownerTarget, senderOf } = require("../../identity");
 const { forwardMessage } = require("./forward");
+const { paced } = require("../../send-pacer");
 const { isOwnStatus } = require("../../pipeline/middleware/receipts");
 
 const STATUS_JID = "status@broadcast";
@@ -81,12 +82,10 @@ async function handleAntiDelete(bot, update) {
     } else if (!sameChat && isGroup) {
       chatLabel = (await getGroupName(bot.sock, remoteJid)) || chatLabel;
     } else if (!sameChat && recovered.pushName) {
-      chatLabel = `${recovered.pushName} (${chatLabel})`;
+      chatLabel = recovered.pushName;
     }
 
-    const senderLabel = recovered.pushName
-      ? `${recovered.pushName} (${participantJid.split("@")[0]})`
-      : participantJid.split("@")[0];
+    const senderLabel = recovered.pushName || participantJid.split("@")[0];
     const header = [
       "Anti-delete 🛡️",
       ...(sameChat ? [] : [`Chat: ${chatLabel}`]),
@@ -99,22 +98,43 @@ async function handleAntiDelete(bot, update) {
           ]
         : []),
     ].join("\n");
+    // the anchor is looked up when its turn comes, so the rest of a bulk delete is known and skipped
+    await paced(async () => {
+      let anchor = { id: recovered.key.id, participant: participantJid };
+      // the stored copy's chat is in the same jid form (lid/pn) as its neighbours; the revoke's can differ in DMs
+      const chatKey = recovered.key.remoteJid || remoteJid;
+      const nearest = isStatus
+        ? null
+        : await getNearestMessage(chatKey, Number(recovered.messageTimestamp) * 1000, [
+            id,
+            ...(bot.revokedIds?.keys() || []),
+          ]);
+      if (!nearest && !isStatus && config.DEBUG) {
+        console.log(`anti-delete: no stored neighbour in ${chatKey} (revoke chat ${remoteJid}), quoting the deleted message`);
+      }
+      if (nearest?.key?.id) {
+        anchor = {
+          id: nearest.key.id,
+          participant: senderOf(nearest, bot.sock) || nearest.key.participant || nearest.key.remoteJid,
+        };
+      }
 
-    try {
-      await forwardMessage(bot.sock, targetJid, recovered, {
-        contextInfo: {
-          quotedMessage: { conversation: header },
-          stanzaId: recovered.key.id,
-          participant: participantJid,
-          remoteJid: recovered.key.remoteJid,
-        },
-      });
-    } catch (error) {
-      await bot.sock.sendMessage(targetJid, {
-        text: `_Anti-delete 🛡️: a message was deleted but could not be recovered_\n\n${header}\n_Reason: ${error.message}_`,
-      });
-      throw error;
-    }
+      try {
+        await forwardMessage(bot.sock, targetJid, recovered, {
+          contextInfo: {
+            quotedMessage: { conversation: header },
+            stanzaId: anchor.id,
+            participant: anchor.participant,
+            remoteJid: recovered.key.remoteJid,
+          },
+        });
+      } catch (error) {
+        await bot.sock.sendMessage(targetJid, {
+          text: `_Anti-delete 🛡️: a message was deleted but could not be recovered_\n\n${header}\n_Reason: ${error.message}_`,
+        });
+        throw error;
+      }
+    });
   } catch (error) {
     recentlyRecovered.delete(dedupeKey);
     throw error;

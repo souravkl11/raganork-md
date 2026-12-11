@@ -9,6 +9,8 @@ const { isSudo } = require("../core/sudo");
 const { botIds } = require("../core/identity");
 const { saveMedia, loadMedia, deleteMedia, MAX_MEDIA_BYTES } = require("../core/db/models/media");
 const { cooldown, accountKey } = require("./utils");
+const { findStickerAudio } = require("../core/session/features/new-media");
+const { loadBaileys } = require("../core/helpers");
 
 const fs = require("fs");
 const path = require("path");
@@ -37,6 +39,7 @@ function getMentionReply() {
 async function setMentionReply(data) {
   try {
     if (!data.media) await deleteMedia("mention");
+    if (!data.audio) await deleteMedia("mention-audio");
     return await setVar("MENTION_REPLY", JSON.stringify(data));
   } catch (error) {
     console.error("Error setting mention reply:", error);
@@ -47,6 +50,7 @@ async function setMentionReply(data) {
 async function deleteMentionReply() {
   try {
     await deleteMedia("mention");
+    await deleteMedia("mention-audio");
     return await setVar("MENTION_REPLY", "");
   } catch (error) {
     console.error("Error deleting mention reply:", error);
@@ -54,8 +58,61 @@ async function deleteMentionReply() {
   }
 }
 
-function isSudoUser(jid) {
-  return isSudo(jid);
+const typeLabel = (data) => (data.audio ? Lang.STICKER_AUDIO : data.type.toUpperCase());
+
+function mentionedJids(content) {
+  const inner = content?.documentWithCaptionMessage?.message || content;
+  return Object.values(inner || {}).flatMap((part) => part?.contextInfo?.mentionedJid || []);
+}
+
+async function stickerAudioBytes(reply) {
+  const found = await findStickerAudio(reply);
+  if (!found) return null;
+  const { downloadMediaMessage } = await loadBaileys();
+  const { key, audioMessage } = found;
+  try {
+    return await downloadMediaMessage({ key, message: { audioMessage } }, "buffer", {});
+  } catch (error) {
+    console.error("Error downloading sticker audio:", error);
+    return null;
+  }
+}
+
+async function sendSavedReply(message, data) {
+  let source = data.url ? { url: data.url } : null;
+  let mimetype;
+  if (data.media) {
+    const stored = await loadMedia(data.media);
+    if (stored) {
+      source = stored.data;
+      mimetype = stored.mimetype || undefined;
+    }
+  }
+  const content = data.type === "text" ? data.content : source;
+  if (!content) return;
+
+  const options = {};
+  switch (data.type) {
+    case "image":
+      options.caption = data.caption || "";
+      break;
+    case "video":
+      options.caption = data.caption || "";
+      if (data.gif) options.gifPlayback = true;
+      break;
+    case "audio":
+      options.ptt = true;
+      break;
+    case "sticker": {
+      const audio = data.audio && (await loadMedia(data.audio));
+      if (audio) Object.assign(options, { audio: audio.data, emojis: data.emojis });
+      break;
+    }
+    case "document":
+      Object.assign(options, { caption: data.caption || "", fileName: data.fileName, mimetype });
+      break;
+  }
+  await message.sendReply(content, data.type, options);
 }
 
 Module(
@@ -66,9 +123,8 @@ Module(
     usage: Lang.USAGE,
   },
   async (message, match) => {
-    const args = match[1]?.trim().split(" ");
-    const subcommand = args?.[0]?.toLowerCase();
-    const input = args?.slice(1).join(" ");
+    const [, word, input] = (match[1] || "").trim().match(/^(\S*)\s*([\s\S]*)$/);
+    const subcommand = word.toLowerCase();
     const p = helpPrefix();
 
     if (!subcommand) {
@@ -97,7 +153,7 @@ Module(
         }
 
         let responseText = Lang.CURRENT;
-        responseText += Lang.TYPE.format(mentionData.type.toUpperCase());
+        responseText += Lang.TYPE.format(typeLabel(mentionData));
         if (mentionData.caption) {
           responseText += Lang.CAPTION.format(mentionData.caption);
         }
@@ -106,7 +162,8 @@ Module(
         }
         responseText += Lang.SET_ON.format(new Date(mentionData.timestamp).toLocaleString());
 
-        return await message.sendReply(responseText);
+        await message.sendReply(responseText);
+        return await sendSavedReply(message, mentionData);
 
       case "set":
         if (message.reply_message) {
@@ -140,12 +197,20 @@ Module(
               } finally {
                 fs.rmSync(downloadedFilePath, { force: true });
               }
-              if (data.length > MAX_MEDIA_BYTES) {
+              const audio = mediaType === "sticker" && (await stickerAudioBytes(replyMsg));
+              if (data.length > MAX_MEDIA_BYTES || audio?.length > MAX_MEDIA_BYTES) {
                 return await message.sendReply(
                   Lang.TOO_LARGE.format(Math.round(MAX_MEDIA_BYTES / 1024 / 1024))
                 );
               }
               await saveMedia("mention", data, replyMsg.mimetype || null);
+              if (audio) {
+                await saveMedia("mention-audio", audio, "audio/ogg");
+                mentionData.audio = "mention-audio";
+                mentionData.emojis = replyMsg.data.message?.stickerMessage?.emojis;
+              }
+              if (mediaType === "document") mentionData.fileName = replyMsg.fileName;
+              if (replyMsg.data.message?.videoMessage?.gifPlayback) mentionData.gif = true;
               mentionData.type = mediaType;
               mentionData.media = "mention";
               mentionData.caption = replyMsg.caption || "";
@@ -162,7 +227,7 @@ Module(
             if (success) {
               return await message.sendReply(
                 Lang.SET_MEDIA.format(
-                  mentionData.type.toUpperCase(),
+                  typeLabel(mentionData),
                   mentionData.content || mentionData.caption || Lang.MEDIA_FILE
                 )
               );
@@ -221,20 +286,15 @@ Module(
   async (message) => {
     try {
       if (message.fromMe || message.fromBot) return;
-      if (
-        !message.mention ||
-        !Array.isArray(message.mention) ||
-        message.mention.length === 0
-      ) {
-        return;
-      }
+      const mentions = mentionedJids(message.data.message);
+      if (!mentions.length) return;
 
       const { lidNumber, pnNumber } = botIds(message.client);
       const botNumbers = [lidNumber, pnNumber].filter(Boolean);
 
       let isMentioned = false;
 
-      for (const mentionedJid of message.mention) {
+      for (const mentionedJid of mentions) {
         const mentionedNumericId = mentionedJid?.split("@")[0]?.split(":")[0];
 
         if (mentionedNumericId && botNumbers.includes(mentionedNumericId)) {
@@ -242,7 +302,7 @@ Module(
           break;
         }
 
-        if (isSudoUser(mentionedJid)) {
+        if (isSudo(mentionedJid)) {
           isMentioned = true;
           break;
         }
@@ -259,58 +319,7 @@ Module(
 
       if (!cooldown(accountKey("mention", message.jid), 30 * 1000)) return;
 
-      let source = mentionData.url ? { url: mentionData.url } : null;
-      if (mentionData.media) {
-        const stored = await loadMedia(mentionData.media);
-        if (stored) source = stored.data;
-      }
-
-      switch (mentionData.type) {
-        case "text":
-          if (mentionData.content) {
-            await message.sendReply(mentionData.content);
-          }
-          break;
-
-        case "image":
-          if (source) {
-            await message.sendReply(source, "image", {
-              caption: mentionData.caption || "",
-            });
-          }
-          break;
-
-        case "video":
-          if (source) {
-            await message.sendReply(source, "video", {
-              caption: mentionData.caption || "",
-            });
-          }
-          break;
-
-        case "audio":
-          if (source) {
-            await message.sendReply(source, "audio", {
-              ptt: true,
-              mimetype: "audio/mpeg",
-            });
-          }
-          break;
-
-        case "sticker":
-          if (source) {
-            await message.sendReply(source, "sticker");
-          }
-          break;
-
-        case "document":
-          if (source) {
-            await message.sendReply(source, "document", {
-              caption: mentionData.caption || "",
-            });
-          }
-          break;
-      }
+      await sendSavedReply(message, mentionData);
     } catch (error) {
       console.error("Error in auto mention reply:", error);
     }

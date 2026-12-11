@@ -700,6 +700,7 @@
       "TYPE": "*Tür:* `{}`\n",
       "CAPTION": "*Açıklama:* _{}_\n",
       "MEDIA_URL": "*Medya URL'si:* `{}`\n",
+      "STICKER_AUDIO": "ÇIKARTMA + SES",
       "SET_ON": "*Ayarlanma tarihi:* _{}_",
       "UPLOAD_FAILED": "Medya yüklenemedi! Lütfen tekrar deneyin.",
       "TOO_LARGE": "_Bu dosya çok büyük. Bahsetme yanıtı medyası en fazla {} MB olabilir._",
@@ -710,7 +711,7 @@
       "SET_ERROR": "Bahsetme yanıtı ayarlanırken hata oluştu! Lütfen tekrar deneyin.",
       "SET_TEXT": "Bahsetme yanıtı başarıyla ayarlandı!\n\n*İçerik:* _{}_",
       "NEED_INPUT": "Set komutu için bir giriş sağlayın!\n\n*Kullanım:*\n• Herhangi bir mesajı yanıtlayın ve `{p}mention set` yazın\n• Veya metin mesajı için `{p}mention set <metin>` kullanın",
-      "HELP": "*Otomatik Bahsetme Yanıtı Yardımı*\n\n*Nedir?*\nBirisi botu veya sudo kullanıcılarını etiketlediğinde, bot kaydedilmiş yanıt mesajını otomatik olarak gönderir.\n\n*Komutlar:* _(Yalnızca sahip)_\n• `{p}mention set` - Herhangi bir mesajı bahsetme yanıtı olarak ayarlamak için yanıtlayın\n• `{p}mention set <metin>` - Metni bahsetme yanıtı olarak ayarla\n• `{p}mention get` - Mevcut bahsetme yanıtını görüntüle\n• `{p}mention del` - Bahsetme yanıtını sil\n\n*Desteklenen Türler:*\n• Metin mesajları\n• Resimler _(açıklamalarıyla)_\n• Videolar _(açıklamalarıyla)_\n• Ses dosyaları\n• Çıkartmalar\n• Belgeler\n\n*Nasıl çalışır:*\n1. Yukarıdaki komutlarla bir bahsetme yanıtı ayarlayın\n2. Biri bir mesajda @bot veya @sudo etiketlediğinde\n3. Bot kaydedilmiş yanıtı otomatik olarak gönderir\n\n*Örnekler:*\n• Bir resmi yanıtlayıp `{p}mention set` yazın\n• `{p}mention set Merhaba! Ben bir botum`\n• `{p}mention get` - mevcut yanıtı görmek için\n• `{p}mention del` - yanıtı kaldırmak için\n\n_Not: Medya dosyaları güvenilirlik için bulut depolamaya yüklenir._",
+      "HELP": "*Otomatik Bahsetme Yanıtı Yardımı*\n\n*Nedir?*\nBirisi botu veya sudo kullanıcılarını etiketlediğinde, bot kaydedilmiş yanıt mesajını otomatik olarak gönderir.\n\n*Komutlar:* _(Yalnızca sahip)_\n• `{p}mention set` - Herhangi bir mesajı bahsetme yanıtı olarak ayarlamak için yanıtlayın\n• `{p}mention set <metin>` - Metni bahsetme yanıtı olarak ayarla\n• `{p}mention get` - Mevcut bahsetme yanıtını görüntüle\n• `{p}mention del` - Bahsetme yanıtını sil\n\n*Desteklenen Türler:*\n• Metin mesajları\n• Resimler _(açıklamalarıyla)_\n• Videolar _(açıklamalarıyla)_\n• Ses dosyaları\n• Çıkartmalar _(sesleriyle)_\n• Belgeler\n\n*Nasıl çalışır:*\n1. Yukarıdaki komutlarla bir bahsetme yanıtı ayarlayın\n2. Biri bir mesajda @bot veya @sudo etiketlediğinde\n3. Bot kaydedilmiş yanıtı otomatik olarak gönderir\n\n*Örnekler:*\n• Bir resmi yanıtlayıp `{p}mention set` yazın\n• `{p}mention set Merhaba! Ben bir botum`\n• `{p}mention get` - mevcut yanıtı görmek için\n• `{p}mention del` - yanıtı kaldırmak için",
       "UNKNOWN": "Bilinmeyen alt komut: `{}`\n\n*Kullanılabilir komutlar:*\n• `{p}mention set` - Bahsetme yanıtını ayarla\n• `{p}mention get` - Mevcut bahsetme yanıtını görüntüle\n• `{p}mention del` - Bahsetme yanıtını sil\n• `{p}mention help` - Yardımı göster"
     },
     "autodl": {

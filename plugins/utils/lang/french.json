@@ -695,6 +695,7 @@
       "TYPE": "*Type :* `{}`\n",
       "CAPTION": "*Légende :* _{}_\n",
       "MEDIA_URL": "*URL du média :* `{}`\n",
+      "STICKER_AUDIO": "STICKER + AUDIO",
       "SET_ON": "*Définie le :* _{}_",
       "UPLOAD_FAILED": "Impossible d’envoyer le média ! Réessaie.",
       "TOO_LARGE": "_Ce fichier est trop volumineux. Les médias des réponses aux mentions sont limités à {} Mo._",
@@ -705,7 +706,7 @@
       "SET_ERROR": "Une erreur est survenue lors de la configuration de la réponse aux mentions. Réessaie.",
       "SET_TEXT": "Réponse aux mentions définie !\n\n*Contenu :* _{}_",
       "NEED_INPUT": "Indique un message pour la commande set !\n\n*Utilisation :*\n• Réponds à un message et saisis `{p}mention set`\n• Utilise `{p}mention set <text>` pour une réponse textuelle",
-      "HELP": "*Aide sur les réponses automatiques aux mentions*\n\n*À quoi ça sert ?*\nLorsqu’une personne mentionne le bot ou des utilisateurs sudo, le bot envoie automatiquement la réponse enregistrée.\n\n*Commandes :* _(Réservées au propriétaire)_\n• `{p}mention set` - Réponds à un message pour le définir comme réponse aux mentions\n• `{p}mention set <text>` - Définit une réponse textuelle aux mentions\n• `{p}mention get` - Affiche la réponse actuelle\n• `{p}mention del` - Supprime la réponse\n\n*Types pris en charge :*\n• Messages texte\n• Images _(avec légende)_\n• Vidéos _(avec légende)_\n• Fichiers audio\n• Stickers\n• Documents\n\n*Fonctionnement :*\n1. Définis une réponse aux mentions avec les commandes ci-dessus\n2. Une personne mentionne @bot ou @sudo dans un message\n3. Le bot envoie automatiquement la réponse enregistrée\n\n*Exemples :*\n• Réponds à une image et saisis `{p}mention set`\n• `{p}mention set Hello! I'm a bot`\n• `{p}mention get` - affiche la réponse actuelle\n• `{p}mention del` - supprime la réponse\n\n_Remarque : les fichiers multimédias sont hébergés en ligne pour rester disponibles._",
+      "HELP": "*Aide sur les réponses automatiques aux mentions*\n\n*À quoi ça sert ?*\nLorsqu’une personne mentionne le bot ou des utilisateurs sudo, le bot envoie automatiquement la réponse enregistrée.\n\n*Commandes :* _(Réservées au propriétaire)_\n• `{p}mention set` - Réponds à un message pour le définir comme réponse aux mentions\n• `{p}mention set <text>` - Définit une réponse textuelle aux mentions\n• `{p}mention get` - Affiche la réponse actuelle\n• `{p}mention del` - Supprime la réponse\n\n*Types pris en charge :*\n• Messages texte\n• Images _(avec légende)_\n• Vidéos _(avec légende)_\n• Fichiers audio\n• Stickers _(avec leur son)_\n• Documents\n\n*Fonctionnement :*\n1. Définis une réponse aux mentions avec les commandes ci-dessus\n2. Une personne mentionne @bot ou @sudo dans un message\n3. Le bot envoie automatiquement la réponse enregistrée\n\n*Exemples :*\n• Réponds à une image et saisis `{p}mention set`\n• `{p}mention set Hello! I'm a bot`\n• `{p}mention get` - affiche la réponse actuelle\n• `{p}mention del` - supprime la réponse",
       "UNKNOWN": "Sous-commande inconnue : `{}`\n\n*Commandes disponibles :*\n• `{p}mention set` - Définit la réponse aux mentions\n• `{p}mention get` - Affiche la réponse actuelle\n• `{p}mention del` - Supprime la réponse\n• `{p}mention help` - Affiche l’aide"
     },
     "autodl": {

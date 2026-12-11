@@ -123,6 +123,7 @@ function Module(info, func) {
   if (typeof info.name === "string" && info.name.trim()) hidden("name", info.name.trim());
   if (info.bypassQueue) hidden("bypassQueue", true);
   if (info.status) hidden("status", true);
+  if (info.offline) hidden("offline", true);
   if (info.adminOnly) hidden("adminOnly", true);
   if (info.followUp) hidden("followUp", true);
   if (commandInfo.pattern !== undefined) {

@@ -695,6 +695,7 @@
       "TYPE": "*Type:* `{}`\n",
       "CAPTION": "*Caption:* _{}_\n",
       "MEDIA_URL": "*Media URL:* `{}`\n",
+      "STICKER_AUDIO": "STICKER + AUDIO",
       "SET_ON": "*Set on:* _{}_",
       "UPLOAD_FAILED": "Media upload nahi ho paya! Dobara try karo.",
       "TOO_LARGE": "_Ye file bahut badi hai. Mention reply ka media {} MB tak ho sakta hai._",
@@ -705,7 +706,7 @@
       "SET_ERROR": "Mention reply set karte waqt error! Dobara try karo.",
       "SET_TEXT": "Mention reply successfully set ho gaya!\n\n*Content:* _{}_",
       "NEED_INPUT": "Set command ke liye input do!\n\n*Usage:*\n• Kisi bhi message pe reply karke `{p}mention set` likho\n• Ya text ke liye `{p}mention set <text>` use karo",
-      "HELP": "*Auto Mention Reply Help*\n\n*Ye kya hai?*\nJab koi bot ya sudo users ko mention karta hai, bot apne aap saved reply message bhej deta hai.\n\n*Commands:* _(Sirf owner)_\n• `{p}mention set` - Kisi message pe reply karke use mention reply set karo\n• `{p}mention set <text>` - Text ko mention reply set karo\n• `{p}mention get` - Current mention reply dekho\n• `{p}mention del` - Mention reply delete karo\n\n*Supported Types:*\n• Text messages\n• Images _(captions ke saath)_\n• Videos _(captions ke saath)_\n• Audio files\n• Stickers\n• Documents\n\n*Kaise kaam karta hai:*\n1. Upar wale commands se mention reply set karo\n2. Jab koi kisi message mein @bot ya @sudo mention kare\n3. Bot apne aap saved reply bhej dega\n\n*Examples:*\n• Kisi image pe reply karke `{p}mention set` likho\n• `{p}mention set Hello! Main ek bot hoon`\n• `{p}mention get` - current reply dekhne ke liye\n• `{p}mention del` - reply hatane ke liye\n\n_Note: Media files reliability ke liye cloud storage pe upload hoti hain._",
+      "HELP": "*Auto Mention Reply Help*\n\n*Ye kya hai?*\nJab koi bot ya sudo users ko mention karta hai, bot apne aap saved reply message bhej deta hai.\n\n*Commands:* _(Sirf owner)_\n• `{p}mention set` - Kisi message pe reply karke use mention reply set karo\n• `{p}mention set <text>` - Text ko mention reply set karo\n• `{p}mention get` - Current mention reply dekho\n• `{p}mention del` - Mention reply delete karo\n\n*Supported Types:*\n• Text messages\n• Images _(captions ke saath)_\n• Videos _(captions ke saath)_\n• Audio files\n• Stickers _(audio ke saath)_\n• Documents\n\n*Kaise kaam karta hai:*\n1. Upar wale commands se mention reply set karo\n2. Jab koi kisi message mein @bot ya @sudo mention kare\n3. Bot apne aap saved reply bhej dega\n\n*Examples:*\n• Kisi image pe reply karke `{p}mention set` likho\n• `{p}mention set Hello! Main ek bot hoon`\n• `{p}mention get` - current reply dekhne ke liye\n• `{p}mention del` - reply hatane ke liye",
       "UNKNOWN": "Unknown subcommand: `{}`\n\n*Available commands:*\n• `{p}mention set` - Mention reply set karo\n• `{p}mention get` - Current mention reply dekho\n• `{p}mention del` - Mention reply delete karo\n• `{p}mention help` - Help dikhao"
     },
     "autodl": {

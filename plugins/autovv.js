@@ -10,6 +10,7 @@ const context = require("../core/context");
 const { getGroupName } = require("../core/store");
 const { isAndroidBrowser } = require("../core/session/socket-options");
 const { extractViewOnce } = require("./utils/viewonce");
+const { paced } = require("../core/send-pacer");
 const { getString } = require("./utils/lang");
 const Lang = getString("autovv");
 
@@ -103,17 +104,22 @@ async function forward(m, target, vv, msgId, origSender) {
     (isGroup && (await getGroupName(m.client, sourceChat))) || sourceChat.split("@")[0]
   );
 
+  const quote = { stanzaId: msgId, participant: origSender, remoteJid: sourceChat, quotedMessage: m.data.message };
   if (vv.isText) {
-    return await m.client.sendMessage(target, { text: `${vv.text}\n\n${info}`, mentions: [origSender] });
+    return await m.client.sendMessage(target, {
+      text: `${vv.text}\n\n${info}`,
+      mentions: [origSender],
+      contextInfo: quote,
+    });
   }
 
   const options = {
-    contextInfo: { isForwarded: false, mentionedJid: [origSender] },
+    contextInfo: { ...quote, isForwarded: false, mentionedJid: [origSender] },
   };
   const fake = { key: { remoteJid: sourceChat, id: msgId }, message: vv.message };
 
   if (vv.type === "audioMessage") {
-    await m.client.sendMessage(target, { text: info, mentions: [origSender] });
+    await m.client.sendMessage(target, { text: info, mentions: [origSender], contextInfo: quote });
   } else {
     const original = vv.message[vv.type].caption;
     options.caption = original ? `${original}\n\n${info}` : info;
@@ -133,7 +139,7 @@ async function resend(m, vv, msgId, origSender) {
   await m.forwardMessage(m.jid, fake, options);
 }
 
-Module({ on: "message", fromMe: false }, async (m) => {
+Module({ on: "message", fromMe: false, offline: true }, async (m) => {
   const target = config.VV_AUTO_JID;
   if (!target || typeof target !== "string") return;
   const sameChat = target === SAME_CHAT;
@@ -149,8 +155,9 @@ Module({ on: "message", fromMe: false }, async (m) => {
   if (!firstTime(sentKey)) return;
   try {
     const origSender = key.participant || m.sender || m.jid;
-    if (sameChat) await resend(m, vv, key.id, origSender);
-    else await forward(m, target, vv, key.id, origSender);
+    await paced(() =>
+      sameChat ? resend(m, vv, key.id, origSender) : forward(m, target, vv, key.id, origSender),
+    );
   } catch (e) {
     recent.delete(sentKey);
     console.warn(`autovv: could not forward ${key.id} to ${target}: ${e?.message || e}`);

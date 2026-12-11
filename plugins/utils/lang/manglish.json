@@ -696,6 +696,7 @@
       "TYPE": "*Type:* `{}`\n",
       "CAPTION": "*Caption:* _{}_\n",
       "MEDIA_URL": "*Media URL:* `{}`\n",
+      "STICKER_AUDIO": "STICKER + AUDIO",
       "SET_ON": "*Set cheytha samayam:* _{}_",
       "UPLOAD_FAILED": "Media upload cheyyan pattiyilla! Veendum sramikkuka.",
       "TOO_LARGE": "_Aa file valare valuthaanu. Mention reply media {} MB vare aakam._",
@@ -706,7 +707,7 @@
       "SET_ERROR": "Mention reply set cheyyumpol error undaayi! Veendum sramikkuka.",
       "SET_TEXT": "Mention reply vijayakaramaayi set aayi!\n\n*Content:* _{}_",
       "NEED_INPUT": "Set command-inu input tharuka!\n\n*Upayogam:*\n• Ethenkilum message-inu reply cheythu `{p}mention set` ezhuthuka\n• Allenkil text message-inu `{p}mention set <text>` upayogikku",
-      "HELP": "*Auto Mention Reply Help*\n\n*Enthanu ith?*\nAaru bot-ineyo sudo users-neyo mention cheythaal, bot oru saved reply message automatic ayakkum.\n\n*Commands:* _(Owner mathram)_\n• `{p}mention set` - Ethenkilum message-inu reply cheythu athu mention reply aakkuka\n• `{p}mention set <text>` - Text mention reply aayi set cheyyuka\n• `{p}mention get` - Ippozhathe mention reply kaanuka\n• `{p}mention del` - Mention reply delete cheyyuka\n\n*Support cheyyunna thaarangal:*\n• Text messages\n• Images _(captions-odu)_\n• Videos _(captions-odu)_\n• Audio files\n• Stickers\n• Documents\n\n*Ithu engane pravarthikkunnu:*\n1. Mukalil parajha commands upayogichu mention reply set cheyyuka\n2. Aaroo message-il @bot allenkil @sudo mention cheythaal\n3. Bot automatic aayi save cheytha reply ayakkum\n\n*Udaharanangal:*\n• Oru image-inu reply cheythu `{p}mention set` ezhuthuka\n• `{p}mention set Hello! njan oru bot aanu`\n• `{p}mention get` - ippozhathe reply kaanan\n• `{p}mention del` - reply neekkan\n\n_Shradhikkuka: Media files reliability-kku cloud storage-il upload cheyyum._",
+      "HELP": "*Auto Mention Reply Help*\n\n*Enthanu ith?*\nAaru bot-ineyo sudo users-neyo mention cheythaal, bot oru saved reply message automatic ayakkum.\n\n*Commands:* _(Owner mathram)_\n• `{p}mention set` - Ethenkilum message-inu reply cheythu athu mention reply aakkuka\n• `{p}mention set <text>` - Text mention reply aayi set cheyyuka\n• `{p}mention get` - Ippozhathe mention reply kaanuka\n• `{p}mention del` - Mention reply delete cheyyuka\n\n*Support cheyyunna thaarangal:*\n• Text messages\n• Images _(captions-odu)_\n• Videos _(captions-odu)_\n• Audio files\n• Stickers _(audio-yodu)_\n• Documents\n\n*Ithu engane pravarthikkunnu:*\n1. Mukalil parajha commands upayogichu mention reply set cheyyuka\n2. Aaroo message-il @bot allenkil @sudo mention cheythaal\n3. Bot automatic aayi save cheytha reply ayakkum\n\n*Udaharanangal:*\n• Oru image-inu reply cheythu `{p}mention set` ezhuthuka\n• `{p}mention set Hello! njan oru bot aanu`\n• `{p}mention get` - ippozhathe reply kaanan\n• `{p}mention del` - reply neekkan",
       "UNKNOWN": "Ariyatha subcommand: `{}`\n\n*Labhyamaaya commands:*\n• `{p}mention set` - Mention reply set cheyyuka\n• `{p}mention get` - Ippozhathe mention reply kaanuka\n• `{p}mention del` - Mention reply delete cheyyuka\n• `{p}mention help` - Help kaanikkuka"
     },
     "autodl": {

@@ -8,7 +8,10 @@ const { derived } = require("../../config/derived");
 const blockedChatList = derived("BLOCK_CHAT", (raw) => (raw || "")?.split(","));
 const blockedJidList = derived("RG", (raw) => (raw || "")?.split(","));
 
+const isBlocked = (jid) => blockedChatList().includes(jid) || blockedJidList().includes(jid);
+
 module.exports = async function blocklist(env, next) {
-  if (blockedChatList().includes(env.jid) || blockedJidList().includes(env.jid)) return;
+  if (isBlocked(env.jid)) return;
   await next();
 };
+module.exports.isBlocked = isBlocked;

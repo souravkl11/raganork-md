@@ -236,6 +236,7 @@ function dispatch(env) {
   const groupOff = env.jid.endsWith("@g.us") && !groupOn(groupAccess(), env.jid) && !isOwnerMessage(env);
   for (const cmd of commands) {
     try {
+      if (env.offline && !cmd.offline) continue;
       const pattern = patternFor(cmd);
       if (!matches(cmd, env, pattern) || !permitted(cmd, env)) continue;
       if (groupOff && (isUserCommand(cmd) || cmd.followUp)) continue;

@@ -695,6 +695,7 @@
       "TYPE": "*Type:* `{}`\n",
       "CAPTION": "*Caption:* _{}_\n",
       "MEDIA_URL": "*Media URL:* `{}`\n",
+      "STICKER_AUDIO": "STICKER + AUDIO",
       "SET_ON": "*Set on:* _{}_",
       "UPLOAD_FAILED": "Failed to upload media! Please try again.",
       "TOO_LARGE": "_That file is too big. Media for mention replies can be up to {} MB._",
@@ -705,7 +706,7 @@
       "SET_ERROR": "Error setting mention reply! Please try again.",
       "SET_TEXT": "Mention reply set successfully!\n\n*Content:* _{}_",
       "NEED_INPUT": "Please provide input for set command!\n\n*Usage:*\n• Reply to any message and type `{p}mention set`\n• Or use `{p}mention set <text>` for text message",
-      "HELP": "*Auto Mention Reply Help*\n\n*What is it?*\nWhen someone mentions the bot or sudo users, the bot automatically sends a saved reply message.\n\n*Commands:* _(Owner only)_\n• `{p}mention set` - Reply to any message to set it as mention reply\n• `{p}mention set <text>` - Set text as mention reply\n• `{p}mention get` - View current mention reply\n• `{p}mention del` - Delete mention reply\n\n*Supported Types:*\n• Text messages\n• Images _(with captions)_\n• Videos _(with captions)_\n• Audio files\n• Stickers\n• Documents\n\n*How it works:*\n1. Set a mention reply using the commands above\n2. When someone mentions @bot or @sudo in a message\n3. Bot automatically sends the saved reply\n\n*Examples:*\n• Reply to an image and type `{p}mention set`\n• `{p}mention set Hello! I'm a bot`\n• `{p}mention get` - to see current reply\n• `{p}mention del` - to remove reply\n\n_Note: Media files are uploaded to cloud storage for reliability._",
+      "HELP": "*Auto Mention Reply Help*\n\n*What is it?*\nWhen someone mentions the bot or sudo users, the bot automatically sends a saved reply message.\n\n*Commands:* _(Owner only)_\n• `{p}mention set` - Reply to any message to set it as mention reply\n• `{p}mention set <text>` - Set text as mention reply\n• `{p}mention get` - View current mention reply\n• `{p}mention del` - Delete mention reply\n\n*Supported Types:*\n• Text messages\n• Images _(with captions)_\n• Videos _(with captions)_\n• Audio files\n• Stickers _(with their audio)_\n• Documents\n\n*How it works:*\n1. Set a mention reply using the commands above\n2. When someone mentions @bot or @sudo in a message\n3. Bot automatically sends the saved reply\n\n*Examples:*\n• Reply to an image and type `{p}mention set`\n• `{p}mention set Hello! I'm a bot`\n• `{p}mention get` - to see current reply\n• `{p}mention del` - to remove reply",
       "UNKNOWN": "Unknown subcommand: `{}`\n\n*Available commands:*\n• `{p}mention set` - Set mention reply\n• `{p}mention get` - View current mention reply\n• `{p}mention del` - Delete mention reply\n• `{p}mention help` - Show help"
     },
     "autodl": {

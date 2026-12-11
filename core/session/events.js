@@ -15,6 +15,7 @@ const { logGroupFrames } = require("./features/status-stanza");
 const { debugOn } = require("../helpers");
 const { trackOwnChannelPosts, markOwnChannelPost, patchChannelSend } = require("./features/channels");
 const { forgetRevoked } = require("./features/revoke-guard");
+const { trackOffline } = require("./features/offline");
 
 const STALE_EDIT_SECONDS = 5 * 60;
 
@@ -23,6 +24,7 @@ function wireEvents(bot) {
   trackOwnChannelPosts(bot.sock);
   patchChannelSend(bot.sock);
   trackOwnEdits(bot);
+  trackOffline(bot);
   bot._on("creds.update", async (newCreds) => {
     try {
       logger.info(

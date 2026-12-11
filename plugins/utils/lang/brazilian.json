@@ -695,6 +695,7 @@
       "TYPE": "*Tipo:* `{}`\n",
       "CAPTION": "*Legenda:* _{}_\n",
       "MEDIA_URL": "*URL da mídia:* `{}`\n",
+      "STICKER_AUDIO": "FIGURINHA + ÁUDIO",
       "SET_ON": "*Definida em:* _{}_",
       "UPLOAD_FAILED": "Falha ao enviar a mídia! Tente novamente.",
       "TOO_LARGE": "_Esse arquivo é grande demais. A mídia da resposta de menção pode ter até {} MB._",
@@ -705,7 +706,7 @@
       "SET_ERROR": "Erro ao definir a resposta de menção! Tente novamente.",
       "SET_TEXT": "Resposta de menção definida com sucesso!\n\n*Conteúdo:* _{}_",
       "NEED_INPUT": "Informe o conteúdo para o comando set!\n\n*Uso:*\n• Responda a qualquer mensagem e digite `{p}mention set`\n• Ou use `{p}mention set <texto>` para mensagem de texto",
-      "HELP": "*Ajuda da Resposta Automática a Menções*\n\n*O que é?*\nQuando alguém menciona o bot ou usuários sudo, o bot envia automaticamente uma mensagem de resposta salva.\n\n*Comandos:* _(somente dono)_\n• `{p}mention set` - Responda a qualquer mensagem para defini-la como resposta de menção\n• `{p}mention set <texto>` - Define um texto como resposta de menção\n• `{p}mention get` - Ver a resposta de menção atual\n• `{p}mention del` - Apagar resposta de menção\n\n*Tipos suportados:*\n• Mensagens de texto\n• Imagens _(com legendas)_\n• Vídeos _(com legendas)_\n• Arquivos de áudio\n• Figurinhas\n• Documentos\n\n*Como funciona:*\n1. Defina uma resposta de menção usando os comandos acima\n2. Quando alguém mencionar @bot ou @sudo em uma mensagem\n3. O bot envia automaticamente a resposta salva\n\n*Exemplos:*\n• Responda a uma imagem e digite `{p}mention set`\n• `{p}mention set Olá! Sou um bot`\n• `{p}mention get` - para ver a resposta atual\n• `{p}mention del` - para remover a resposta\n\n_Observação: Arquivos de mídia são enviados para o armazenamento na nuvem para maior confiabilidade._",
+      "HELP": "*Ajuda da Resposta Automática a Menções*\n\n*O que é?*\nQuando alguém menciona o bot ou usuários sudo, o bot envia automaticamente uma mensagem de resposta salva.\n\n*Comandos:* _(somente dono)_\n• `{p}mention set` - Responda a qualquer mensagem para defini-la como resposta de menção\n• `{p}mention set <texto>` - Define um texto como resposta de menção\n• `{p}mention get` - Ver a resposta de menção atual\n• `{p}mention del` - Apagar resposta de menção\n\n*Tipos suportados:*\n• Mensagens de texto\n• Imagens _(com legendas)_\n• Vídeos _(com legendas)_\n• Arquivos de áudio\n• Figurinhas _(com o áudio)_\n• Documentos\n\n*Como funciona:*\n1. Defina uma resposta de menção usando os comandos acima\n2. Quando alguém mencionar @bot ou @sudo em uma mensagem\n3. O bot envia automaticamente a resposta salva\n\n*Exemplos:*\n• Responda a uma imagem e digite `{p}mention set`\n• `{p}mention set Olá! Sou um bot`\n• `{p}mention get` - para ver a resposta atual\n• `{p}mention del` - para remover a resposta",
       "UNKNOWN": "Subcomando desconhecido: `{}`\n\n*Comandos disponíveis:*\n• `{p}mention set` - Definir resposta de menção\n• `{p}mention get` - Ver a resposta de menção atual\n• `{p}mention del` - Apagar resposta de menção\n• `{p}mention help` - Mostrar ajuda"
     },
     "autodl": {

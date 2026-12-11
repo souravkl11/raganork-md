@@ -291,7 +291,9 @@ function aggregateBatch(batch) {
     const typeField = msgData._mappedType + "Messages";
     if (STAT_FIELDS.includes(typeField)) stat[typeField]++;
     else stat.otherMessages++;
-    stat.lastMessageAt = new Date();
+    // the message's own time (never in the future), so offline catch-up doesn't look like activity now
+    const at = ts.getTime() > Date.now() ? new Date() : ts;
+    if (!stat.lastMessageAt || at > stat.lastMessageAt) stat.lastMessageAt = at;
   }
 
   return {
@@ -317,7 +319,10 @@ async function upsertStats(stats, transaction) {
   });
   const updates = [
     ...counters.map((c) => `${q(c)} = ${table}.${q(c)} + excluded.${q(c)}`),
-    `${q("lastMessageAt")} = excluded.${q("lastMessageAt")}`,
+    // catch-up can be older than what a live message already recorded
+    `${q("lastMessageAt")} = ${
+      config.sequelize.getDialect() === "postgres" ? "GREATEST" : "max"
+    }(COALESCE(${table}.${q("lastMessageAt")}, excluded.${q("lastMessageAt")}), excluded.${q("lastMessageAt")})`,
     `${q("updatedAt")} = excluded.${q("updatedAt")}`,
   ];
   await config.sequelize.query(
@@ -338,7 +343,9 @@ async function upsertStatsSlow(stats, transaction) {
     const by = { totalMessages: s.totalMessages, otherMessages: s.otherMessages };
     for (const f of STAT_FIELDS) by[f] = s[f];
     await row.increment(by, { transaction });
-    await row.update({ lastMessageAt: s.lastMessageAt }, { transaction });
+    if (!row.lastMessageAt || s.lastMessageAt > row.lastMessageAt) {
+      await row.update({ lastMessageAt: s.lastMessageAt }, { transaction });
+    }
   }
 }
 
@@ -654,6 +661,26 @@ async function getFullMessage(messageKeyIdOnly) {
   }
 }
 
+async function getNearestMessage(chatJid, at, excludeIds) {
+  try {
+    if (flushing || messageQueue.length > 0) await flushMessageQueue();
+    const when = new Date(at);
+    if (Number.isNaN(when.getTime())) return null;
+    const base = { chatJid, msgId: { [Op.and]: [{ [Op.notIn]: excludeIds }, { [Op.ne]: null }] } };
+    const attributes = ["fullContent", "timestamp"];
+    const [before, after] = await Promise.all([
+      AntiDeleteCache.findOne({ where: { ...base, timestamp: { [Op.lte]: when } }, order: [["timestamp", "DESC"]], attributes }),
+      AntiDeleteCache.findOne({ where: { ...base, timestamp: { [Op.gt]: when } }, order: [["timestamp", "ASC"]], attributes }),
+    ]);
+    const gap = (row) => Math.abs(new Date(row.timestamp) - when);
+    const nearest = before && after ? (gap(before) <= gap(after) ? before : after) : before || after;
+    return nearest ? reviveBuffers(nearest.fullContent) : null;
+  } catch (error) {
+    console.error("Error fetching nearest message:", error);
+    return null;
+  }
+}
+
 async function saveGroupNames(groups) {
   const names = new Map(groups.filter((g) => g.id && g.subject).map((g) => [g.id, g.subject]));
   const rows = [...names].map(([jid, name]) => ({ jid, type: "group", name }));
@@ -889,6 +916,7 @@ module.exports = {
   getGlobalTopUsers,
   ensureFullContentColumnExists,
   getFullMessage,
+  getNearestMessage,
   reviveBuffers,
   fetchRecentChats,
   saveGroupNames,
