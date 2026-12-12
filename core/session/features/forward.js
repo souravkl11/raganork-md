@@ -4,6 +4,7 @@
 // License with additional terms. See the LICENSE and NOTICE files.
 
 const { loadBaileys } = require("../../helpers");
+const { expirationFor } = require("../../disappearing");
 
 // re-sends a stored message. { legacy: true } keeps the deprecated Message#forwardMessage
 // contextInfo behaviour (options replace the generated contextInfo instead of merging).
@@ -80,6 +81,9 @@ async function forwardMessage(client, jid, message, options = {}, { legacy = fal
     }
   }
 
+  // the copied contextInfo carries the source chat's timer
+  const expiration = options.contextInfo?.expiration ? 0 : expirationFor(jid, {}, options);
+
   const waMessage = generateWAMessageFromContent(
     jid,
     content,
@@ -87,6 +91,7 @@ async function forwardMessage(client, jid, message, options = {}, { legacy = fal
       ? {
           ...content[content_type],
           ...options,
+          ...(expiration ? { ephemeralExpiration: expiration } : {}),
           ...(options.contextInfo
             ? {
                 contextInfo: {

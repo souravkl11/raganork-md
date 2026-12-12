@@ -220,7 +220,7 @@ const STAT_FIELDS = [
   "audioMessages",
   "stickerMessages",
 ];
-let flushing = false;
+let activeFlush = null;
 let statsUpsertSupported = true;
 
 // fullContent is JSON, so Buffers come back as { type, data } which protobuf encodes as
@@ -239,6 +239,29 @@ function stripForStorage(key, value) {
   return value;
 }
 
+const sentAt = (msgData) => new Date(msgData.messageTimestamp * 1000);
+
+function rowIdOf(msgData) {
+  const account = msgData._accountId ? msgData._accountId + ":" : "";
+  return account + msgData.key.id + "_" + sentAt(msgData).getTime();
+}
+
+// offline catch-up replays messages the stats already count
+async function onlyNew(batch) {
+  const byId = new Map();
+  for (const msgData of batch) {
+    const rowId = rowIdOf(msgData);
+    if (!byId.has(rowId)) byId.set(rowId, msgData);
+  }
+  const saved = await AntiDeleteCache.findAll({
+    where: { messageId: { [Op.in]: [...byId.keys()] } },
+    attributes: ["messageId"],
+    raw: true,
+  });
+  for (const { messageId } of saved) byId.delete(messageId);
+  return [...byId.values()];
+}
+
 function aggregateBatch(batch) {
   const chats = new Map();
   const users = new Map();
@@ -249,7 +272,7 @@ function aggregateBatch(batch) {
     const { id, participant, remoteJid } = msgData.key;
     const isGroup = isGroupJid(remoteJid);
     const sender = isGroup ? participant || remoteJid : remoteJid;
-    const ts = new Date(msgData.messageTimestamp * 1000);
+    const ts = sentAt(msgData);
 
     if (!chats.has(remoteJid)) {
       chats.set(remoteJid, {
@@ -267,7 +290,7 @@ function aggregateBatch(batch) {
     }
 
     const accountId = msgData._accountId || null;
-    const messageId = (accountId ? accountId + ":" : "") + id + "_" + ts.getTime();
+    const messageId = rowIdOf(msgData);
     if (!cacheRows.has(messageId)) {
       cacheRows.set(messageId, {
         messageId,
@@ -350,7 +373,9 @@ async function upsertStatsSlow(stats, transaction) {
 }
 
 async function persistBatch(batch) {
-  const { chats, users, cacheRows, stats } = aggregateBatch(batch);
+  const fresh = await onlyNew(batch);
+  if (!fresh.length) return;
+  const { chats, users, cacheRows, stats } = aggregateBatch(fresh);
   await config.sequelize.transaction(async (transaction) => {
     await Chat.bulkCreate(chats, { ignoreDuplicates: true, transaction });
     await User.bulkCreate(users, { ignoreDuplicates: true, transaction });
@@ -375,39 +400,67 @@ async function persistBatch(batch) {
   });
 }
 
+// parallel flushes would fight over the sqlite lock
 function flushMessageQueue() {
-  return context.runUnscoped(flushQueued);
+  if (!activeFlush && messageQueue.length > 0) activeFlush = context.runUnscoped(flushQueued);
+  return activeFlush || Promise.resolve();
+}
+
+const isLocked = (error) => /BUSY|locked/.test(error.message || "");
+const isDbUnavailable = (error) =>
+  isLocked(error) ||
+  /^Sequelize(Connection|HostNot|AccessDenied|InvalidConnection|Timeout)/.test(error.name || "") ||
+  /ECONN|EPIPE|ETIMEDOUT|Connection terminated/i.test(error.message || "");
+
+async function persistWithRetry(batch) {
+  for (let attempt = 1; ; attempt++) {
+    const upsertWasSupported = statsUpsertSupported;
+    try {
+      return await persistBatch(batch);
+    } catch (error) {
+      const fellBack = upsertWasSupported && !statsUpsertSupported;
+      if (attempt >= 3 || !(isLocked(error) || fellBack)) throw error;
+      await new Promise((r) => setTimeout(r, 100 * 2 ** attempt));
+    }
+  }
 }
 
 async function flushQueued() {
-  // no overlapping flushes: transactions fight over the sqlite lock
-  if (flushing || messageQueue.length === 0) return;
-  flushing = true;
   try {
     while (messageQueue.length > 0) {
       const batch = messageQueue.splice(0, 200);
-      let attempt = 0;
-      while (true) {
-        try {
-          await persistBatch(batch);
-          break;
-        } catch (error) {
-          attempt++;
-          const retryable =
-            /BUSY|locked/.test(error.message || "") ||
-            (!statsUpsertSupported && attempt === 1);
-          if (retryable && attempt < 3) {
-            await new Promise((r) => setTimeout(r, 100 * 2 ** attempt));
-            continue;
-          }
-          logger.error({ err: error }, "Batch flush failed to persist message batch");
-          break;
-        }
+      try {
+        await persistWithRetry(batch);
+      } catch (error) {
+        if (!(await salvage(batch, error))) break;
       }
     }
   } finally {
-    flushing = false;
+    activeFlush = null;
   }
+}
+
+// returns false when the db is down and the rest was requeued
+async function salvage(batch, batchError) {
+  const requeue = (messages, err) => {
+    messageQueue.unshift(...messages);
+    logger.warn({ err, pending: messageQueue.length }, "Database unavailable, keeping messages queued");
+    return false;
+  };
+  if (isDbUnavailable(batchError)) return requeue(batch, batchError);
+  let lost = 0;
+  let lastError = batchError;
+  for (let i = 0; i < batch.length; i++) {
+    try {
+      await persistWithRetry([batch[i]]);
+    } catch (error) {
+      if (isDbUnavailable(error)) return requeue(batch.slice(i), error);
+      lost++;
+      lastError = error;
+    }
+  }
+  if (lost) logger.error({ err: lastError, lost, of: batch.length }, "Dropped messages the database refused");
+  return true;
 }
 
 if (!flushTimer) {
@@ -509,7 +562,7 @@ async function cleanupAntiDeleteCache(olderThanMs = 48 * 60 * 60 * 1000) {
   }
 }
 
-async function getChatStats(chatJid, days = 7) {
+async function getChatStats(chatJid) {
   try {
     const userStats = await UserStats.findAll({
       where: { chatJid },
@@ -629,6 +682,7 @@ async function getGlobalTopUsers(limit = 10) {
 
 async function getFullMessage(messageKeyIdOnly) {
   try {
+    if (activeFlush) await activeFlush;
     const attributes = ["fullContent", "timestamp", "senderJid", "chatJid"];
     let message = await AntiDeleteCache.findOne({
       where: { msgId: messageKeyIdOnly },
@@ -663,7 +717,7 @@ async function getFullMessage(messageKeyIdOnly) {
 
 async function getNearestMessage(chatJid, at, excludeIds) {
   try {
-    if (flushing || messageQueue.length > 0) await flushMessageQueue();
+    await flushMessageQueue();
     const when = new Date(at);
     if (Number.isNaN(when.getTime())) return null;
     const base = { chatJid, msgId: { [Op.and]: [{ [Op.notIn]: excludeIds }, { [Op.ne]: null }] } };
@@ -831,7 +885,7 @@ let cleanupIntervals = {
 };
 
 async function flushQueueOnShutdown() {
-  if (messageQueue.length === 0) {
+  if (!activeFlush && messageQueue.length === 0) {
     logger.debug("Queue is empty during shutdown flush; nothing to persist.");
     return;
   }
@@ -840,18 +894,22 @@ async function flushQueueOnShutdown() {
     `Flushing ${messageQueue.length} pending messages before shutdown.`,
   );
 
-  const flushTimeout = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error("Queue flush timeout (5s)")), 5000),
-  );
+  let timer;
+  const flushTimeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Queue flush timeout (5s)")), 5000);
+  });
 
   try {
     await Promise.race([flushMessageQueue(), flushTimeout]);
+    if (messageQueue.length > 0) throw new Error("Database unavailable");
     logger.info("Queue flushed successfully during shutdown.");
   } catch (err) {
     logger.error(
       { err, pending: messageQueue.length },
       "Queue flush failed during shutdown; pending messages may be lost.",
     );
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -924,7 +982,7 @@ module.exports = {
   flushQueueOnShutdown,
   stopFlushTimer,
   getQueueLength: () => messageQueue.length,
-  hasPendingWrites: () => flushing || messageQueue.length > 0,
+  hasPendingWrites: () => Boolean(activeFlush) || messageQueue.length > 0,
   flushPendingWrites: () => flushMessageQueue(),
   fetchFromStore: async (chat) => {
     const stats = await UserStats.findAll({

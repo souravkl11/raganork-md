@@ -8,8 +8,8 @@ const config = require("../config");
 const axios = require("axios");
 const fs = require("fs");
 const path = require("path");
-const { execFileSync } = require("child_process");
 const { commands, commandName, withSource, unload } = require("../core/plugins/registry");
+const builtin = new Set(require("../core/plugins/builtin.json"));
 const { PluginDB, installPlugin } = require("./sql/plugin");
 const { hostOnly } = require("./utils/guards");
 let { getString } = require("./utils/lang");
@@ -32,39 +32,7 @@ const fetchPlugin = (url) =>
     transformResponse: (data) => data,
   });
 
-const jsNames = (files) =>
-  new Set(
-    files
-      .filter((f) => f.endsWith(".js") && !f.includes("/") && !f.includes("\\"))
-      .map((f) => f.slice(0, -3).toLowerCase())
-  );
-
-function readShippedFiles() {
-  try {
-    const out = execFileSync("git", ["ls-files", "--", "plugins/*.js"], {
-      cwd: path.join(__dirname, ".."),
-      encoding: "utf8",
-      timeout: 5000,
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-    const names = jsNames(
-      out.split("\n").map((line) => line.trim().replace(/^plugins\//, ""))
-    );
-    if (names.size) return { names, tracked: true };
-  } catch (_) {
-  }
-  return { names: jsNames(fs.readdirSync(__dirname)), tracked: false };
-}
-const shipped = readShippedFiles();
-
-async function isShippedFile(name) {
-  const lower = name.toLowerCase();
-  if (!shipped.names.has(lower)) return false;
-  if (shipped.tracked) return true;
-  await PluginDB.sync();
-  const recorded = await PluginDB.findAll();
-  return !recorded.some((plugin) => plugin.dataValues.name.toLowerCase() === lower);
-}
+const isShippedFile = (name) => builtin.has(name.toLowerCase());
 
 const protectedReply = (name) =>
   Lang.PROTECTED.format(name);
@@ -240,7 +208,7 @@ Module(
       if (!NAME_RE.test(plugin_name)) {
         return await message.sendReply(INVALID_NAME);
       }
-      if (await isShippedFile(plugin_name)) {
+      if (isShippedFile(plugin_name)) {
         return await message.sendReply(protectedReply(plugin_name));
       }
       const file = fileOf(plugin_name);
@@ -311,7 +279,7 @@ Module(
   async (message, match) => {
     if (!(await hostOnly(message))) return;
     if (match[1] === "") return await message.send(Lang.NEED_PLUGIN);
-    if (await isShippedFile(match[1])) {
+    if (isShippedFile(match[1])) {
       await PluginDB.sync();
       const stale = await PluginDB.findAll({ where: { name: match[1] } });
       if (!stale.length) return await message.sendReply(protectedReply(match[1]));
@@ -352,7 +320,7 @@ Module(
     const plugin = match[1];
     if (!plugin) return await m.send(Lang.NEED_PLUGIN);
     if (!NAME_RE.test(plugin)) return await m.send(INVALID_NAME);
-    if (await isShippedFile(plugin)) return await m.send(protectedReply(plugin));
+    if (isShippedFile(plugin)) return await m.send(protectedReply(plugin));
     await PluginDB.sync();
     var plugins = await PluginDB.findAll({
       where: {

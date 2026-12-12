@@ -41,6 +41,9 @@ function isNewerVersion(remote, local) {
   return false;
 }
 
+// a stalled fetch would hold the auto-update lock forever
+const GIT_SILENCE_MS = 10 * 60 * 1000;
+
 const NOTE_FILE = path.join(process.cwd(), ".update-note.json");
 
 function writeUpdateNote(version, commits = []) {
@@ -87,7 +90,7 @@ function changedPaths(status) {
 
 function createUpdater(overrides = {}) {
   const deps = {
-    git: simpleGit(),
+    git: simpleGit({ timeout: { block: GIT_SILENCE_MS } }),
     axios,
     renderDeploy,
     config,

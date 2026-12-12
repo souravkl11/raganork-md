@@ -46,13 +46,53 @@ function expirationFor(jid, content, options) {
   return secondsFor(jid);
 }
 
+const NO_EXPIRY_TYPES = new Set([
+  "protocolMessage",
+  "reactionMessage",
+  "encReactionMessage",
+  "pinInChatMessage",
+  "keepInChatMessage",
+  "pollUpdateMessage",
+  "secretEncryptedMessage",
+  "editedMessage",
+  "ephemeralMessage",
+  "groupStatusMessage",
+  "groupStatusMessageV2",
+  // rich cards are untested with an expiration on a phone
+  "botForwardedMessage",
+]);
+
+const contentType = (message) =>
+  Object.keys(message || {}).find((k) => k.includes("Message") && k !== "senderKeyDistributionMessage" && message[k]);
+
+// a timer already on the message wins
+function stampExpiration(message, expiration) {
+  let holder = message;
+  let type = contentType(holder);
+  while (type && !NO_EXPIRY_TYPES.has(type) && contentType(holder[type].message)) {
+    holder = holder[type].message;
+    type = contentType(holder);
+  }
+  if (!type || NO_EXPIRY_TYPES.has(type) || holder[type].contextInfo?.expiration) return;
+  holder[type].contextInfo = { ...holder[type].contextInfo, expiration };
+}
+
 function patchDisappearing(bot) {
-  const send = bot.sock?.sendMessage;
-  if (!send) return;
-  bot.sock.sendMessage = (jid, content, options) => {
-    const expiration = bot.inSession(() => expirationFor(jid, content, options));
-    return send(jid, content, expiration ? { ...options, ephemeralExpiration: expiration } : options);
-  };
+  const { sendMessage, relayMessage } = bot.sock || {};
+  if (sendMessage) {
+    bot.sock.sendMessage = (jid, content, options) => {
+      const expiration = bot.inSession(() => expirationFor(jid, content, options));
+      return sendMessage(jid, content, expiration ? { ...options, ephemeralExpiration: expiration } : options);
+    };
+  }
+  // Baileys' own sendMessage never goes through this one
+  if (relayMessage) {
+    bot.sock.relayMessage = (jid, message, options) => {
+      const expiration = options?.additionalAttributes?.edit ? 0 : bot.inSession(() => expirationFor(jid));
+      if (expiration) stampExpiration(message, expiration);
+      return relayMessage(jid, message, options);
+    };
+  }
 }
 
 module.exports = {

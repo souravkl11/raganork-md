@@ -35,7 +35,9 @@ function mayHandle(sessionId, row) {
 
 let updateTimer = null;
 let updaterNotified = false;
-let isAutoUpdating = false;
+let updateRun = null;
+let replacingFiles = false;
+let renderDeployStarted = false;
 let redeployNotified = false;
 
 const { isNewerVersion } = require("./services/updater");
@@ -81,7 +83,8 @@ function startTask(sessionId, expression, run) {
   trackTask(sessionId, task);
   return new Promise((resolve) => {
     setImmediate(() => {
-      task.start();
+      // start() would revive a task destroyed in the meantime
+      if (activeTasks.get(sessionId)?.includes(task)) task.start();
       resolve();
     });
   });
@@ -100,12 +103,29 @@ function muteTask(client, jid, row, sessionId, inSession, setting, text) {
     });
 }
 
+// sent messages whose row could not be deleted yet
+const delivered = new Set();
+
+async function finish(id) {
+  delivered.add(id);
+  await scheduledMessages.markAsSent(id);
+  delivered.delete(id);
+}
+
 async function sendDueMessages(client, sessionId) {
   try {
     const messagesToSend = await scheduledMessages.getDueForSending();
     for (const msg of messagesToSend) {
       if (!mayHandle(sessionId, msg.dataValues)) continue;
+      const { id } = msg.dataValues;
+      let claimed = false;
       try {
+        if (delivered.has(id)) {
+          await finish(id);
+          continue;
+        }
+        claimed = await scheduledMessages.claim(id);
+        if (!claimed) continue;
         const jid = msg.dataValues.jid;
         let messageData;
 
@@ -133,19 +153,22 @@ async function sendDueMessages(client, sessionId) {
 
         const sendable = ["text", "image", "video", "audio", "document", "sticker"].some((k) => messageData?.[k]);
         if (!sendable) {
-          console.error(`Dropping unsendable scheduled message ${msg.dataValues.id}`);
-          await scheduledMessages.markAsSent(msg.dataValues.id);
+          console.error(`Dropping unsendable scheduled message ${id}`);
+          await finish(id);
           continue;
         }
 
         await client.sendMessage(jid, messageData);
-        await scheduledMessages.markAsSent(msg.dataValues.id);
+        await finish(id);
         console.log(`✅ Sent scheduled message to ${jid}`);
       } catch (error) {
         console.error(
           `❌ Failed to send scheduled message to ${msg.dataValues.jid}:`,
           error
         );
+        if (claimed && !delivered.has(id)) {
+          await scheduledMessages.release(id).catch((err) => console.error("Could not release a scheduled message:", err.message));
+        }
       }
     }
   } catch (error) {
@@ -248,9 +271,17 @@ const inContainer = () => {
 };
 const deploysOnRender = () => detectPlatform() === "render" && !!config.RENDER_API_KEY;
 
-async function performAutoUpdate() {
-  if (!config.AUTO_UPDATE || isAutoUpdating) return false;
+// callers that overlap share one run
+function performAutoUpdate(run = {}) {
+  if (!config.AUTO_UPDATE || renderDeployStarted) return Promise.resolve(false);
+  updateRun ??= runAutoUpdate(run).finally(() => {
+    updateRun = null;
+    replacingFiles = false;
+  });
+  return updateRun;
+}
 
+async function runAutoUpdate(run) {
   try {
     if (!(await updater.adoptZip())) return false;
 
@@ -258,7 +289,8 @@ async function performAutoUpdate() {
     const { localVersion, remoteVersion } = info;
     if (!info.isStable || !isNewerVersion(remoteVersion, localVersion)) return false;
 
-    isAutoUpdating = true;
+    if (run.cancelled) return false;
+    replacingFiles = true;
     const platform = detectPlatform();
 
     console.log(
@@ -270,14 +302,13 @@ async function performAutoUpdate() {
         const result = await updater.deployOnRender();
         if (!result.started) {
           console.error("❌ Auto-update failed: RENDER_API_KEY not set");
-          isAutoUpdating = false;
           return false;
         }
+        renderDeployStarted = true;
         console.log("✅ Auto-update: Render deploy initiated");
         return true;
       } catch (err) {
         console.error("❌ Auto-update failed on Render:", err.message);
-        isAutoUpdating = false;
         return false;
       }
     }
@@ -285,7 +316,6 @@ async function performAutoUpdate() {
     try {
       const result = await updater.applyLocal({ install: !inContainer() });
       if (result.needsInstall) {
-        isAutoUpdating = false;
         console.error("❌ Auto-update skipped: new modules can't be installed in this container");
         if (!redeployNotified) {
           redeployNotified = (await notifyOwners(require("../plugins/utils/lang").getString("update").NEEDS_REDEPLOY)) > 0;
@@ -293,7 +323,6 @@ async function performAutoUpdate() {
         return true;
       }
       if (!result.updated) {
-        isAutoUpdating = false;
         console.error("❌ Auto-update skipped: local changes outside plugins/", result.dirty);
         await notifyOwners(
           `*_AUTO-UPDATE SKIPPED_*\n\nThese files were changed here and an update would overwrite them:\n${updater.describeDirty(result.dirty)}\n\n_Revert them, or send "${(config.HANDLERS || ".").split("")[0]}update start force" to update anyway._`
@@ -305,7 +334,6 @@ async function performAutoUpdate() {
         `✅ Auto-update completed: ${localVersion} → ${remoteVersion}`
       );
       if (result.installError) {
-        isAutoUpdating = false;
         await notifyOwners(
           `*_AUTO-UPDATE_*\n\nUpdated to ${remoteVersion}, but installing modules failed: ${result.installError}\n\n_Run "yarn install" in the bot folder, then restart the bot. It was not restarted._`
         );
@@ -320,16 +348,13 @@ async function performAutoUpdate() {
         require("./services/updater").writeUpdateNote(remoteVersion, info.commits?.all);
       } catch (_) {}
       await lifecycle.restart("auto-update");
-      isAutoUpdating = false;
       return true;
     } catch (updateErr) {
       console.error("❌ Auto-update failed:", updateErr.message);
-      isAutoUpdating = false;
       return false;
     }
   } catch (error) {
     console.error("Auto-update check error:", error.message);
-    isAutoUpdating = false;
     return false;
   }
 }
@@ -339,10 +364,18 @@ const BOOT_UPDATE_TIMEOUT = 30000;
 // before any socket opens, so a behind build never connects or sends a start message
 async function updateBeforeConnect() {
   if (!supportsAutoUpdate()) return;
-  const running = performAutoUpdate();
-  await Promise.race([running, new Promise((resolve) => setTimeout(resolve, BOOT_UPDATE_TIMEOUT).unref())]);
+  const run = {};
+  const running = performAutoUpdate(run);
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(resolve, BOOT_UPDATE_TIMEOUT);
+  });
+  await Promise.race([running, timeout]);
+  clearTimeout(timer);
   // the timeout is for a slow check; never connect while files or modules are being replaced
-  if (isAutoUpdating) await running;
+  if (replacingFiles) await running;
+  // a late check must not replace files mid-boot
+  else run.cancelled = true;
 }
 
 async function checkUpdates() {
@@ -351,6 +384,7 @@ async function checkUpdates() {
   try {
     const localVersion = localPackageJson.version;
     const remoteVersion = await updater.getRemoteVersion();
+    if (updaterNotified || updateRun) return;
 
     if (isNewerVersion(remoteVersion, localVersion)) {
       const platform = detectPlatform();

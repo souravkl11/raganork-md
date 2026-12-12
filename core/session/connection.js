@@ -18,7 +18,10 @@ const { isHatchedId, forgetHatched, removeHatched } = require("./hatchery");
 const isBanned = (statusCode, error) =>
   statusCode === bindings.DisconnectReason.forbidden && error?.data?.reason === "403";
 
+const closedSockets = new WeakSet();
+
 async function handleConnectionUpdate(bot, update) {
+  const sock = bot.sock;
   const { connection, lastDisconnect, qr } = update;
   const pairing = Boolean(qr) && (await handlePairing(bot, bot.sock));
   if (qr && !pairing && bot.hatch?.onQr) {
@@ -47,6 +50,7 @@ async function handleConnectionUpdate(bot, update) {
   const sessionLogger = logger.child({ session: bot.sessionId });
 
   if (connection === "close") {
+    if (sock) closedSockets.add(sock);
     const statusCode = lastDisconnect?.error?.output?.statusCode;
     const banned = isBanned(statusCode, lastDisconnect?.error);
     const sessionGone = banned || statusCode === bindings.DisconnectReason.loggedOut;
@@ -101,7 +105,11 @@ async function handleConnectionUpdate(bot, update) {
       bot._scheduleReconnect(statusCode);
     }
   } else if (connection === "open") {
+    // the socket can close or be replaced during any await below
+    const isCurrent = () => bot.sock === sock && !closedSockets.has(sock);
+    if (!isCurrent()) return;
     if (bot.hatch?.onOpen && !(await bot.hatch.onOpen())) return;
+    if (!isCurrent()) return;
     // logout needs an open socket
     if (bot.forceLogout) {
       bot.forceLogout = false;
@@ -141,6 +149,7 @@ async function handleConnectionUpdate(bot, update) {
         `Failed to migrate SUDO to LIDs`,
       );
     }
+    if (!isCurrent()) return;
 
     if (!bot.initialConnectMessageSent) {
       console.log(
@@ -163,6 +172,7 @@ async function handleConnectionUpdate(bot, update) {
         `Reconnection successful, skipping start message.`,
       );
     }
+    if (!isCurrent()) return;
 
     try {
       await startEvent(bot.sock);
@@ -172,6 +182,7 @@ async function handleConnectionUpdate(bot, update) {
         `Failed to execute start event handlers`,
       );
     }
+    if (!isCurrent()) return;
 
     try {
       await Schedule(bot.sock, bot.sessionId);

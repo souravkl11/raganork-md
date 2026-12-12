@@ -42,12 +42,13 @@ function receive(bot, message) {
     if (!ANTI_DELETE_MODES.includes(config.ANTI_DELETE)) return;
     // what Baileys sends as messages.update, which it drops when the original is still buffered
     whenOpen(bot)
-      .then(() =>
-        bot._handleAntiDelete({
+      .then(() => {
+        if (!bot.isConnected) return;
+        return bot._handleAntiDelete({
           key: { ...key, id: revoked.id },
           update: { message: null, messageStubType: STUB_REVOKE, key },
-        }),
-      )
+        });
+      })
       .catch((err) => logger.error({ session: bot.sessionId, key, err }, `Offline anti-delete failed`));
     return;
   }
@@ -59,7 +60,10 @@ function receive(bot, message) {
     logger.warn({ session: bot.sessionId, err }, `Failed to store offline message`),
   );
   whenOpen(bot)
-    .then(() => handleOffline({ ...copy }, bot.sock))
+    .then(() => {
+      if (bot.isConnected) return handleOffline({ ...copy }, bot.sock);
+      logger.debug({ session: bot.sessionId, key }, `Still offline, skipped an offline message`);
+    })
     .catch((err) => logger.warn({ session: bot.sessionId, err }, `Offline message handler failed`));
 }
 

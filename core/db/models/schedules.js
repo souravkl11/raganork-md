@@ -127,13 +127,27 @@ async function dropMedia(id) {
   if (name) await deleteMedia(name).catch((error) => console.error("Failed to delete scheduled media:", error.message));
 }
 
+// a claim left by a crash is free again after this long
+const CLAIM_TTL_MS = 10 * 60 * 1000;
+const unclaimed = () => ({
+  [Op.or]: [{ isSent: { [Op.not]: true } }, { updatedAt: { [Op.lt]: new Date(Date.now() - CLAIM_TTL_MS) } }],
+});
+
 const scheduledMessages = {
   async getDueForSending() {
     return await ScheduledMessageDB.findAll({
       where: {
         scheduleTime: { [Op.lte]: new Date() },
+        ...unclaimed(),
       },
     });
+  },
+  async claim(messageId) {
+    const [count] = await ScheduledMessageDB.update({ isSent: true }, { where: { id: messageId, ...unclaimed() } });
+    return count === 1;
+  },
+  async release(messageId) {
+    await ScheduledMessageDB.update({ isSent: false }, { where: { id: messageId } });
   },
   async getAllPending() {
     return await ScheduledMessageDB.findAll();

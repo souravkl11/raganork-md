@@ -4,7 +4,7 @@
 // License with additional terms. See the LICENSE and NOTICE files.
 
 const config = require("../../../config");
-const { getFullMessage, getGroupName, getNearestMessage } = require("../../store");
+const { flushPendingWrites, getFullMessage, getGroupName, getNearestMessage } = require("../../store");
 const { ownerTarget, senderOf } = require("../../identity");
 const { forwardMessage } = require("./forward");
 const { paced } = require("../../send-pacer");
@@ -48,6 +48,7 @@ async function handleAntiDelete(bot, update) {
   try {
     let recovered = bot.messageCache.get(cacheKey);
     if (!recovered) {
+      await flushPendingWrites();
       const full = await getFullMessage(id);
       if (full?.found) recovered = full.messageData;
     }

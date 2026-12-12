@@ -23,10 +23,13 @@ function withTimeout(job) {
 function paced(job) {
   const account = context.accountId() || "_";
   const run = (tails.get(account) || Promise.resolve()).then(() => withTimeout(job));
-  tails.set(
-    account,
-    run.catch(() => {}).then(() => new Promise((resolve) => setTimeout(resolve, GAP_MS))),
-  );
+  const tail = run
+    .catch(() => {})
+    .then(() => new Promise((resolve) => setTimeout(resolve, GAP_MS)))
+    .then(() => {
+      if (tails.get(account) === tail) tails.delete(account);
+    });
+  tails.set(account, tail);
   return run;
 }
 
