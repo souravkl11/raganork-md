@@ -1,6 +1,6 @@
 {
   "name": "raganork-md",
-  "version": "7.5.15",
+  "version": "7.5.17",
   "description": "A multi functional wa bot.",
   "main": "index.js",
   "type": "commonjs",
