@@ -10,6 +10,7 @@ const { SESSION, logger } = config;
 const { initializeDatabase } = require("./database");
 const { BotManager } = require("./session/manager");
 const { getQueueLength } = require("./store");
+const { handleRoute } = require("./http-routes");
 const {
   ensureTempDir,
   TEMP_DIR,
@@ -50,11 +51,20 @@ function createServer(manager) {
     } else if (path === "/status") {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify(buildStatus(manager)));
-    } else {
+    } else if (!handleRoute(req, res, manager)) {
       res.writeHead(200, { "Content-Type": "text/plain" });
       res.end("Raganork Bot is running!");
     }
   });
+}
+
+const CLOSE_GRACE_MS = 1000;
+
+async function closeServer(server) {
+  if (!server?.listening) return;
+  const timer = setTimeout(() => server.closeAllConnections(), CLOSE_GRACE_MS);
+  await new Promise((resolve) => server.close(resolve));
+  clearTimeout(timer);
 }
 
 async function boot() {
@@ -97,6 +107,9 @@ async function boot() {
   await require("./handler").ready;
 
   const manager = new BotManager();
+  let server = null;
+  // first, so no page runs while the database closes
+  lifecycle.onShutdown(() => closeServer(server));
   lifecycle.onShutdown(() => cleanupKickBot());
   lifecycle.onShutdown(() => manager.shutdown());
 
@@ -104,14 +117,12 @@ async function boot() {
   console.log("- Bot initialization complete.");
   logger.info("Bot initialization complete");
 
-  let server = null;
   if (process.env.USE_SERVER !== "false") {
     const PORT = process.env.PORT || 3000;
     server = createServer(manager);
     server.listen(PORT, () => {
       logger.info(`Web server listening on port ${PORT}`);
     });
-    lifecycle.onShutdown(() => new Promise((resolve) => server.close(resolve)));
   }
 
   initializeKickBot();

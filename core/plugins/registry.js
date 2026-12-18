@@ -77,6 +77,27 @@ function patternFor(cmd) {
   return pattern;
 }
 
+const RESERVED_PATHS = ["/health", "/status"];
+
+function httpRoute(info, func) {
+  const on = info.on;
+  if (typeof on !== "string" || !/^\/([\w.~-]+\/)*([\w.~-]+|\*)?$/.test(on)) {
+    throw new Error(`An http module needs a path such as on: "/notify" or "/notify/*", got ${JSON.stringify(on)}`);
+  }
+  if (info.pattern !== undefined) throw new Error(`The http module ${on} cannot also have a pattern`);
+  if (typeof func !== "function") throw new Error(`The http module ${on} has no handler`);
+  const prefix = on.endsWith("*");
+  const route = on.replace(/\*$/, "").replace(/\/$/, "") || "/";
+  if (RESERVED_PATHS.includes(route)) throw new Error(`${route} belongs to the bot`);
+  const methods = [info.method ?? []].flat().map((m) => String(m).toUpperCase());
+  const maxBody = info.maxBody ?? 1;
+  if (!(maxBody > 0 && maxBody <= 32)) throw new Error(`The http module ${on} needs a maxBody from 1 to 32 (MB)`);
+  const same = commands.find(({ http }) => http && http.path === route && http.prefix === prefix &&
+    (!methods.length || !http.methods.length || methods.some((m) => http.methods.includes(m))));
+  if (same) console.warn(`[http] ${on} is already taken${same.source ? ` by ${path.basename(same.source)}` : ""}, the first one answers`);
+  return { path: route, prefix, methods, maxBody, public: info.public === true, allAccounts: info.allAccounts === true };
+}
+
 function commandName(cmd) {
   let source = cmd.rawPattern;
   if (source === undefined) {
@@ -89,6 +110,7 @@ function commandName(cmd) {
 }
 
 function Module(info, func) {
+  const route = info.http ? httpRoute(info, func) : null;
   // without an explicit fromMe, follow MODE at dispatch time (enumerable getter so plugins
   // listing commands still see it)
   let explicitFromMe = info.fromMe;
@@ -126,6 +148,7 @@ function Module(info, func) {
   if (info.offline) hidden("offline", true);
   if (info.adminOnly) hidden("adminOnly", true);
   if (info.followUp) hidden("followUp", true);
+  if (route) hidden("http", route);
   if (commandInfo.pattern !== undefined) {
     hidden("rawPattern", info.pattern);
     hidden("useHandler", info.handler ?? true);

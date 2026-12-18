@@ -30,17 +30,16 @@ A lightweight WhatsApp bot framework with multi-session support and extensive co
 
 ## Features
 
-- Lightweight and fast performance
-- Single and multi-session capabilities
-- Clone bots directly from WhatsApp
-- Extensive plugin system
-- Group management tools
-- Media download functionality
-- Excellent caching and session management
+- Voice and video calls from the bot, AI phone calls (Gemini), and voicemail with an AI receptionist
+- Plugins can add web pages and APIs, protected by a key
+- Several numbers in one process; `.hatch` adds a bot from chat
+- Group management, anti-delete, auto view-once, scheduled messages
+- Media downloads, stickers and editing
+- Plugins installable from a URL
 
 ## Prerequisites
 
-- Node.js (version 24 or higher)
+- Node.js 22.22, 24.15 or newer
 - Git
 - FFmpeg
 - Yarn package manager
@@ -162,6 +161,7 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `CMD_REACTION` | `false` | react to commands while they run |
 | `AUTO_READ_STATUS` | `false` | view statuses automatically |
 | `AUTO_LIKE_STATUS` | `false` | like statuses automatically |
+| `STATUS_LIKE_EMOJI` | `❤️` | emoji used to like statuses |
 
 **Private chats and calls**
 
@@ -175,6 +175,10 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `REJECT_CALLS` | `false` | reject incoming calls |
 | `CALL_REJECT_MESSAGE` | | message sent after rejecting a call |
 | `ALLOWED_CALLS` | | comma-separated numbers whose calls are never rejected |
+| `CALL_VOICEMAIL` | `false` | answer missed calls and record a message (manage with `.voicemail`) |
+| `CALL_VOICEMAIL_AI` | `false` | an AI assistant talks to the caller instead of the greeting (needs `GEMINI_API_KEY`) |
+| `CALL_AI_VOICE` | | voice for AI calls and screening (`.call voice` lists them) |
+| `GEMINI_API_KEY` | | Gemini key for AI calls and AI screening |
 
 **Groups**
 
@@ -244,27 +248,43 @@ DATABASE_SSL=true         # set false for a PostgreSQL server without SSL (defau
 SQLITE_PATH=./bot.db      # where the SQLite file lives when DATABASE_URL is not set
 PLUGIN_FETCH_TIMEOUT=15000 # milliseconds to wait for each `.install`ed plugin download at start
 TEMP_DIR=temp             # folder for temporary files (default: a raganork folder in the system temp dir)
-USE_SERVER=true           # set false to skip the built-in web server (health and status pages)
+USE_SERVER=true           # set false to skip the built-in web server (health, status and plugin pages)
 PORT=3000                 # port of that web server
+HTTP_KEY=                 # key for plugin pages and endpoints, at least 16 characters
 RENDER_API_KEY=           # Render only: lets `.update` redeploy the service
 ```
 
 Use `.mem` to see the bot's memory usage. On container platforms where every MB counts, running `node --max-old-space-size=384 index.js` directly instead of `npm start` skips the PM2 daemon (~50-70 MB).
 
-## Health and status
+## Calls
+
+- `.call <number>` calls someone and records their side; reply to an audio or video to play it to them.
+- `.call <number> ai <what to say or ask>` lets an AI make the call and report back. `.call voice` picks its voice.
+- `.voicemail on` answers missed calls and records a message. `.voicemail ai on` has an AI take the message and send you a summary.
+- `.callreject on` declines calls, with a whitelist.
+
+AI features need `GEMINI_API_KEY`. Send `.call` or `.voicemail` for all options.
+
+## Web server
 
 The built-in web server answers on `PORT`:
 
 - `/health` always returns `OK` (liveness probe for hosting platforms).
-- `/status` returns JSON with each session's state (`connected`, `lastOpenAt`, `reconnectAttempts`, `loggedOut`), uptime, memory and the message queue length. It shows no phone numbers and no session ids.
+- `/status` returns JSON with each session's state, uptime, memory and the message queue length. It shows no phone numbers and no session ids.
+
+Plugins can add their own pages and endpoints with `Module({ on: "/path", http: true }, handler)`. These need `HTTP_KEY` (`Authorization: Bearer <key>` or `?key=<key>`) unless the plugin marks them public. With several bots, put the phone number first: `/919876543210/path`. Make a key with `openssl rand -hex 24`. Only open `PORT` to the internet over HTTPS.
 
 ## Commands
 
 Default prefix: `.`
 
 - `.list` – Show available commands
+- `.menu` – Commands by category
+- `.settings` – Change settings from a menu
 - `.ping` – Check response time
+- `.call` / `.voicemail` – Calls, AI calls and voicemail
 - `.hatch` – Link another number as a new bot
+- `.install <url>` – Install a plugin
 - `.restart` – Restart bot (sudo only)
 - `.shutdown` – Stop bot (sudo only)
 - `.mem` – Show memory usage (sudo only)
@@ -278,15 +298,18 @@ raganork-md/
 │   └── sql/          # Plugin installer table
 ├── core/             # Everything the plugins run on
 │   ├── app.js        # Boot sequence and the /health and /status server
+│   ├── http-routes.js # Pages and endpoints added by plugins
 │   ├── handler.js    # Entry point for incoming messages
 │   ├── pipeline/     # Message pipeline: middleware (antibot, antispam, filters, ...) and the command dispatcher
-│   ├── session/      # One WhatsApp session: socket, reconnects, manager, features (albums, anti-delete, calls)
+│   ├── session/      # One WhatsApp session: socket, reconnects, manager, features (albums, anti-delete, voicemail)
+│   ├── calls/        # Call signaling, audio and video media
 │   ├── plugins/      # Command registry and plugin loader
 │   ├── db/           # Sequelize setup, models and per-session scoping
 │   ├── config/       # Typed settings: schema, store, derived values
 │   ├── services/     # Updater and the Render API client
 │   ├── constructors/ # Message objects handed to plugins
 │   └── private.js    # Private service layer (obfuscated on deploy)
+├── external-plugins/ # Optional plugins to `.install`
 ├── config.js         # Settings object plugins read (config.X)
 ├── main.js           # Module() and commands, for plugins
 ├── index.js          # Main entry point

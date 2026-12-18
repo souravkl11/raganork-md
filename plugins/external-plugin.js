@@ -135,8 +135,10 @@ function nameFromLoad(source) {
   fs.writeFileSync(probe, source);
   try {
     withSource(probe, () => require(probe));
-    const first = commands.find((cmd) => cmd.source === probe && cmd.pattern !== undefined);
-    return { name: first ? commandName(first) || null : null };
+    const loaded = commands.filter((cmd) => cmd.source === probe);
+    const first = loaded.find((cmd) => cmd.pattern !== undefined);
+    const route = loaded.find((cmd) => cmd.http)?.http.path.split("/")[1];
+    return { name: (first ? commandName(first) : route) || null };
   } catch (error) {
     return { error };
   } finally {
