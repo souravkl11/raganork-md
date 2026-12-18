@@ -1287,6 +1287,7 @@
       "SUDO_DEPRECATED": "_setvar vazhi SUDO set cheyyunnathu deprecated aanu!_\n\n_LID support-odu sudo users manage cheyyan `{}setsudo` command use cheyyu._",
       "PROTECTED": "_{} {}setvar vazhi maattaan pattilla. Platform settings-il maattu._",
       "SET_SECRET": "_{} vijayakaramaayi set aayi!_{}",
+      "HTTP_KEY_SHORT": "_HTTP_KEY-ku kurachenkilum {} characters venam, illenkil plugin pages ella requestum refuse cheyyum. Random aaya letters-um numbers-um mathi._",
       "SET_FAILED": "_'{}' variable set cheyyan pattiyilla. Error: {}_",
       "GETVAR_DESC": "Bot variable value edukkum",
       "GETVAR_NEED": "_Variable peru tharu. Use cheyyu: {}getvar MY_VAR_",

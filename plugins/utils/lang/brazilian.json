@@ -1286,6 +1286,7 @@
       "SUDO_DEPRECATED": "_Definir SUDO pelo setvar está obsoleto!_\n\n_Use o comando `{}setsudo` para gerenciar corretamente os usuários sudo, com suporte a LID._",
       "PROTECTED": "_{} não pode ser alterado com {}setvar. Edite-o nas configurações da plataforma._",
       "SET_SECRET": "_{} definido com sucesso!_{}",
+      "HTTP_KEY_SHORT": "_O HTTP_KEY precisa de pelo menos {} caracteres, senão as páginas de plugins recusam todo pedido. Qualquer mistura aleatória de letras e números serve._",
       "SET_FAILED": "_Falha ao definir a variável '{}'. Erro: {}_",
       "GETVAR_DESC": "Obtém o valor de uma variável do bot",
       "GETVAR_NEED": "_Informe o nome de uma variável. Use: {}getvar MY_VAR_",

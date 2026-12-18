@@ -54,6 +54,13 @@ const isSecretKey = (key) => {
   return PROTECTED_KEYS.includes(name) || /_(KEY|TOKEN|SECRET)$/.test(name);
 };
 
+// a short HTTP_KEY saves fine but every plugin page then refuses its callers
+function refusesKey(key, value) {
+  if (key.trim().toUpperCase() !== "HTTP_KEY" || !value) return false;
+  const { keyProblem } = require("../core/http-routes");
+  return Boolean(keyProblem(value));
+}
+
 const isGlobalKey = (key) => scopeOf(key.trim()) === "global";
 
 function inOwnChat(message) {
@@ -117,6 +124,9 @@ Module(
       return await message.sendReply(
         Lang.PROTECTED.format(key.trim().toUpperCase(), helpPrefix())
       );
+    }
+    if (refusesKey(key, value)) {
+      return await message.sendReply(Lang.HTTP_KEY_SHORT.format(require("../core/http-routes").MIN_KEY_LENGTH));
     }
     if (commandFor(key)) {
       return await message.sendReply(Lang.USE_VIA.format(helpPrefix() + commandFor(key), key.trim().toUpperCase()));
@@ -236,6 +246,9 @@ Module(
     const [key, ...valueParts] = input.split("=");
     const value = valueParts.join("=").trim();
     const trimmedKey = key.trim();
+    if (refusesKey(trimmedKey, value)) {
+      return await message.sendReply(Lang.HTTP_KEY_SHORT.format(require("../core/http-routes").MIN_KEY_LENGTH));
+    }
 
     try {
       if (!fs.existsSync("./config.env")) {

@@ -1291,6 +1291,7 @@
       "SUDO_DEPRECATED": "_SUDO'yu setvar ile ayarlamak artık desteklenmiyor!_\n\n_LID desteğiyle sudo kullanıcılarını düzgünce yönetmek için bunun yerine `{}setsudo` komutunu kullanın._",
       "PROTECTED": "_{} değeri {}setvar ile değiştirilemez. Platform ayarlarından düzenleyin._",
       "SET_SECRET": "_{} başarıyla ayarlandı!_{}",
+      "HTTP_KEY_SHORT": "_HTTP_KEY en az {} karakter olmalı, yoksa eklenti sayfaları her isteği reddeder. Rastgele harf ve rakamlar yeterli._",
       "SET_FAILED": "_'{}' değişkeni ayarlanamadı. Hata: {}_",
       "GETVAR_DESC": "Bot değişkeninin değerini al",
       "GETVAR_NEED": "_Lütfen bir değişken adı verin. Kullanım: {}getvar MY_VAR_",

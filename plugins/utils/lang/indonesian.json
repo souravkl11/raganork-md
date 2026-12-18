@@ -1286,6 +1286,7 @@
       "SUDO_DEPRECATED": "_Mengatur SUDO lewat setvar sudah tidak digunakan!_\n\n_Gunakan perintah `{}setsudo` untuk mengelola pengguna sudo dengan benar, termasuk dukungan LID._",
       "PROTECTED": "_{} tidak bisa diubah dengan {}setvar. Ubah di pengaturan platform._",
       "SET_SECRET": "_{} berhasil diatur!_{}",
+      "HTTP_KEY_SHORT": "_HTTP_KEY minimal {} karakter, kalau tidak halaman plugin menolak setiap permintaan. Campuran huruf dan angka acak apa saja boleh._",
       "SET_FAILED": "_Gagal mengatur variabel '{}'. Error: {}_",
       "GETVAR_DESC": "Ambil nilai variabel bot",
       "GETVAR_NEED": "_Masukkan nama variabel. Gunakan: {}getvar MY_VAR_",

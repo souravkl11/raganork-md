@@ -74,9 +74,16 @@ function pickBot(bots, { number, bot }, allAccounts) {
 
 const digest = (value) => crypto.createHash("sha256").update(value).digest();
 
+// null when HTTP_KEY can protect routes; otherwise why not
+function keyProblem(key = config.HTTP_KEY) {
+  const length = String(key || "").length;
+  if (length >= MIN_KEY_LENGTH) return null;
+  return length ? "short" : "missing";
+}
+
 function checkKey(req, query) {
   const key = String(config.HTTP_KEY || "");
-  if (key.length < MIN_KEY_LENGTH) {
+  if (keyProblem(key)) {
     throw new HttpError(403, `Set HTTP_KEY (at least ${MIN_KEY_LENGTH} characters) to use this page`);
   }
   const given = /^Bearer (.+)$/i.exec(req.headers.authorization || "")?.[1] ?? query.key ?? "";
@@ -187,4 +194,13 @@ function handleRoute(req, res, manager) {
   return true;
 }
 
-module.exports = { handleRoute };
+// a protected route with a bad key only fails when called, so tell the owner at start
+function keyWarning() {
+  const problem = keyProblem();
+  if (!problem || !commands.some((cmd) => cmd.http && !cmd.http.public)) return null;
+  return problem === "short"
+    ? `HTTP_KEY is shorter than ${MIN_KEY_LENGTH} characters, so plugin pages refuse every request. Any random mix of letters and numbers works.`
+    : "Plugins added web pages, but HTTP_KEY is not set, so they refuse every request. Set it to any random mix of letters and numbers.";
+}
+
+module.exports = { handleRoute, keyProblem, keyWarning, MIN_KEY_LENGTH };

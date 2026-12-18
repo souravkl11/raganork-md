@@ -1286,6 +1286,7 @@
       "SUDO_DEPRECATED": "_setvar se SUDO set karna deprecated hai!_\n\n_LID support ke saath sudo users sahi se manage karne ke liye `{}setsudo` command use karein._",
       "PROTECTED": "_{} ko {}setvar se change nahi kar sakte. Platform settings mein edit karein._",
       "SET_SECRET": "_{} successfully set ho gaya!_{}",
+      "HTTP_KEY_SHORT": "_HTTP_KEY kam se kam {} characters ka hona chahiye, warna plugin pages har request refuse karenge. Koi bhi random letters aur numbers chalega._",
       "SET_FAILED": "_Variable '{}' set nahi ho paya. Error: {}_",
       "GETVAR_DESC": "Bot variable ki value dekhein",
       "GETVAR_NEED": "_Please variable ka naam dein. Use karein: {}getvar MY_VAR_",

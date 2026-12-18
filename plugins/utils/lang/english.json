@@ -1286,6 +1286,7 @@
       "SUDO_DEPRECATED": "_Setting SUDO via setvar is deprecated!_\n\n_Use `{}setsudo` command instead to properly manage sudo users with LID support._",
       "PROTECTED": "_{} can't be changed with {}setvar. Edit it in the platform settings._",
       "SET_SECRET": "_{} set successfully!_{}",
+      "HTTP_KEY_SHORT": "_HTTP_KEY needs at least {} characters, or plugin pages refuse every request. Any random mix of letters and numbers works._",
       "SET_FAILED": "_Failed to set variable '{}'. Error: {}_",
       "GETVAR_DESC": "Get bot variable value",
       "GETVAR_NEED": "_Please provide a variable name. Use: {}getvar MY_VAR_",

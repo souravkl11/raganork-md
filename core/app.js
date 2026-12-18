@@ -10,7 +10,7 @@ const { SESSION, logger } = config;
 const { initializeDatabase } = require("./database");
 const { BotManager } = require("./session/manager");
 const { getQueueLength } = require("./store");
-const { handleRoute } = require("./http-routes");
+const { handleRoute, keyWarning } = require("./http-routes");
 const {
   ensureTempDir,
   TEMP_DIR,
@@ -123,6 +123,8 @@ async function boot() {
     server.listen(PORT, () => {
       logger.info(`Web server listening on port ${PORT}`);
     });
+    const warning = keyWarning();
+    if (warning) console.warn(`⚠️ ${warning}`);
   }
 
   initializeKickBot();

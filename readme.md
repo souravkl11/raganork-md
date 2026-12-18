@@ -272,7 +272,7 @@ The built-in web server answers on `PORT`:
 - `/health` always returns `OK` (liveness probe for hosting platforms).
 - `/status` returns JSON with each session's state, uptime, memory and the message queue length. It shows no phone numbers and no session ids.
 
-Plugins can add their own pages and endpoints with `Module({ on: "/path", http: true }, handler)`. These need `HTTP_KEY` (`Authorization: Bearer <key>` or `?key=<key>`) unless the plugin marks them public. With several bots, put the phone number first: `/919876543210/path`. Make a key with `openssl rand -hex 24`. Only open `PORT` to the internet over HTTPS.
+Plugins can add their own pages and endpoints with `Module({ on: "/path", http: true }, handler)`. These need `HTTP_KEY` (`Authorization: Bearer <key>` or `?key=<key>`) unless the plugin marks them public. With several bots, put the phone number first: `/919876543210/path`. The key can be any random mix of letters and numbers, at least 16 characters. Only open `PORT` to the internet over HTTPS.
 
 ## Commands
 
