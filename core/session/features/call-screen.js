@@ -5,7 +5,7 @@
 
 const config = require("../../../config");
 const audio = require("../../calls/audio");
-const { resolveVoice } = require("../../calls/voices");
+const { pickVoice } = require("../../calls/voices");
 
 const { logger } = config;
 
@@ -317,7 +317,7 @@ function createScreen(bot, call, options = {}) {
         {
           apiKey: config.GEMINI_API_KEY,
           instruction: instruction || instructionFor(bot.sock?.user?.name),
-          voiceName: resolveVoice(config.CALL_AI_VOICE),
+          voiceName: pickVoice(config.CALL_AI_VOICE),
           tools: [tool],
         },
         handlers,

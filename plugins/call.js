@@ -9,7 +9,7 @@ const config = require("../config");
 const context = require("../core/context");
 const { botIds, ownerTarget, phoneLabel } = require("../core/identity");
 const { callsFor } = require("../core/calls/manager");
-const { maleVoices, femaleVoices, resolveVoice } = require("../core/calls/voices");
+const { maleVoices, femaleVoices, RANDOM_VOICE, resolveVoice } = require("../core/calls/voices");
 const audio = require("../core/calls/audio");
 const video = require("../core/calls/video");
 const { createScreen, liveMessage, outgoingInstruction, END_OUTGOING } = require("../core/session/features/call-screen");
@@ -26,10 +26,14 @@ const EDIT_WINDOW_MS = 14 * 60 * 1000;
 const p = (text) => text.replaceAll("{p}", helpPrefix());
 const voiceHelp = (text, ...args) => p(`${text.format(...args).trimEnd()}\n\n${Lang.AI_VOICE_HELP}`);
 
+const voiceSet = (voice) =>
+  voice === RANDOM_VOICE ? Lang.AI_VOICE_RANDOM_SET : Lang.AI_VOICE_SET.format(voice);
+
 async function changeVoice(message, value) {
   const name = value.toLowerCase();
   if (!name || name === "list") {
-    const current = resolveVoice(config.CALL_AI_VOICE) || Lang.AI_VOICE_DEFAULT;
+    const saved = resolveVoice(config.CALL_AI_VOICE);
+    const current = saved === RANDOM_VOICE ? Lang.AI_VOICE_RANDOM : saved || Lang.AI_VOICE_DEFAULT;
     return await message.sendReply(p(Lang.AI_VOICE_LIST).format(
       current,
       maleVoices.join(", "),
@@ -39,12 +43,12 @@ async function changeVoice(message, value) {
   if (name === "default") {
     await delVar("CALL_AI_VOICE", false, { global: false });
     const inherited = resolveVoice(config.CALL_AI_VOICE);
-    return await message.sendReply(inherited ? Lang.AI_VOICE_SET.format(inherited) : Lang.AI_VOICE_RESET);
+    return await message.sendReply(inherited ? voiceSet(inherited) : Lang.AI_VOICE_RESET);
   }
   const voice = resolveVoice(value);
   if (!voice) return await message.sendReply(p(Lang.AI_VOICE_INVALID));
   await setVar("CALL_AI_VOICE", voice, false);
-  return await message.sendReply(Lang.AI_VOICE_SET.format(voice));
+  return await message.sendReply(voiceSet(voice));
 }
 
 function pickTarget(message, arg) {

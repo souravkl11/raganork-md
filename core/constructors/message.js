@@ -325,7 +325,12 @@ class Message extends Base {
       }
     );
 
-    await this.client.relayMessage(this.jid, waMessage.message, {
+    const relayed = Object.assign(
+      Object.create(waMessage.message.groupStatusMessageV2.message),
+      waMessage.message
+    );
+
+    await this.client.relayMessage(this.jid, relayed, {
       messageId: waMessage.key.id,
       additionalNodes: [{ tag: "meta", attrs: { is_group_status: "true" } }],
     });

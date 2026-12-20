@@ -12,10 +12,17 @@ const femaleVoices = Object.freeze([
   "Kore", "Laomedeia", "Leda", "Pulcherrima", "Sulafat", "Vindemiatrix", "Zephyr",
 ]);
 const voices = [...maleVoices, ...femaleVoices];
+const RANDOM_VOICE = "random";
 
 function resolveVoice(value) {
   const name = String(value ?? "").trim().toLowerCase();
+  if (name === RANDOM_VOICE) return RANDOM_VOICE;
   return voices.find((voice) => voice.toLowerCase() === name);
 }
 
-module.exports = { maleVoices, femaleVoices, resolveVoice };
+function pickVoice(value) {
+  const voice = resolveVoice(value);
+  return voice === RANDOM_VOICE ? voices[Math.floor(Math.random() * voices.length)] : voice;
+}
+
+module.exports = { maleVoices, femaleVoices, RANDOM_VOICE, resolveVoice, pickVoice };

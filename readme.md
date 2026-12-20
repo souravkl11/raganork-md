@@ -177,7 +177,7 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `ALLOWED_CALLS` | | comma-separated numbers whose calls are never rejected |
 | `CALL_VOICEMAIL` | `false` | answer missed calls and record a message (manage with `.voicemail`) |
 | `CALL_VOICEMAIL_AI` | `false` | an AI assistant talks to the caller instead of the greeting (needs `GEMINI_API_KEY`) |
-| `CALL_AI_VOICE` | | voice for AI calls and screening (`.call voice` lists them) |
+| `CALL_AI_VOICE` | | voice for AI calls and screening (`.call voice` lists them), or `random` for a different one each call |
 | `GEMINI_API_KEY` | | Gemini key for AI calls and AI screening |
 
 **Groups**
