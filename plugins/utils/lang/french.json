@@ -400,7 +400,7 @@
     },
     "greetings": {
       "WELCOME_DESC": "Définit le message de bienvenue. Sans argument, affiche le message actuel.",
-      "NOT_SET_WELCOME": "_Aucun message de bienvenue défini ! Consulte le wiki : https://github.com/souravkl11/raganork-md/wiki/Welcome_",
+      "NOT_SET_WELCOME": "_Aucun message de bienvenue défini ! Consulte le wiki : https://github.com/x4-bot/X4_BOT_NEW_x_regnork_",
       "WELCOME_ALREADY_SETTED": "_Déjà défini !_\n",
       "NEED_WELCOME_TEXT": "_Indique un message._",
       "WELCOME_DELETED": "_Message de bienvenue désactivé !_",
@@ -673,7 +673,7 @@
       "HTTPS_ONLY": "Seules les URL d’images en https sont acceptées",
       "TAKE_DESC": "Modifie les métadonnées d’un sticker ou d’un audio, comme le nom du pack, l’auteur, le titre, l’artiste ou la miniature.",
       "NEED_REPLY": "_Réponds à un fichier audio ou à un sticker_",
-      "DEFAULT_AUDIO_DATA": "Ryzn- Titre audio ici;Raganork - Artiste;{}",
+      "DEFAULT_AUDIO_DATA": "Ryzn- Titre audio ici;X4-MD - Artiste;{}",
       "USING_DEFAULT": "_Métadonnées audio par défaut utilisées. Utilise {}setvar AUDIO_DATA=title;artist;imageurl pour les modifier_",
       "THUMB_FAILED": "_Impossible de récupérer la miniature : {}_",
       "MP4_DESC": "Convertit un sticker animé en vidéo en conservant sa piste audio éventuelle.",
@@ -1154,9 +1154,9 @@
       "NO_GAMES": "_Aucun jeu installé._",
       "GAMES_HEADER": "*───「 Jeux disponibles 」───*\n\n",
       "SETINFO_DESC": "Affiche les commandes de configuration du bot.",
-      "SETINFO": "*───「 Configuration du profil du bot 」───*\n\n_La commande `{p}setinfo` te présente les commandes de configuration suivantes :_\n\n*Nom du bot :*\n- Commande : `{p}setname <name>`\n- Exemple : `{p}setname Raganork`\n- Description : _Définit le nom affiché du bot_\n\n*Propriétaire du bot :*\n- Commande : `{p}setowner <owner>`\n- Exemple : `{p}setowner John`\n- Description : _Définit le nom du propriétaire du bot_\n\n*Image du bot :*\n- Commande : `{p}setimage`\n- Utilisation : _Réponds à une image avec `{p}setimage`_\n- Description : _Définit l’image de profil du bot_\n\n*Format actuel :*\n_Les informations du bot sont enregistrées au format `name;owner;imagelink`_\n\n*Astuces :*\n- _Utilise `default` comme image pour revenir à l’image locale par défaut_\n- _Les modifications sont enregistrées automatiquement_\n- _Utilise `{p}menu` pour voir les informations mises à jour_",
+      "SETINFO": "*───「 Configuration du profil du bot 」───*\n\n_La commande `{p}setinfo` te présente les commandes de configuration suivantes :_\n\n*Nom du bot :*\n- Commande : `{p}setname <name>`\n- Exemple : `{p}setname X4-MD`\n- Description : _Définit le nom affiché du bot_\n\n*Propriétaire du bot :*\n- Commande : `{p}setowner <owner>`\n- Exemple : `{p}setowner John`\n- Description : _Définit le nom du propriétaire du bot_\n\n*Image du bot :*\n- Commande : `{p}setimage`\n- Utilisation : _Réponds à une image avec `{p}setimage`_\n- Description : _Définit l’image de profil du bot_\n\n*Format actuel :*\n_Les informations du bot sont enregistrées au format `name;owner;imagelink`_\n\n*Astuces :*\n- _Utilise `default` comme image pour revenir à l’image locale par défaut_\n- _Les modifications sont enregistrées automatiquement_\n- _Utilise `{p}menu` pour voir les informations mises à jour_",
       "SETNAME_DESC": "Définit le nom du bot",
-      "SETNAME_NEED": "_Indique un nom, par exemple {}setname Raganork_",
+      "SETNAME_NEED": "_Indique un nom, par exemple {}setname X4-MD_",
       "SETNAME_DONE": "_Nom du bot mis à jour !_\n\n*Nouveau nom :* {}",
       "SETOWNER_DESC": "Définit le nom du propriétaire du bot",
       "SETOWNER_NEED": "_Indique le nom du propriétaire, par exemple {}setowner OwnerName_",
@@ -1554,7 +1554,7 @@
       "ONWA_TOTAL": "_*=== Nombre total de numéros inscrits ===*_\n{}\n{}"
     },
     "start_message": {
-      "UPDATED": "*_Raganork a été mis à jour vers la version {} !_*",
+      "UPDATED": "*_X4-MD a été mis à jour vers la version {} !_*",
       "BUTTONS_TIP": "\n\n💡 *Nouveauté : boutons interactifs !*\n_Navigue dans les menus et les paramètres d’un simple appui. Essaie-les avec_ `{p}settings BUTTONS on`\n_Cette fonction est expérimentale. Envoie_ `{p}settings BUTTONS off` _pour la désactiver et masquer cette astuce._"
     },
     "hatch": {
