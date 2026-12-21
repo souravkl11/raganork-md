@@ -1,0 +1,23 @@
+name: X4-MD checks
+
+on:
+  push:
+    branches: [main, x4-customization]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: yarn
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: JavaScript syntax check
+        run: yarn test:syntax
+      - name: Regression tests
+        run: yarn test
