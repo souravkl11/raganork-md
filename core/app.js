@@ -53,7 +53,7 @@ function createServer(manager) {
       res.end(JSON.stringify(buildStatus(manager)));
     } else if (!handleRoute(req, res, manager)) {
       res.writeHead(200, { "Content-Type": "text/plain" });
-      res.end("Raganork Bot is running!");
+      res.end("X4-MD is running!");
     }
   });
 }
@@ -73,7 +73,7 @@ async function boot() {
   ensureTempDir();
   startTempSweeper();
   logger.info(`Created temporary directory at ${TEMP_DIR}`);
-  console.log(`Raganork-MD v${require("../package.json").version}`);
+  console.log(`X4-MD v${require("../package.json").version}`);
   console.log(`- Configured sessions: ${SESSION.join(", ")}\n- For multiple sessions, set SESSION=session1,session2,session3`);
   logger.info(`Configured sessions: ${SESSION.join(", ")}`);
   if (SESSION.length === 0) {

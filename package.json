@@ -1,11 +1,11 @@
 {
-  "name": "raganork-md",
+  "name": "x4-md",
   "version": "7.5.17",
-  "description": "A multi functional wa bot.",
+  "description": "X4 Gaming Technology WhatsApp automation bot.",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
-    "start": "pm2 start index.js --name raganork-md --attach --node-args=\"--max-old-space-size=${MAX_HEAP:-512}\"",
+    "start": "pm2 start index.js --name x4-md --attach --node-args=\"--max-old-space-size=${MAX_HEAP:-512}\"",
     "test": "node --test --test-force-exit test/*.test.js",
     "test:syntax": "bash scripts/quick-test.sh"
   },
@@ -13,9 +13,9 @@
     "whatsapp",
     "bot",
     "baileys",
-    "raganork"
+    "x4"
   ],
-  "author": "Sourav K",
+  "author": "X4 Gaming Technology",
   "license": "GPL-3.0-or-later",
   "dependencies": {
     "@vitalets/google-translate-api": "^9.2.1",

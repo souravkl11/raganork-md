@@ -678,7 +678,7 @@
       "HTTPS_ONLY": "Yalnızca https resim bağlantıları kabul edilir",
       "TAKE_DESC": "Çıkartma/ses paketini ve yazar adını değiştirir. Başlık, sanatçı, küçük resim vb.",
       "NEED_REPLY": "_Bir ses veya çıkartmayı yanıtlayın_",
-      "DEFAULT_AUDIO_DATA": "Ryzn- Ses başlığı buraya;Raganork - Sanatçı;{}",
+      "DEFAULT_AUDIO_DATA": "Ryzn- Ses başlığı buraya;X4-MD - Sanatçı;{}",
       "USING_DEFAULT": "_Varsayılan ses bilgisi kullanılıyor. Değiştirmek için {}setvar AUDIO_DATA=başlık;sanatçı;resimurl kullanın_",
       "THUMB_FAILED": "_Küçük resim alınamadı: {}_",
       "MP4_DESC": "Hareketli çıkartmayı videoya dönüştürür (ses çıkartmaları seslerini korur)",
@@ -1159,9 +1159,9 @@
       "NO_GAMES": "_Yüklü oyun yok._",
       "GAMES_HEADER": "*───「 Mevcut Oyunlar 」───*\n\n",
       "SETINFO_DESC": "Bot yapılandırma komutları hakkında bilgi gösterir.",
-      "SETINFO": "*───「 Bot Bilgi Yapılandırması 」───*\n\n_`{p}setinfo` yerine bu ayrı komutları kullanın:_\n\n*Bot Adı:*\n- Komut: `{p}setname <ad>`\n- Örnek: `{p}setname Raganork`\n- Açıklama: _Botun görünen adını ayarlar_\n\n*Bot Sahibi:*\n- Komut: `{p}setowner <sahip>`\n- Örnek: `{p}setowner Ahmet`\n- Açıklama: _Bot sahibinin adını ayarlar_\n\n*Bot Resmi:*\n- Komut: `{p}setimage`\n- Kullanım: _Bir resmi `{p}setimage` ile yanıtlayın_\n- Açıklama: _Botun profil resmini ayarlar_\n\n*Mevcut Format:*\n_Bot bilgisi şu şekilde saklanır: `ad;sahip;resimbağlantısı`_\n\n*İpuçları:*\n- _Varsayılan yerel resmi kullanmak için resim olarak `default` yazın_\n- _Değişiklikler otomatik kaydedilir_\n- _Güncel bilgiyi görmek için `{p}menu` kullanın_",
+      "SETINFO": "*───「 Bot Bilgi Yapılandırması 」───*\n\n_`{p}setinfo` yerine bu ayrı komutları kullanın:_\n\n*Bot Adı:*\n- Komut: `{p}setname <ad>`\n- Örnek: `{p}setname X4-MD`\n- Açıklama: _Botun görünen adını ayarlar_\n\n*Bot Sahibi:*\n- Komut: `{p}setowner <sahip>`\n- Örnek: `{p}setowner Ahmet`\n- Açıklama: _Bot sahibinin adını ayarlar_\n\n*Bot Resmi:*\n- Komut: `{p}setimage`\n- Kullanım: _Bir resmi `{p}setimage` ile yanıtlayın_\n- Açıklama: _Botun profil resmini ayarlar_\n\n*Mevcut Format:*\n_Bot bilgisi şu şekilde saklanır: `ad;sahip;resimbağlantısı`_\n\n*İpuçları:*\n- _Varsayılan yerel resmi kullanmak için resim olarak `default` yazın_\n- _Değişiklikler otomatik kaydedilir_\n- _Güncel bilgiyi görmek için `{p}menu` kullanın_",
       "SETNAME_DESC": "Bot adını ayarlar",
-      "SETNAME_NEED": "_Bir ad girin: {}setname Raganork_",
+      "SETNAME_NEED": "_Bir ad girin: {}setname X4-MD_",
       "SETNAME_DONE": "_Bot adı başarıyla güncellendi!_\n\n*Yeni Ad:* {}",
       "SETOWNER_DESC": "Bot sahibini ayarlar",
       "SETOWNER_NEED": "_Sahip girin: {}setowner SahipAdı_",
@@ -1559,7 +1559,7 @@
       "ONWA_TOTAL": "_*=== Toplam kayıtlı numara ===*_\n{}\n{}"
     },
     "start_message": {
-      "UPDATED": "*_Raganork v{} sürümüne güncellendi!_*",
+      "UPDATED": "*_X4-MD v{} sürümüne güncellendi!_*",
       "BUTTONS_TIP": "\n\n💡 *Yeni: etkileşimli butonlar!*\n_Yazmak yerine menülerde ve ayarlarda dokunarak gezin. Denemek için:_ `{p}settings BUTTONS on`\n_Deneysel bir özellik. Sana göre değil mi? Gönder:_ `{p}settings BUTTONS off` _ve bu ipucu kaybolur._"
     },
     "hatch": {

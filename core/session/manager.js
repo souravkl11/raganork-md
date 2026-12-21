@@ -10,7 +10,6 @@ const { CustomAuthState } = require("../auth");
 const configStore = require("../config/store");
 const { flushQueueOnShutdown, stopFlushTimer } = require("../store");
 const { ownerTarget } = require("../identity");
-const { createAnnouncementFeed } = require("../private");
 const hatchery = require("./hatchery");
 const { version } = require("../../package.json");
 
@@ -28,38 +27,11 @@ class BotManager {
         return [...this.bots.values()].filter((bot) => bot.isConnected && bot.sock);
     }
 
-    onSessionStateChange() {
-        if (!this.feed) {
-            if (this.connectedBots().length === 0) return;
-            this.feed = createAnnouncementFeed({
-                version,
-                getSessionCount: () => this.connectedBots().length,
-                onAnnouncement: (text, id) => this.broadcastAnnouncement(text, id),
-                onError: (err) => logger.debug({ err: err?.message || err }, 'announcement feed error'),
-            });
-            return;
-        }
-        this.feed.refresh();
-    }
+    // X4 intentionally does not connect to the upstream private announcement service.
+    onSessionStateChange() {}
 
-    async broadcastAnnouncement(text, id) {
-        const dedupeKey = id || text;
-        if (this.recentAnnouncements.includes(dedupeKey)) return;
-        this.recentAnnouncements.push(dedupeKey);
-        if (this.recentAnnouncements.length > RECENT_ANNOUNCEMENTS) this.recentAnnouncements.shift();
-
-        const sentTo = new Set();
-        for (const bot of this.connectedBots()) {
-            const target = () => ownerTarget(bot.sock);
-            const owner = bot.inSession ? bot.inSession(target) : target();
-            if (sentTo.has(owner)) continue;
-            sentTo.add(owner);
-            try {
-                await bot.sock.sendMessage(owner, { text });
-            } catch (err) {
-                logger.error({ session: bot.sessionId, err }, 'Failed to send announcement message');
-            }
-        }
+    async broadcastAnnouncement() {
+        return false;
     }
 
     async sessionIds() {
@@ -143,11 +115,6 @@ class BotManager {
 
     async shutdown() {
         logger.info('Shutting down all bots...');
-        if (this.feed) {
-            this.feed.close();
-            this.feed = null;
-        }
-
         for (const [sessionId, bot] of this.bots.entries()) {
             try {
                 await bot.disconnect(false); 
