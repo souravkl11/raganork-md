@@ -400,7 +400,7 @@
     },
     "greetings": {
       "WELCOME_DESC": "Define a mensagem de boas-vindas. Se você deixar em branco, mostra a mensagem de boas-vindas.",
-      "NOT_SET_WELCOME": "_Nenhuma mensagem de boas-vindas definida! Consulte a wiki: https://github.com/souravkl11/raganork-md/wiki/Welcome_",
+      "NOT_SET_WELCOME": "_Nenhuma mensagem de boas-vindas definida! Consulte a wiki: https://github.com/x4-bot/X4_BOT_NEW_x_regnork_",
       "WELCOME_ALREADY_SETTED": "_Já está definido!_\n",
       "NEED_WELCOME_TEXT": "_Preciso de uma mensagem._",
       "WELCOME_DELETED": "_Boas-vindas desativadas!_",
@@ -673,7 +673,7 @@
       "HTTPS_ONLY": "Somente URLs de imagem https são aceitas",
       "TAKE_DESC": "Altera o nome do pacote de figurinhas/áudio e do autor. Título, artista, miniatura etc.",
       "NEED_REPLY": "_Responda a um áudio ou a uma figurinha_",
-      "DEFAULT_AUDIO_DATA": "Ryzn- Título do áudio aqui;Raganork - Artista;{}",
+      "DEFAULT_AUDIO_DATA": "Ryzn- Título do áudio aqui;X4-MD - Artista;{}",
       "USING_DEFAULT": "_Usando metadados de áudio padrão, use {}setvar AUDIO_DATA=título;artista;urldaimagem para alterar_",
       "THUMB_FAILED": "_Não foi possível obter a miniatura: {}_",
       "MP4_DESC": "Converte figurinha animada em vídeo (figurinhas de áudio mantêm o som)",
@@ -1154,9 +1154,9 @@
       "NO_GAMES": "_Nenhum jogo está instalado._",
       "GAMES_HEADER": "*───「 Jogos Disponíveis 」───*\n\n",
       "SETINFO_DESC": "Mostra informações sobre os comandos de configuração do bot.",
-      "SETINFO": "*───「 Configuração de Informações do Bot 」───*\n\n_Em vez de usar `{p}setinfo`, use estes comandos individuais:_\n\n*Nome do bot:*\n- Comando: `{p}setname <nome>`\n- Exemplo: `{p}setname Raganork`\n- Descrição: _Define o nome de exibição do bot_\n\n*Dono do bot:*\n- Comando: `{p}setowner <dono>`\n- Exemplo: `{p}setowner Joao`\n- Descrição: _Define o nome do dono do bot_\n\n*Imagem do bot:*\n- Comando: `{p}setimage`\n- Uso: _Responda a uma imagem com `{p}setimage`_\n- Descrição: _Define a foto de perfil do bot_\n\n*Formato atual:*\n_As informações do bot são salvas como: `nome;dono;linkdaimagem`_\n\n*Dicas:*\n- _Use `default` como imagem para usar a imagem padrão local_\n- _As alterações são salvas automaticamente_\n- _Use `{p}menu` para ver as informações atualizadas_",
+      "SETINFO": "*───「 Configuração de Informações do Bot 」───*\n\n_Em vez de usar `{p}setinfo`, use estes comandos individuais:_\n\n*Nome do bot:*\n- Comando: `{p}setname <nome>`\n- Exemplo: `{p}setname X4-MD`\n- Descrição: _Define o nome de exibição do bot_\n\n*Dono do bot:*\n- Comando: `{p}setowner <dono>`\n- Exemplo: `{p}setowner Joao`\n- Descrição: _Define o nome do dono do bot_\n\n*Imagem do bot:*\n- Comando: `{p}setimage`\n- Uso: _Responda a uma imagem com `{p}setimage`_\n- Descrição: _Define a foto de perfil do bot_\n\n*Formato atual:*\n_As informações do bot são salvas como: `nome;dono;linkdaimagem`_\n\n*Dicas:*\n- _Use `default` como imagem para usar a imagem padrão local_\n- _As alterações são salvas automaticamente_\n- _Use `{p}menu` para ver as informações atualizadas_",
       "SETNAME_DESC": "Define o nome do bot",
-      "SETNAME_NEED": "_Informe um nome: {}setname Raganork_",
+      "SETNAME_NEED": "_Informe um nome: {}setname X4-MD_",
       "SETNAME_DONE": "_Nome do bot atualizado com sucesso!_\n\n*Novo nome:* {}",
       "SETOWNER_DESC": "Define o dono do bot",
       "SETOWNER_NEED": "_Informe o dono: {}setowner NomeDoDono_",
@@ -1554,7 +1554,7 @@
       "ONWA_TOTAL": "_*=== Total de números registrados ===*_\n{}\n{}"
     },
     "start_message": {
-      "UPDATED": "*_Raganork atualizado para v{}!_*",
+      "UPDATED": "*_X4-MD atualizado para v{}!_*",
       "BUTTONS_TIP": "\n\n💡 *Novo: botões interativos!*\n_Navegue pelos menus e configurações tocando, sem digitar. Experimente com_ `{p}settings BUTTONS on`\n_Experimental. Não curtiu? Envie_ `{p}settings BUTTONS off` _e esta dica some._"
     },
     "hatch": {
