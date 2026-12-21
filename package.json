@@ -1,7 +1,7 @@
 {
   "name": "x4-md",
   "version": "7.5.17",
-  "description": "X4 Gaming Technology WhatsApp automation bot, based on Raganork-MD.",
+  "description": "X4 Gaming Technology WhatsApp automation bot.",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
@@ -13,9 +13,9 @@
     "whatsapp",
     "bot",
     "baileys",
-    "raganork"
+    "x4"
   ],
-  "author": "X4 Gaming Technology (modified from Raganork-MD)",
+  "author": "X4 Gaming Technology",
   "license": "GPL-3.0-or-later",
   "dependencies": {
     "@vitalets/google-translate-api": "^9.2.1",
