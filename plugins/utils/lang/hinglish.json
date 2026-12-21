@@ -400,7 +400,7 @@
     },
     "greetings": {
       "WELCOME_DESC": "Welcome message set karta hai. Khaali chhodo to welcome message dikhata hai.",
-      "NOT_SET_WELCOME": "_Koi welcome message set nahi hai! Wiki dekho: https://github.com/souravkl11/raganork-md/wiki/Welcome_",
+      "NOT_SET_WELCOME": "_Koi welcome message set nahi hai! Wiki dekho: https://github.com/x4-bot/X4_BOT_NEW_x_regnork_",
       "WELCOME_ALREADY_SETTED": "_Pehle se set hai!_\n",
       "NEED_WELCOME_TEXT": "_Ek message chahiye._",
       "WELCOME_DELETED": "_Welcome band kar diya!_",
@@ -673,7 +673,7 @@
       "HTTPS_ONLY": "Sirf https image URLs accept hote hain",
       "TAKE_DESC": "Sticker/audio pack aur author name badalta hai. Title, artist, thumbnail etc.",
       "NEED_REPLY": "_Audio ya sticker pe reply karo_",
-      "DEFAULT_AUDIO_DATA": "Ryzn- Audio ka title yahan;Raganork - Artist;{}",
+      "DEFAULT_AUDIO_DATA": "Ryzn- Audio ka title yahan;X4-MD - Artist;{}",
       "USING_DEFAULT": "_Default audio metadata use ho raha hai, badalne ke liye {}setvar AUDIO_DATA=title;artist;imageurl use karo_",
       "THUMB_FAILED": "_Thumbnail fetch nahi ho paya: {}_",
       "MP4_DESC": "Animated sticker ko video mein convert karta hai (audio stickers ka sound rehta hai)",
@@ -1154,9 +1154,9 @@
       "NO_GAMES": "_Koi game install nahi hai._",
       "GAMES_HEADER": "*───「 Available Games 」───*\n\n",
       "SETINFO_DESC": "Bot configuration commands ki jaankari dikhata hai.",
-      "SETINFO": "*───「 Bot Info Configuration 」───*\n\n_`{p}setinfo` ki jagah ye alag-alag commands use karein:_\n\n*Bot Name:*\n- Command: `{p}setname <name>`\n- Example: `{p}setname Raganork`\n- Description: _Bot ka display naam set karta hai_\n\n*Bot Owner:*\n- Command: `{p}setowner <owner>`\n- Example: `{p}setowner John`\n- Description: _Bot owner ka naam set karta hai_\n\n*Bot Image:*\n- Command: `{p}setimage`\n- Usage: _Image par reply karke `{p}setimage` likhein_\n- Description: _Bot ki profile image set karta hai_\n\n*Current Format:*\n_Bot info is tarah save hoti hai: `name;owner;imagelink`_\n\n*Tips:*\n- _Default local image use karne ke liye image ki jagah `default` likhein_\n- _Changes apne aap save ho jaate hain_\n- _Updated info dekhne ke liye `{p}menu` use karein_",
+      "SETINFO": "*───「 Bot Info Configuration 」───*\n\n_`{p}setinfo` ki jagah ye alag-alag commands use karein:_\n\n*Bot Name:*\n- Command: `{p}setname <name>`\n- Example: `{p}setname X4-MD`\n- Description: _Bot ka display naam set karta hai_\n\n*Bot Owner:*\n- Command: `{p}setowner <owner>`\n- Example: `{p}setowner John`\n- Description: _Bot owner ka naam set karta hai_\n\n*Bot Image:*\n- Command: `{p}setimage`\n- Usage: _Image par reply karke `{p}setimage` likhein_\n- Description: _Bot ki profile image set karta hai_\n\n*Current Format:*\n_Bot info is tarah save hoti hai: `name;owner;imagelink`_\n\n*Tips:*\n- _Default local image use karne ke liye image ki jagah `default` likhein_\n- _Changes apne aap save ho jaate hain_\n- _Updated info dekhne ke liye `{p}menu` use karein_",
       "SETNAME_DESC": "Bot ka naam set karta hai",
-      "SETNAME_NEED": "_Naam dein: {}setname Raganork_",
+      "SETNAME_NEED": "_Naam dein: {}setname X4-MD_",
       "SETNAME_DONE": "_Bot ka naam successfully update ho gaya!_\n\n*Naya naam:* {}",
       "SETOWNER_DESC": "Bot owner set karta hai",
       "SETOWNER_NEED": "_Owner dein: {}setowner OwnerName_",
@@ -1554,7 +1554,7 @@
       "ONWA_TOTAL": "_*=== Kul registered numbers ===*_\n{}\n{}"
     },
     "start_message": {
-      "UPDATED": "*_Raganork v{} par update ho gaya!_*",
+      "UPDATED": "*_X4-MD v{} par update ho gaya!_*",
       "BUTTONS_TIP": "\n\n💡 *Naya: interactive buttons!*\n_Type karne ki jagah menus aur settings mein tap karo. Try karo_ `{p}settings BUTTONS on`\n_Experimental hai. Pasand nahi? Bhejo_ `{p}settings BUTTONS off` _aur ye tip phir nahi dikhega._"
     },
     "hatch": {
