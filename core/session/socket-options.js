@@ -9,7 +9,7 @@ const { isRevoked } = require("./features/revoke-guard");
 const { logger, baileysLogger } = config;
 
 // Android companion by default: the only identity that receives view-once media.
-// WA_BROWSER=chrome keeps the old identity.
+// WA_BROWSER=chrome uses the X4-MD branded desktop identity.
 const CHROME_VALUES = new Set(["chrome", "web", "browser"]);
 const isAndroidBrowser = () => !CHROME_VALUES.has(String(config.WA_BROWSER || "").trim().toLowerCase());
 const CHROME_BROWSER = ["X4-MD", "Chrome", "1.0.0"];
