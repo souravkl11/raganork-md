@@ -674,7 +674,7 @@
       "HTTPS_ONLY": "Https image URLs mathrame swikarikkoo",
       "TAKE_DESC": "Sticker/audio pack & author peru maattunnu. Title, artist, thumbnail thudangiyava maattunnu.",
       "NEED_REPLY": "_Oru audio-kko sticker-inko reply cheyyuka_",
-      "DEFAULT_AUDIO_DATA": "Ryzn- Audio title ivide;Raganork - Artist;{}",
+      "DEFAULT_AUDIO_DATA": "Ryzn- Audio title ivide;X4-MD - Artist;{}",
       "USING_DEFAULT": "_Default audio metadata upayogikkunnu, maattan {}setvar AUDIO_DATA=title;artist;imageurl upayogikku_",
       "THUMB_FAILED": "_Thumbnail edukkan pattiyilla: {}_",
       "MP4_DESC": "Animated sticker-ine videoyilekku maattunnu (audio stickers-inte sound nilanirthum)",
@@ -1155,9 +1155,9 @@
       "NO_GAMES": "_Games onnum install cheythittilla._",
       "GAMES_HEADER": "*───「 Labhyamaya Games 」───*\n\n",
       "SETINFO_DESC": "Bot info configuration commands-inte vivarangal kaanikkunnu.",
-      "SETINFO": "*───「 Bot Info Configuration 」───*\n\n_`{p}setinfo` upayogikkunnathinu pakaram ee individual commands upayogikku:_\n\n*Bot Name:*\n- Command: `{p}setname <name>`\n- Example: `{p}setname Raganork`\n- Description: _Bot-inte display peru set cheyyunnu_\n\n*Bot Owner:*\n- Command: `{p}setowner <owner>`\n- Example: `{p}setowner John`\n- Description: _Bot owner-inte peru set cheyyunnu_\n\n*Bot Image:*\n- Command: `{p}setimage`\n- Usage: _Oru image-ne `{p}setimage` kondu reply cheyyu_\n- Description: _Bot-inte profile image set cheyyunnu_\n\n*Ippozhathe Format:*\n_Bot info store cheyyunnathu: `name;owner;imagelink`_\n\n*Tips:*\n- _Local default image use cheyyan `default` image aayi tharu_\n- _Changes automatic aayi save aakum_\n- _Puthiya info kaanan `{p}menu` use cheyyu_",
+      "SETINFO": "*───「 Bot Info Configuration 」───*\n\n_`{p}setinfo` upayogikkunnathinu pakaram ee individual commands upayogikku:_\n\n*Bot Name:*\n- Command: `{p}setname <name>`\n- Example: `{p}setname X4-MD`\n- Description: _Bot-inte display peru set cheyyunnu_\n\n*Bot Owner:*\n- Command: `{p}setowner <owner>`\n- Example: `{p}setowner John`\n- Description: _Bot owner-inte peru set cheyyunnu_\n\n*Bot Image:*\n- Command: `{p}setimage`\n- Usage: _Oru image-ne `{p}setimage` kondu reply cheyyu_\n- Description: _Bot-inte profile image set cheyyunnu_\n\n*Ippozhathe Format:*\n_Bot info store cheyyunnathu: `name;owner;imagelink`_\n\n*Tips:*\n- _Local default image use cheyyan `default` image aayi tharu_\n- _Changes automatic aayi save aakum_\n- _Puthiya info kaanan `{p}menu` use cheyyu_",
       "SETNAME_DESC": "Bot peru set cheyyunnu",
-      "SETNAME_NEED": "_Oru peru tharu: {}setname Raganork_",
+      "SETNAME_NEED": "_Oru peru tharu: {}setname X4-MD_",
       "SETNAME_DONE": "_Bot peru vijayakaramaayi update aayi!_\n\n*Puthiya Peru:* {}",
       "SETOWNER_DESC": "Bot owner set cheyyunnu",
       "SETOWNER_NEED": "_Owner tharu: {}setowner OwnerName_",
@@ -1555,7 +1555,7 @@
       "ONWA_TOTAL": "_*=== Ella register cheytha numbers ===*_\n{}\n{}"
     },
     "start_message": {
-      "UPDATED": "*_Raganork v{} -lekku update aayi!_*",
+      "UPDATED": "*_X4-MD v{} -lekku update aayi!_*",
       "BUTTONS_TIP": "\n\n💡 *Puthiya feature: interactive buttons!*\n_Type cheyyathe menus um settings um tap cheythu use cheyyam. Try cheyyan_ `{p}settings BUTTONS on`\n_Experimental aanu. Venda enkil_ `{p}settings BUTTONS off` _ayakku, pinne ee tip varilla._"
     },
     "hatch": {
