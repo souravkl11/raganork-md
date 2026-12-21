@@ -1,5 +1,17 @@
-# Raganork-MD
+# X4-MD — X4 GAMING TECHNOLOGY
 
+> **X4-MD is a modified WhatsApp bot based on [Raganork-MD by Sourav K](https://github.com/souravkl11/raganork-md).** This fork is independently branded and configured for X4 Gaming Technology. It is not the official Raganork-MD.
+
+- Bot identity: **X4-MD**
+- Owner label: **X4 NANBAN**
+- Default mode: **private**
+- Default prefix: **.**
+- Automatic upstream updates: **disabled by default**; manual updates use this X4 repository.
+- For Render/cloud hosting, configure a private PostgreSQL database with `DATABASE_URL` and keep `SESSION` and database credentials in the hosting provider's secret environment settings.
+
+---
+
+# Raganork-MD
 <p align="center">
   <a href="https://raganork.site">
     <img src="https://i.ibb.co/QL4BQQ6/Untitled-1.png" alt="Get Session" width="300"/>
