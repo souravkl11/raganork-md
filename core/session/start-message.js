@@ -41,7 +41,7 @@ function updateText(n) {
 function buildStartMessage(config, n = null) {
   const p = prefixOf(config);
   return (
-    (n ? `${updateText(n)}\n\n` : `*_Raganork started!_*\n\n`) +
+    (n ? `${updateText(n)}\n\n` : `*_X4-MD is online!_*\n\n`) +
     `_Version:_ *v${version}*\n` +
     `_Mode:_ *${capitalizeFirstLetter(config.MODE || "private")}*\n` +
     `_Language:_ *${capitalizeFirstLetter(config.LANGUAGE || "english")}*\n` +
