@@ -36,6 +36,9 @@ test("X4 runtime does not load the inherited private announcement service", () =
 
 test("startup notification uses X4 branding", () => {
   const startMessage = read("core/session/start-message.js");
+  const menu = JSON.parse(read("plugins/utils/lang/english.json")).STRINGS.commands.MENU;
+  assert.match(menu, /\\n/);
+  assert.doesNotMatch(menu, /\\\\n/);
   assert.match(startMessage, /X4-MD is online/);
   assert.doesNotMatch(startMessage, /Raganork started/);
 });
