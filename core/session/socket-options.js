@@ -12,7 +12,7 @@ const { logger, baileysLogger } = config;
 // WA_BROWSER=chrome keeps the old identity.
 const CHROME_VALUES = new Set(["chrome", "web", "browser"]);
 const isAndroidBrowser = () => !CHROME_VALUES.has(String(config.WA_BROWSER || "").trim().toLowerCase());
-const CHROME_BROWSER = ["Raganork", "Chrome", "1.0.0"];
+const CHROME_BROWSER = ["X4-MD", "Chrome", "1.0.0"];
 const browserFor = () => (isAndroidBrowser() ? ["13", "Android", ""] : CHROME_BROWSER);
 
 // whatsapp refuses a code link from an unknown os
