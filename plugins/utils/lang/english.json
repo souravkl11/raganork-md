@@ -1156,7 +1156,7 @@
       "SETINFO_DESC": "Shows info about bot configuration commands.",
       "SETINFO": "*───「 Bot Info Configuration 」───*\n\n_Instead of using `{p}setinfo`, use these individual commands:_\n\n*Bot Name:*\n- Command: `{p}setname <name>`\n- Example: `{p}setname X4-MD`\n- Description: _Sets the bot's display name_\n\n*Bot Owner:*\n- Command: `{p}setowner <owner>`\n- Example: `{p}setowner John`\n- Description: _Sets the bot owner name_\n\n*Bot Image:*\n- Command: `{p}setimage`\n- Usage: _Reply to an image with `{p}setimage`_\n- Description: _Sets the bot's profile image_\n\n*Current Format:*\n_Bot info is stored as: `name;owner;imagelink`_\n\n*Tips:*\n- _Use `default` as image to use local default image_\n- _Changes are saved automatically_\n- _Use `{p}menu` to see the updated info_",
       "SETNAME_DESC": "Sets the bot name",
-      "SETNAME_NEED": "_Provide a name: {}setname Raganork_",
+      "SETNAME_NEED": "_Provide a name: {}setname X4-MD_",
       "SETNAME_DONE": "_Bot name updated successfully!_\n\n*New Name:* {}",
       "SETOWNER_DESC": "Sets the bot owner",
       "SETOWNER_NEED": "_Provide owner: {}setowner OwnerName_",
