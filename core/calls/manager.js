@@ -416,7 +416,11 @@ class CallManager {
   async _decryptCallKey(from, enc, callerPn) {
     const { proto, unpadRandomMax16 } = await loadBaileys();
     const repo = this.sock.signalRepository;
-    if (isLid(from) && callerPn) await repo.migrateSession(callerPn, from).catch(() => {});
+    // the caller can forge caller_pn (GHSA-gr39-hf76-ppfv): only move a session WhatsApp maps to this lid
+    if (isLid(from) && callerPn) {
+      const lid = await repo.lidMapping.getLIDForPN(callerPn).catch(() => null);
+      if (lid && userOf(lid) === userOf(from)) await repo.migrateSession(callerPn, from).catch(() => {});
+    }
     const jid = isLid(from) ? from : (await repo.lidMapping.getLIDForPN(from).catch(() => null)) || from;
     const plain = await repo.decryptMessage({ jid, type: enc.attrs.type, ciphertext: enc.content });
     const key = proto.Message.decode(unpadRandomMax16(plain)).call?.callKey;

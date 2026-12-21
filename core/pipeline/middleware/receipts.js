@@ -33,7 +33,7 @@ function isOwnStatus(key, sock) {
   });
 }
 
-// without statusJidList Baileys encrypts for nobody and the like never arrives
+// Baileys sends the like to key.participant; statusJidList is only its fallback
 async function likeStatus(sock, msg, emoji) {
   const { jidNormalizedUser } = await loadBaileys();
   const poster = posterOf(msg.key);
