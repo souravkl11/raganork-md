@@ -42,3 +42,17 @@ test("startup notification uses X4 branding", () => {
   assert.match(startMessage, /X4-MD is online/);
   assert.doesNotMatch(startMessage, /Raganork started/);
 });
+
+test("WhatsApp browser identity uses X4 branding", () => {
+  const socketOptions = read("core/session/socket-options.js");
+  assert.match(socketOptions, /const CHROME_BROWSER = \["X4-MD", "Chrome", "1\.0\.0"\]/);
+  const pkg = JSON.parse(read("package.json"));
+  assert.equal(pkg.name, "x4-md");
+  assert.equal(pkg.author, "X4 Gaming Technology");
+  assert.equal(pkg.keywords.includes("raganork"), false);
+});
+
+test("English user-facing strings do not display the upstream bot name", () => {
+  const english = JSON.parse(read("plugins/utils/lang/english.json"));
+  assert.doesNotMatch(JSON.stringify(english), /Raganork|souravkl11/i);
+});
