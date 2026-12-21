@@ -1147,7 +1147,7 @@
       "MENU_DESC": "Displays the bot command menu.",
       "MY_BOT": "X4-MD",
       "UNKNOWN_OS": "Unknown OS",
-      "MENU": "╭═══〘 `X4 GAMING TECHNOLOGY` 〙═══⊷❍\\n┃✦╭──────────────\\n┃✦│\\n┃✦│ _*`Owner`*_ : {owner}\\n┃✦│ _*`User`*_ : {user}\\n┃✦│ _*`Mode`*_ : {mode}\\n┃✦│ _*`Server`*_ : {server}\\n┃✦│ _*`Available RAM`*_ : {used} of {total}\\n┃✦│ _*`Total Users`*_ : {users}\\n┃✦│ _*`Version`*_ : {version}\\n┃✦╰──────────────\\n╰═════════════════⊷\\n\\n{commands}",
+      "MENU": "╭═══〘 `X4 GAMING TECHNOLOGY` 〙═══⊷❍\n┃✦╭──────────────\n┃✦│\n┃✦│ _*`Owner`*_ : {owner}\n┃✦│ _*`User`*_ : {user}\n┃✦│ _*`Mode`*_ : {mode}\n┃✦│ _*`Server`*_ : {server}\n┃✦│ _*`Available RAM`*_ : {used} of {total}\n┃✦│ _*`Total Users`*_ : {users}\n┃✦│ _*`Version`*_ : {version}\n┃✦╰──────────────\n╰═════════════════⊷\n\n{commands}",
       "MENU_CARD": "# {name}\n_v{version} · {mode} mode · {server}_\n\n*Owner:* {owner}\n*User:* {user}\n*Free RAM:* {used} of {total}\n*Users:* {users}",
       "MENU_FOOTER": "_Send `{p}info <command>` for details, or `{p}list` for every command._",
       "GAMES_DESC": "Lists all available games",
