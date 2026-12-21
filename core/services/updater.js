@@ -12,9 +12,9 @@ const config = require("../../config");
 const renderDeploy = require("./render-api");
 const localPackageJson = require("../../package.json");
 
-const REPO_URL = "https://github.com/souravkl11/raganork-md.git";
+const REPO_URL = "https://github.com/x4-bot/X4_BOT_NEW_x_regnork.git";
 const REMOTE_PACKAGE_URL =
-  "https://raw.githubusercontent.com/souravkl11/raganork-md/main/package.json";
+  "https://raw.githubusercontent.com/x4-bot/X4_BOT_NEW_x_regnork/main/package.json";
 
 // plugins/ holds installed gist plugins and hand edits; never block an update on them
 const SAFE_DIR = "plugins/";
