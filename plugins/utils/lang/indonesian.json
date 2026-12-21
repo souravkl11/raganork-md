@@ -400,7 +400,7 @@
     },
     "greetings": {
       "WELCOME_DESC": "Mengatur pesan selamat datang. Jika kamu mengosongkannya, akan ditampilkan pesan selamat datang.",
-      "NOT_SET_WELCOME": "_Belum ada pesan selamat datang! Lihat wiki: https://github.com/souravkl11/raganork-md/wiki/Welcome_",
+      "NOT_SET_WELCOME": "_Belum ada pesan selamat datang! Lihat wiki: https://github.com/x4-bot/X4_BOT_NEW_x_regnork_",
       "WELCOME_ALREADY_SETTED": "_Sudah diatur!_\n",
       "NEED_WELCOME_TEXT": "_Butuh pesan._",
       "WELCOME_DELETED": "_Sambutan dinonaktifkan!_",
@@ -673,7 +673,7 @@
       "HTTPS_ONLY": "Hanya URL gambar https yang diterima",
       "TAKE_DESC": "Mengubah nama paket stiker/audio & author. Judul, artis, thumbnail, dll.",
       "NEED_REPLY": "_Balas sebuah audio atau stiker_",
-      "DEFAULT_AUDIO_DATA": "Ryzn- Judul audio di sini;Raganork - Artis;{}",
+      "DEFAULT_AUDIO_DATA": "Ryzn- Judul audio di sini;X4-MD - Artis;{}",
       "USING_DEFAULT": "_Menggunakan metadata audio default, gunakan {}setvar AUDIO_DATA=judul;artis;urlgambar untuk mengubah_",
       "THUMB_FAILED": "_Tidak dapat mengambil thumbnail: {}_",
       "MP4_DESC": "Mengubah stiker animasi menjadi video (stiker audio tetap mempertahankan suaranya)",
@@ -1154,9 +1154,9 @@
       "NO_GAMES": "_Tidak ada game yang terpasang._",
       "GAMES_HEADER": "*───「 Game Tersedia 」───*\n\n",
       "SETINFO_DESC": "Menampilkan info tentang perintah konfigurasi bot.",
-      "SETINFO": "*───「 Konfigurasi Info Bot 」───*\n\n_Alih-alih menggunakan `{p}setinfo`, gunakan perintah terpisah berikut:_\n\n*Nama Bot:*\n- Perintah: `{p}setname <nama>`\n- Contoh: `{p}setname Raganork`\n- Deskripsi: _Mengatur nama tampilan bot_\n\n*Owner Bot:*\n- Perintah: `{p}setowner <owner>`\n- Contoh: `{p}setowner John`\n- Deskripsi: _Mengatur nama owner bot_\n\n*Gambar Bot:*\n- Perintah: `{p}setimage`\n- Penggunaan: _Balas gambar dengan `{p}setimage`_\n- Deskripsi: _Mengatur foto profil bot_\n\n*Format Saat Ini:*\n_Info bot disimpan sebagai: `nama;owner;linkgambar`_\n\n*Tips:*\n- _Gunakan `default` sebagai gambar untuk memakai gambar bawaan lokal_\n- _Perubahan disimpan otomatis_\n- _Gunakan `{p}menu` untuk melihat info yang diperbarui_",
+      "SETINFO": "*───「 Konfigurasi Info Bot 」───*\n\n_Alih-alih menggunakan `{p}setinfo`, gunakan perintah terpisah berikut:_\n\n*Nama Bot:*\n- Perintah: `{p}setname <nama>`\n- Contoh: `{p}setname X4-MD`\n- Deskripsi: _Mengatur nama tampilan bot_\n\n*Owner Bot:*\n- Perintah: `{p}setowner <owner>`\n- Contoh: `{p}setowner John`\n- Deskripsi: _Mengatur nama owner bot_\n\n*Gambar Bot:*\n- Perintah: `{p}setimage`\n- Penggunaan: _Balas gambar dengan `{p}setimage`_\n- Deskripsi: _Mengatur foto profil bot_\n\n*Format Saat Ini:*\n_Info bot disimpan sebagai: `nama;owner;linkgambar`_\n\n*Tips:*\n- _Gunakan `default` sebagai gambar untuk memakai gambar bawaan lokal_\n- _Perubahan disimpan otomatis_\n- _Gunakan `{p}menu` untuk melihat info yang diperbarui_",
       "SETNAME_DESC": "Mengatur nama bot",
-      "SETNAME_NEED": "_Masukkan nama: {}setname Raganork_",
+      "SETNAME_NEED": "_Masukkan nama: {}setname X4-MD_",
       "SETNAME_DONE": "_Nama bot berhasil diperbarui!_\n\n*Nama Baru:* {}",
       "SETOWNER_DESC": "Mengatur owner bot",
       "SETOWNER_NEED": "_Masukkan owner: {}setowner NamaOwner_",
@@ -1554,7 +1554,7 @@
       "ONWA_TOTAL": "_*=== Total nomor terdaftar ===*_\n{}\n{}"
     },
     "start_message": {
-      "UPDATED": "*_Raganork diperbarui ke v{}!_*",
+      "UPDATED": "*_X4-MD diperbarui ke v{}!_*",
       "BUTTONS_TIP": "\n\n💡 *Baru: tombol interaktif!*\n_Cukup ketuk menu dan pengaturan, tanpa mengetik. Coba dengan_ `{p}settings BUTTONS on`\n_Masih eksperimental. Tidak suka? Kirim_ `{p}settings BUTTONS off` _dan tips ini tidak muncul lagi._"
     },
     "hatch": {
