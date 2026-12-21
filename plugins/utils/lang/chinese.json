@@ -400,7 +400,7 @@
     },
     "greetings": {
       "WELCOME_DESC": "设置欢迎消息。若留空，则显示当前欢迎消息。",
-      "NOT_SET_WELCOME": "_未设置欢迎消息！请查看 wiki：https://github.com/souravkl11/raganork-md/wiki/Welcome_",
+      "NOT_SET_WELCOME": "_未设置欢迎消息！请查看 wiki：https://github.com/x4-bot/X4_BOT_NEW_x_regnork_",
       "WELCOME_ALREADY_SETTED": "_已经设置过了！_\n",
       "NEED_WELCOME_TEXT": "_需要一条消息。_",
       "WELCOME_DELETED": "_欢迎消息已关闭！_",
@@ -673,7 +673,7 @@
       "HTTPS_ONLY": "仅接受 https 图片链接",
       "TAKE_DESC": "更改贴纸/音频包及作者名称、标题、艺术家、缩略图等。",
       "NEED_REPLY": "_请回复一条音频或贴纸_",
-      "DEFAULT_AUDIO_DATA": "Ryzn- 音频标题;Raganork - 艺术家;{}",
+      "DEFAULT_AUDIO_DATA": "Ryzn- 音频标题;X4-MD - 艺术家;{}",
       "USING_DEFAULT": "_正在使用默认音频元数据，使用 {}setvar AUDIO_DATA=title;artist;imageurl 进行更改_",
       "THUMB_FAILED": "_无法获取缩略图：{}_",
       "MP4_DESC": "将动态贴纸转换为视频（音频贴纸保留声音）",
@@ -1154,9 +1154,9 @@
       "NO_GAMES": "_未安装任何游戏。_",
       "GAMES_HEADER": "*───「 可用游戏 」───*\n\n",
       "SETINFO_DESC": "显示机器人配置命令的相关信息。",
-      "SETINFO": "*───「 机器人信息配置 」───*\n\n_请不要使用 `{p}setinfo`，而是使用以下单独的命令:_\n\n*机器人名称:*\n- 命令: `{p}setname <名称>`\n- 示例: `{p}setname Raganork`\n- 描述: _设置机器人的显示名称_\n\n*机器人所有者:*\n- 命令: `{p}setowner <所有者>`\n- 示例: `{p}setowner John`\n- 描述: _设置机器人所有者名称_\n\n*机器人图片:*\n- 命令: `{p}setimage`\n- 用法: _回复一张图片并使用 `{p}setimage`_\n- 描述: _设置机器人的头像图片_\n\n*当前格式:*\n_机器人信息的存储格式为: `名称;所有者;图片链接`_\n\n*小贴士:*\n- _将图片设为 `default` 可使用本地默认图片_\n- _更改会自动保存_\n- _使用 `{p}menu` 查看更新后的信息_",
+      "SETINFO": "*───「 机器人信息配置 」───*\n\n_请不要使用 `{p}setinfo`，而是使用以下单独的命令:_\n\n*机器人名称:*\n- 命令: `{p}setname <名称>`\n- 示例: `{p}setname X4-MD`\n- 描述: _设置机器人的显示名称_\n\n*机器人所有者:*\n- 命令: `{p}setowner <所有者>`\n- 示例: `{p}setowner John`\n- 描述: _设置机器人所有者名称_\n\n*机器人图片:*\n- 命令: `{p}setimage`\n- 用法: _回复一张图片并使用 `{p}setimage`_\n- 描述: _设置机器人的头像图片_\n\n*当前格式:*\n_机器人信息的存储格式为: `名称;所有者;图片链接`_\n\n*小贴士:*\n- _将图片设为 `default` 可使用本地默认图片_\n- _更改会自动保存_\n- _使用 `{p}menu` 查看更新后的信息_",
       "SETNAME_DESC": "设置机器人名称",
-      "SETNAME_NEED": "_请提供名称: {}setname Raganork_",
+      "SETNAME_NEED": "_请提供名称: {}setname X4-MD_",
       "SETNAME_DONE": "_机器人名称更新成功！_\n\n*新名称:* {}",
       "SETOWNER_DESC": "设置机器人所有者",
       "SETOWNER_NEED": "_请提供所有者: {}setowner 所有者名称_",
@@ -1554,7 +1554,7 @@
       "ONWA_TOTAL": "_*=== 已注册号码总数 ===*_\n{}\n{}"
     },
     "start_message": {
-      "UPDATED": "*_Raganork 已更新到 v{}！_*",
+      "UPDATED": "*_X4-MD 已更新到 v{}！_*",
       "BUTTONS_TIP": "\n\n💡 *新功能：交互按钮！*\n_无需输入，点一点就能浏览菜单和设置。发送_ `{p}settings BUTTONS on` _试试_\n_实验性功能。不需要？发送_ `{p}settings BUTTONS off` _此提示将不再显示。_"
     },
     "hatch": {
