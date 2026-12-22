@@ -79,6 +79,7 @@ const entries = {
   ANTI_DELETE: { type: "string", default: false, env: legacyBool },
   SUDO: { type: "string", default: "" },
   LANGUAGE: { type: "string", default: "english", scope: "global", restart: true },
+  TZ: { type: "string", default: "", scope: "global" },
   AUTO_UPDATE: { type: "bool", default: true, scope: "global" },
   SUPPORT_GROUP: { type: "string", default: "https://t.me/raganork_in" },
   MAX_RECONNECT_ATTEMPTS: { type: "int", default: 10, scope: "global" },

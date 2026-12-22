@@ -22,6 +22,7 @@ async function loadDbConfig() {
     const dbConfig = {};
     for (const v of variables) dbConfig[v.key] = v.value;
     config.loadFromDB(dbConfig);
+    require("../timezone").applyTimezone();
   }
 }
 

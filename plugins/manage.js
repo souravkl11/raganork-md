@@ -33,6 +33,7 @@ const ui = require("../core/ui");
 const fs = require("fs");
 const configStore = require("../core/config/store");
 const { resolveVoice } = require("../core/calls/voices");
+const { zoneName } = require("../core/timezone");
 const { adminAccessFor, adminAccessOverride, adminAccessGlobal, withAdminAccess } = require("../core/identity");
 const context = require("../core/context");
 const identity = require("../core/identity");
@@ -132,9 +133,16 @@ Module(
       return await message.sendReply(Lang.USE_VIA.format(helpPrefix() + commandFor(key), key.trim().toUpperCase()));
     }
 
-    if (isGlobalKey(key) && !(await hostOnly(message))) return;
+    const isTimezone = key.trim().toUpperCase() === "TZ";
+    if ((isTimezone || isGlobalKey(key)) && !(await hostOnly(message))) return;
 
     try {
+      if (isTimezone) {
+        if (!zoneName(value)) return await message.sendReply(Lang.TZ_INVALID.format(helpPrefix()));
+        await setVar("TZ", value);
+        const now = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        return await message.sendReply(Lang.TZ_SET.format(value, now));
+      }
       if (key.trim().toUpperCase() === "CALL_AI_VOICE") {
         const voice = resolveVoice(value);
         if (!voice) {

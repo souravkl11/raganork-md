@@ -312,6 +312,12 @@ events.on("schedule:changed", ({ accountId } = {}) => {
   }
 });
 
+events.on("timezone:changed", () => {
+  for (const sessionId of sessions.keys()) {
+    rebuild(sessionId, { force: true }).catch((error) => console.error("Could not rebuild schedules:", error.message));
+  }
+});
+
 const detectPlatform = () => platform.detect();
 
 function supportsAutoUpdate() {
