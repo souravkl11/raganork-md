@@ -16,12 +16,16 @@ const { version } = require("../../package.json");
 
 const RECENT_ANNOUNCEMENTS = 50;
 const SHUTDOWN_SETTLE_MS = 500;
+const BOOT_RETRY_BASE_MS = 30 * 1000;
+const BOOT_RETRY_MAX_MS = 30 * 60 * 1000;
 
 class BotManager {
     constructor() {
         this.bots = new Map();
         this.feed = null;
         this.recentAnnouncements = [];
+        this.bootRetries = new Map();
+        this.stopping = false;
     }
 
     connectedBots() {
@@ -84,9 +88,9 @@ class BotManager {
         }
         const loaded = [];
         for (const sessionId of ids) {
+            const bot = new WhatsAppBot(sessionId);
             try {
                 logger.info({ session: sessionId }, `Attempting to initialize bot for session.`);
-                const bot = new WhatsAppBot(sessionId);
                 bot.manager = this;
                 // boot only, so bots hatched while the flag is set survive
                 if (logoutHatched && hatchery.isHatchedId(sessionId)) bot.forceLogout = true;
@@ -94,7 +98,8 @@ class BotManager {
                 loaded.push(bot);
             } catch (error) {
                 logger.error({ session: sessionId, err: error }, `Overall failure to initialize bot in BotManager`);
-                if (hatchery.isHatchedId(sessionId)) await this.pruneHatched(sessionId);
+                if (hatchery.isHatchedId(sessionId) && (await this.pruneHatched(sessionId))) continue;
+                this.retryBoot(bot);
             }
         }
 
@@ -109,23 +114,51 @@ class BotManager {
                     logger.info({ session: sessionId }, `Bot initialization scheduled. Connection status will follow.`);
                 } else {
                     logger.error({ session: sessionId }, `Bot object for session could not be initialized (sock is null).`);
+                    this.retryBoot(bot);
                 }
             } catch (error) {
 
                 logger.error({ session: sessionId, err: error }, `Overall failure to initialize bot in BotManager`);
+                this.retryBoot(bot);
             }
         }
+    }
+
+    // the database or session backend can be down at boot; once connected, the bot reconnects by itself
+    retryBoot(bot, attempt = 0) {
+        if (this.stopping) return;
+        const { sessionId } = bot;
+        const delay = Math.min(BOOT_RETRY_MAX_MS, BOOT_RETRY_BASE_MS * 2 ** attempt);
+        console.warn(`[${sessionId}] Could not start this bot, trying again in ${Math.round(delay / 1000)}s.`);
+        const timer = setTimeout(async () => {
+            this.bootRetries.delete(sessionId);
+            try {
+                await bot.loadAuth();
+                await configStore.reloadSessions();
+                if (this.stopping) return;
+                await bot.connect();
+                if (!bot.sock) throw new Error("no socket");
+                this.bots.set(sessionId, bot);
+            } catch (error) {
+                logger.error({ session: sessionId, err: error }, `Retry to start bot failed`);
+                this.retryBoot(bot, attempt + 1);
+            }
+        }, delay);
+        timer.unref?.();
+        this.bootRetries.set(sessionId, timer);
     }
 
     // only once its creds row is really gone: a db hiccup at boot must not drop a working bot
     async pruneHatched(sessionId) {
         try {
             const { WhatsappSession } = require("../database");
-            if (await WhatsappSession.count({ where: { sessionId } })) return;
+            if (await WhatsappSession.count({ where: { sessionId } })) return false;
             await hatchery.unregister(sessionId);
             console.warn(`⚠️ [${sessionId}] A hatched bot lost its login and was removed. Link it again with the hatch command.`);
+            return true;
         } catch (error) {
             logger.error({ session: sessionId, err: error }, `Failed to prune hatched session`);
+            return false;
         }
     }
 
@@ -143,6 +176,9 @@ class BotManager {
 
     async shutdown() {
         logger.info('Shutting down all bots...');
+        this.stopping = true;
+        for (const timer of this.bootRetries.values()) clearTimeout(timer);
+        this.bootRetries.clear();
         if (this.feed) {
             this.feed.close();
             this.feed = null;

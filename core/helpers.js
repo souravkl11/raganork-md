@@ -7,6 +7,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const { Readable } = require("stream");
+const { pipeline } = require("stream/promises");
 const ffmpeg = require("fluent-ffmpeg");
 
 const FFMPEG_CONCURRENCY = Math.max(1, parseInt(process.env.FFMPEG_CONCURRENCY || "2", 10) || 2);
@@ -64,6 +65,17 @@ function uniqueTempPath(name) {
   return getTempPath(
     `${base}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`,
   );
+}
+
+// pipe() alone never settles when the source fails
+async function saveStream(stream, file) {
+  try {
+    await pipeline(stream, fs.createWriteStream(file));
+    return file;
+  } catch (error) {
+    await fs.promises.rm(file, { force: true }).catch(() => {});
+    throw error;
+  }
 }
 
 function runFfmpeg(command, output) {
@@ -520,6 +532,7 @@ module.exports = {
   getTempPath,
   getTempSubdir,
   uniqueTempPath,
+  saveStream,
   runFfmpeg,
   startTempSweeper,
 };

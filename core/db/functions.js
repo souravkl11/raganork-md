@@ -242,6 +242,26 @@ function splitList(list) {
     : [];
 }
 
+function linkPath(url) {
+  const rest = String(url).trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+  const start = rest.search(/[/?#]/);
+  return start === -1 ? "" : rest.slice(start);
+}
+
+// "x.com" is that site, "x.com/page" that part of it, ".ru" an ending, "casino" any link with the word
+function matchesBlockEntry(url, entry) {
+  const clean = entry.replace(/^\*(?=\.)/, "");
+  const host = linkHost(url);
+  if (clean.startsWith(".")) return host.endsWith(clean);
+  const entryHost = linkHost(clean);
+  if (!entryHost) return false;
+  if (!entryHost.includes(".")) return String(url).toLowerCase().includes(clean);
+  return (
+    (host === entryHost || host.endsWith("." + entryHost)) &&
+    linkPath(url).startsWith(linkPath(clean).replace(/\/+$/, ""))
+  );
+}
+
 function checkLinkAllowed(url, config) {
   if (!config || !config.enabled) return true;
 
@@ -252,13 +272,7 @@ function checkLinkAllowed(url, config) {
     return allowed.some((entry) => hostMatchesEntry(host, entry));
   }
 
-  const normalizedUrl = String(url).toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
-  for (const domain of splitList(config.blockedLinks)) {
-    if (normalizedUrl.includes(domain.replace(/^https?:\/\//, "").replace(/^www\./, ""))) {
-      return false;
-    }
-  }
-  return true;
+  return !splitList(config.blockedLinks).some((entry) => matchesBlockEntry(url, entry));
 }
 
 const antiSpamList = cachedList(() => antiSpamDB.findAll());

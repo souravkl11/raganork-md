@@ -128,8 +128,6 @@ async function blur(file, count = 5) {
   });
 }
 
-const attp = (text) => require("../../core/private").attp(text);
-
 // wa freezes animated stickers past ~500kb
 const MAX_ANIMATED_STICKER = (Number(process.env.STICKER_MAX_KB) || 490) * 1024;
 const VIDEO_STICKER_STEPS = [
@@ -512,7 +510,6 @@ module.exports = {
   avMix,
   webp2mp4,
   addID3,
-  attp,
   trim,
   probeDuration,
   interpolationLimit,

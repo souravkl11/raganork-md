@@ -1,5 +1,22 @@
 {
   "STRINGS": {
+    "guards": {
+      "SPAM_BLOCKED": "_检测到刷屏，你已被拉黑！_",
+      "SPAM_REPORT": "_*=== 刷屏拉黑报告 ===*_\n\n_用户：_ @{}\n_消息类型：{}_\n_时间：{}_",
+      "SPAM_KICKED": "_检测到刷屏！@{} 已被移出！_",
+      "SPAM_KICK_FAILED": "_检测到刷屏！无法移出 @{}。_",
+      "SPAM_ADMIN": "_检测到刷屏！@{} 是管理员！_",
+      "BOT_DETECTED": "_检测到机器人！_",
+      "COMMAND_DISABLED": "_你要执行的命令已被主人禁用！_"
+    },
+    "antidelete": {
+      "TITLE": "防撤回 🛡️",
+      "STATUS": "状态",
+      "CHAT": "聊天：{}",
+      "SENDER": "发送者：{}",
+      "SENT": "发送时间：{}",
+      "FAILED": "_防撤回 🛡️：有一条消息被删除，但无法恢复_\n\n{}\n_原因：{}_"
+    },
     "converters": {
       "STICKER_DESC": "创建贴纸。回复媒体即可。",
       "STICKER_NEED_REPLY": "_请回复一张图片或一段短视频！_",
@@ -41,8 +58,6 @@
       "SPED": "加速",
       "NO_VIDEO_FILES_IN_ALBUM_3": "_相册中没有视频文件。Bass 需要视频/音频文件。_",
       "ADDING_BASS_TO_FILES": "_正在为 {} 个文件添加低音..._",
-      "TEXT_TO_ANIMATED_STICKER": "文字转动态贴纸",
-      "NEED_TEXT": "*需要文字*",
       "AI_TTS_FAILED": "AI 语音合成失败",
       "CONVERTS_REPLIED_MEDIA_TO_DOCUMENT": "将回复的媒体转换为文档格式",
       "REPLY_TO_A_MEDIA_FILE": "_请回复一个媒体文件（图片、视频、音频、贴纸或文档）_",
@@ -837,6 +852,9 @@
       "USERS_FAILED": "_获取用户数据失败，请重试。_"
     },
     "schedule": {
+      "EVERY_DAY": "每天",
+      "EVERY_WEEK": "每周",
+      "REPEATS": "\n🔁 *重复：* {}\n\n_如需停止，用 {p}schedule list 查看 ID，再发送 {p}cancel <id>_",
       "FEW_SECONDS": "几秒钟",
       "MINUTE": "{} 分钟",
       "MINUTES": "{} 分钟",
@@ -856,12 +874,12 @@
       "TABLE_TIME": "时间",
       "TABLE_IN": "剩余",
       "TABLE_CONTENT": "内容",
-      "DESC": "设置稍后发送的消息。回复一条消息：schedule <jid> <time> 或 schedule <time> <jid>。`schedule list` 显示待发送的消息",
-      "NEED_REPLY": "_请回复要定时发送的消息_\n\n*用法：*\n• {p}schedule <jid> <time>\n• {p}schedule <time> <jid>\n• {p}schedule list\n\n*时间格式：*\n• 2h30m（2 小时 30 分钟）\n• 1d（1 天）\n• 30m（30 分钟）\n• 14:30（今天 14:30）\n• 2:45pm（今天下午 2:45）",
+      "DESC": "设置稍后发送的消息。回复一条消息：schedule <jid> <time> 或 schedule <time> <jid>。`schedule list` 显示待发送的消息。加上 daily 或 weekly 可重复发送：schedule <jid> daily 9am",
+      "NEED_REPLY": "_请回复要定时发送的消息_\n\n*用法：*\n• {p}schedule <jid> <time>\n• {p}schedule <time> <jid>\n• {p}schedule list\n\n*时间格式：*\n• 2h30m（2 小时 30 分钟）\n• 1d（1 天）\n• 30m（30 分钟）\n• 14:30（今天 14:30）\n• 2:45pm（今天下午 2:45）\n• daily 9am（每天上午 9:00）\n• weekly mon 9:30am（每周一上午 9:30）",
       "NEED_INPUT": "_请提供 JID 和时间_\n\n*示例：*\n• {p}schedule 919876543210@s.whatsapp.net 2h\n• {p}schedule 919876543210@lid 2h\n• {p}schedule 30m 919876543210@s.whatsapp.net",
       "NEED_BOTH": "_请同时提供 JID 和时间_",
       "BAD_JID": "_JID 格式无效。JID 应以 @g.us、@s.whatsapp.net 或 @lid 结尾_",
-      "BAD_TIME": "_时间格式无效_\n\n*支持的格式：*\n• 2h30m、1d、30m、5s\n• 14:30、2:45pm\n• YYYY-MM-DD HH:mm",
+      "BAD_TIME": "_时间格式无效_\n\n*支持的格式：*\n• 2h30m、1d、30m、5s\n• 14:30、2:45pm\n• YYYY-MM-DD HH:mm\n• daily 9am, weekly mon 9:30am",
       "PAST": "_定时时间必须在未来_",
       "TOO_SOON": "_最短定时时间为 2 分钟，请至少设置在 2 分钟之后。_",
       "SCHEDULED": "✅ *消息定时设置成功！*\n\n📅 *时间：* {}\n⏰ *距现在：* {}\n📱 *接收方：* {}",

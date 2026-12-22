@@ -1,5 +1,22 @@
 {
   "STRINGS": {
+    "guards": {
+      "SPAM_BLOCKED": "_Spam detectado, você foi bloqueado!_",
+      "SPAM_REPORT": "_*=== Relatório de bloqueio por spam ===*_\n\n_Usuário:_ @{}\n_Tipo de mensagem: {}_\n_Hora: {}_",
+      "SPAM_KICKED": "_Spam detectado! @{} foi removido!_",
+      "SPAM_KICK_FAILED": "_Spam detectado! Não foi possível remover @{}._",
+      "SPAM_ADMIN": "_Spam detectado! @{} é administrador!_",
+      "BOT_DETECTED": "_Bot detectado!_",
+      "COMMAND_DISABLED": "_O comando que você está tentando usar foi desativado pelo dono!_"
+    },
+    "antidelete": {
+      "TITLE": "Antiexclusão 🛡️",
+      "STATUS": "Status",
+      "CHAT": "Conversa: {}",
+      "SENDER": "Remetente: {}",
+      "SENT": "Enviada: {}",
+      "FAILED": "_Antiexclusão 🛡️: uma mensagem foi apagada, mas não pôde ser recuperada_\n\n{}\n_Motivo: {}_"
+    },
     "converters": {
       "STICKER_DESC": "Cria figurinhas. Responda a uma mídia.",
       "STICKER_NEED_REPLY": "_Responda a uma foto ou a um vídeo curto!_",
@@ -41,8 +58,6 @@
       "SPED": "Acelerado",
       "NO_VIDEO_FILES_IN_ALBUM_3": "_Nenhum arquivo de vídeo no álbum. O bass exige arquivos de vídeo/áudio._",
       "ADDING_BASS_TO_FILES": "_Adicionando graves a {} arquivos..._",
-      "TEXT_TO_ANIMATED_STICKER": "Texto para figurinha animada",
-      "NEED_TEXT": "*Preciso de um texto*",
       "AI_TTS_FAILED": "Falha no TTS de IA",
       "CONVERTS_REPLIED_MEDIA_TO_DOCUMENT": "Converte a mídia respondida para o formato de documento",
       "REPLY_TO_A_MEDIA_FILE": "_Responda a um arquivo de mídia (imagem, vídeo, áudio, figurinha ou documento)_",
@@ -837,6 +852,9 @@
       "USERS_FAILED": "_Falha ao buscar os dados dos usuários. Tente novamente._"
     },
     "schedule": {
+      "EVERY_DAY": "todos os dias",
+      "EVERY_WEEK": "toda semana",
+      "REPEATS": "\n🔁 *Repete:* {}\n\n_Para parar, veja o ID com {p}schedule list e envie {p}cancel <id>_",
       "FEW_SECONDS": "alguns segundos",
       "MINUTE": "{} minuto",
       "MINUTES": "{} minutos",
@@ -856,12 +874,12 @@
       "TABLE_TIME": "Hora",
       "TABLE_IN": "Em",
       "TABLE_CONTENT": "Conteúdo",
-      "DESC": "Agenda uma mensagem para ser enviada depois. Responda a uma mensagem com: schedule <jid> <horário> ou schedule <horário> <jid>. `schedule list` mostra as mensagens pendentes",
-      "NEED_REPLY": "_Responda à mensagem que você quer agendar_\n\n*Uso:*\n• {p}schedule <jid> <horário>\n• {p}schedule <horário> <jid>\n• {p}schedule list\n\n*Formatos de horário:*\n• 2h30m (2 horas e 30 minutos)\n• 1d (1 dia)\n• 30m (30 minutos)\n• 14:30 (hoje às 14:30)\n• 2:45pm (hoje às 14:45)",
+      "DESC": "Agenda uma mensagem para ser enviada depois. Responda a uma mensagem com: schedule <jid> <horário> ou schedule <horário> <jid>. `schedule list` mostra as mensagens pendentes. Use daily ou weekly para repetir: schedule <jid> daily 9am",
+      "NEED_REPLY": "_Responda à mensagem que você quer agendar_\n\n*Uso:*\n• {p}schedule <jid> <horário>\n• {p}schedule <horário> <jid>\n• {p}schedule list\n\n*Formatos de horário:*\n• 2h30m (2 horas e 30 minutos)\n• 1d (1 dia)\n• 30m (30 minutos)\n• 14:30 (hoje às 14:30)\n• 2:45pm (hoje às 14:45)\n• daily 9am (todos os dias às 9:00)\n• weekly mon 9:30am (toda segunda-feira às 9:30)",
       "NEED_INPUT": "_Informe o JID e o horário_\n\n*Exemplo:*\n• {p}schedule 919876543210@s.whatsapp.net 2h\n• {p}schedule 919876543210@lid 2h\n• {p}schedule 30m 919876543210@s.whatsapp.net",
       "NEED_BOTH": "_Informe o JID e o horário_",
       "BAD_JID": "_Formato de JID inválido. O JID deve terminar com @g.us, @s.whatsapp.net ou @lid_",
-      "BAD_TIME": "_Formato de horário inválido_\n\n*Formatos aceitos:*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• AAAA-MM-DD HH:mm",
+      "BAD_TIME": "_Formato de horário inválido_\n\n*Formatos aceitos:*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• AAAA-MM-DD HH:mm\n• daily 9am, weekly mon 9:30am",
       "PAST": "_O horário do agendamento precisa ser no futuro_",
       "TOO_SOON": "_O tempo mínimo para agendar é de 2 minutos. Agende para pelo menos 2 minutos a partir de agora._",
       "SCHEDULED": "✅ *Mensagem agendada com sucesso!*\n\n📅 *Horário:* {}\n⏰ *Daqui a:* {}\n📱 *Destino:* {}",

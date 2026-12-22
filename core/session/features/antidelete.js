@@ -77,9 +77,10 @@ async function handleAntiDelete(bot, update) {
       recovered.key.remoteJid;
     const sameChat = targetJid === remoteJid;
 
+    const Lang = require("../../../plugins/utils/lang").getString("antidelete");
     let chatLabel = remoteJid.split("@")[0];
     if (isStatus) {
-      chatLabel = "Status";
+      chatLabel = Lang.STATUS;
     } else if (!sameChat && isGroup) {
       chatLabel = (await getGroupName(bot.sock, remoteJid)) || chatLabel;
     } else if (!sameChat && recovered.pushName) {
@@ -88,15 +89,11 @@ async function handleAntiDelete(bot, update) {
 
     const senderLabel = recovered.pushName || participantJid.split("@")[0];
     const header = [
-      "Anti-delete 🛡️",
-      ...(sameChat ? [] : [`Chat: ${chatLabel}`]),
-      `Sender: ${senderLabel}`,
+      Lang.TITLE,
+      ...(sameChat ? [] : [Lang.CHAT.format(chatLabel)]),
+      Lang.SENDER.format(senderLabel),
       ...(recovered.messageTimestamp
-        ? [
-            `Sent: ${new Date(
-              Number(recovered.messageTimestamp) * 1000,
-            ).toLocaleString()}`,
-          ]
+        ? [Lang.SENT.format(new Date(Number(recovered.messageTimestamp) * 1000).toLocaleString())]
         : []),
     ].join("\n");
     // the anchor is looked up when its turn comes, so the rest of a bulk delete is known and skipped
@@ -131,7 +128,7 @@ async function handleAntiDelete(bot, update) {
         });
       } catch (error) {
         await bot.sock.sendMessage(targetJid, {
-          text: `_Anti-delete 🛡️: a message was deleted but could not be recovered_\n\n${header}\n_Reason: ${error.message}_`,
+          text: Lang.FAILED.format(header, error.message),
         });
         throw error;
       }

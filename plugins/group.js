@@ -19,13 +19,12 @@ const { Module } = require("../main");
 const { getFullMessage, fetchRecentChats } = require("../core/store");
 const { helpPrefix } = require("../core/plugins/registry");
 const { isOwner, isBot, adminAccessFor } = require("../core/identity");
-const context = require("../core/context");
+const { timedMutes } = require("./utils/db/schedulers");
 
 const MAX_MUTE_MINUTES = 7 * 24 * 60;
 const wait = (ms) => sleep(ms, undefined, { ref: false });
 
 const kickRuns = new Map();
-const muteTimers = new Map();
 
 const phoneOf = (member) => {
   const jid =
@@ -78,11 +77,6 @@ function parseMuteDuration(input) {
 
 const describeMinutes = (minutes) =>
   minutes % 60 === 0 ? Lang.HOUR_S.format(minutes / 60) : Lang.MINUTE_S.format(minutes);
-
-function cancelMuteTimer(key) {
-  clearTimeout(muteTimers.get(key));
-  muteTimers.delete(key);
-}
 
 const ADD_STATUS = {
   200: Lang.ADD_200,
@@ -445,9 +439,8 @@ Module(
   async (message, match) => {
     if (!(await groupAdminGuard(message, { botAdmin: true }))) return;
     const input = match[1]?.trim();
-    const key = accountKey(message.jid);
     if (!input) {
-      cancelMuteTimer(key);
+      await timedMutes.delete(message.jid);
       await message.client.groupSettingUpdate(message.jid, "announcement");
       return await message.send(Lang.MUTED);
     }
@@ -457,23 +450,7 @@ Module(
         Lang.GIVE_A_DURATION_LIKE_30M.replaceAll("{p}", helpPrefix())
       );
     await message.client.groupSettingUpdate(message.jid, "announcement");
-    cancelMuteTimer(key);
-    const { jid } = message;
-    const session = context.current();
-    const fallback = message.client;
-    const timer = setTimeout(async () => {
-      muteTimers.delete(key);
-      // the socket is replaced on every reconnect, so ask the session for the live one
-      const client = session?.bot?.sock || fallback;
-      try {
-        await client.groupSettingUpdate(jid, "not_announcement");
-        await client.sendMessage(jid, { text: Lang.UNMUTED });
-      } catch (error) {
-        console.error(`Scheduled unmute failed for ${jid}:`, error.message);
-      }
-    }, minutes * 60 * 1000);
-    timer.unref();
-    muteTimers.set(key, timer);
+    await timedMutes.set(message.jid, new Date(Date.now() + minutes * 60 * 1000));
     await message.send(
       Lang.MUTED_FOR_I_WILL_UNMUTE.format(describeMinutes(minutes)).replaceAll("{p}", helpPrefix())
     );
@@ -490,7 +467,7 @@ Module(
   },
   async (message, match) => {
     if (!(await groupAdminGuard(message, { botAdmin: true }))) return;
-    cancelMuteTimer(accountKey(message.jid));
+    await timedMutes.delete(message.jid);
     await message.client.groupSettingUpdate(message.jid, "not_announcement");
     await message.send(Lang.UNMUTED);
   }

@@ -88,19 +88,18 @@ async function check(env) {
     const recentCount = await getRecentMessageCount(userJid, jid, msgTime);
     if (recentCount < msgCount) return false;
 
+    const Lang = require("../../../plugins/utils/lang").getString("guards");
     if (isPM) {
       await sock.sendMessage(
         jid,
-        { text: `_Spam detected, you have been blocked!_` },
+        { text: Lang.SPAM_BLOCKED },
         { quoted: msg },
       );
       await sock.updateBlockStatus(jid, "block");
       await sock.sendMessage(
         ownerTarget(sock),
         {
-          text: `_*=== Spam block report ===*_\n\n_User:_ @${
-            userJid?.split("@")[0]
-          }\n_MessageType: ${type}_\n_Time: ${new Date().toLocaleTimeString()}_`,
+          text: Lang.SPAM_REPORT.format(userJid?.split("@")[0], type, new Date().toLocaleTimeString()),
           mentions: [userJid],
         },
         { quoted: msg },
@@ -119,16 +118,14 @@ async function check(env) {
       await sock.sendMessage(
         jid,
         {
-          text: removed
-            ? `_Spam detected! @${userJid?.split("@")[0]} kicked!_`
-            : `_Spam detected! Could not remove @${userJid?.split("@")[0]}._`,
+          text: (removed ? Lang.SPAM_KICKED : Lang.SPAM_KICK_FAILED).format(userJid?.split("@")[0]),
           mentions: [userJid],
         },
       );
     } else {
       await sock.sendMessage(
         jid,
-        { text: `_Spam detected! @${userJid?.split("@")[0]} is an admin!_`, mentions: [userJid] },
+        { text: Lang.SPAM_ADMIN.format(userJid?.split("@")[0]), mentions: [userJid] },
         { quoted: msg },
       );
     }

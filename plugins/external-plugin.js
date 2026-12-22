@@ -32,6 +32,12 @@ const fetchPlugin = (url) =>
     transformResponse: (data) => data,
   });
 
+function uncached(url) {
+  const fresh = new URL(url);
+  fresh.searchParams.set("timestamp", Date.now());
+  return fresh.toString();
+}
+
 const isShippedFile = (name) => builtin.has(name.toLowerCase());
 
 const protectedReply = (name) =>
@@ -190,7 +196,7 @@ Module(
         url = url.toString();
       }
       try {
-        var response = await fetchPlugin(url + "?timestamp=" + new Date());
+        var response = await fetchPlugin(uncached(url));
       } catch {
         return await message.send(Lang.INVALID_URL);
       }
@@ -334,7 +340,7 @@ Module(
     }
     var url = plugins[0].dataValues.url;
     try {
-      var response = await fetchPlugin(url + "?timestamp=" + new Date());
+      var response = await fetchPlugin(uncached(url));
     } catch {
       return await m.send(Lang.INVALID_URL);
     }

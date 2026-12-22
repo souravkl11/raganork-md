@@ -18,6 +18,7 @@ const {
   pdm,
   setWarn,
   getWarn,
+  resetWarn,
   linkDetector,
   groupAdminGuard,
 } = require("./utils");
@@ -227,10 +228,9 @@ Module(
   async (message, match) => {
     if (!(await groupAdminGuard(message))) return;
 
-    const input = match[1] ? match[1].toLowerCase().trim() : "";
-    const args = input.split(" ");
-    const command = args[0];
-    const value = args.slice(1).join(" ");
+    const [, word, text] = (match[1] || "").trim().match(/^(\S*)\s*([\s\S]*)$/);
+    const command = word.toLowerCase();
+    const value = text.toLowerCase();
 
     let settings = await antilinkConfig.get(message.jid);
 
@@ -376,19 +376,19 @@ Module(
 
           if (!settings) {
             settings = await antilinkConfig.set(message.jid, {
-              customMessage: value,
+              customMessage: text,
               enabled: true,
               updatedBy: message.sender,
             });
           } else {
             settings = await antilinkConfig.update(message.jid, {
-              customMessage: value,
+              customMessage: text,
               updatedBy: message.sender,
             });
           }
 
           return await message.sendReply(
-            Lang.CUSTOM_MESSAGE_SET_MESSAGE.format(value)
+            Lang.CUSTOM_MESSAGE_SET_MESSAGE.format(text)
           );
 
         case "reset":
@@ -718,6 +718,7 @@ async function warnMember(message, usr, reason, notice) {
     );
     if (exceeded) {
       const kicked = await kickMember(message.client, message.jid, usr);
+      if (kicked) await resetWarn(message.jid, usr).catch((error) => console.error("Could not reset warnings:", error.message));
       const reply = kicked ? Lang.ACTION_USER_KICKED_FOR_EXCEEDING : Lang.WARNINGS_ERROR_FAILED_TO_KICK;
       await message.sendMessage(reply.format(notice, current, warnLimit), "text", { mentions: [usr] });
     } else {

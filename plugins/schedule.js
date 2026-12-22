@@ -83,6 +83,29 @@ function parseTime(timeStr, now = new Date()) {
   return null;
 }
 
+const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const WEEKDAY_RE =
+  /\b(?:sun(?:day)?|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?)\b/i;
+
+// "daily 9am", "weekly mon 9:30pm", "weekly 18:00" (today's weekday)
+function parseRepeat(input, now = new Date()) {
+  const [, word, rest] = String(input).trim().match(/^(daily|weekly)\b\s*(.*)$/i) || [];
+  if (!word) return null;
+  const repeat = word.toLowerCase();
+  const day = repeat === "weekly" ? rest.match(WEEKDAY_RE)?.[0] : null;
+  const clock = (day ? rest.replace(day, "") : rest).trim().replace(/^(\d{1,2})(\s*[ap]m)$/i, "$1:00$2");
+  // only a clock time repeats, not "2h" or a date
+  const time = /^\d{1,2}:\d{2}/.test(clock) ? parseTime(clock, now) : null;
+  if (!time) return { repeat, time: null };
+  if (repeat === "weekly") {
+    const target = day ? WEEKDAYS.indexOf(day.slice(0, 3).toLowerCase()) : now.getDay();
+    time.setDate(time.getDate() + ((target - time.getDay() + 7) % 7));
+  }
+  return { repeat, time };
+}
+
+const repeatLabel = (repeat) => ({ daily: Lang.EVERY_DAY, weekly: Lang.EVERY_WEEK })[repeat];
+
 // the minute poll sends a row at the first tick after its stored time
 const dueOf = (stored) => new Date(Math.ceil(stored.getTime() / 60000) * 60000);
 
@@ -138,6 +161,7 @@ async function createMessageObject(replyMessage) {
   }
   if (replyMessage.document) {
     messageObj.document = await encode();
+    if (replyMessage.caption) messageObj.caption = replyMessage.caption;
     messageObj.fileName = replyMessage.fileName || "document";
     messageObj.mimetype = replyMessage.mimetype;
     messageObj._mediaType = "document";
@@ -155,6 +179,15 @@ async function createMessageObject(replyMessage) {
   return { json: JSON.stringify(messageObj), media: messageObj._media };
 }
 
+// a row that isn't JSON is sent as plain text, so it is listed as that too
+function previewOf(message) {
+  try {
+    return JSON.parse(message) || {};
+  } catch {
+    return { text: message };
+  }
+}
+
 async function listScheduled(m) {
   try {
     const pending = await scheduledMessages.getAllPending();
@@ -166,11 +199,13 @@ async function listScheduled(m) {
     pending.sort((a, b) => a.scheduleTime.getTime() - b.scheduleTime.getTime());
     pending.forEach((msg, index) => {
       const due = dueOf(msg.scheduleTime);
-      const preview = JSON.parse(msg.message);
+      const label = repeatLabel(msg.repeat);
+      const time = formatTime(due) + (label ? ` 🔁 ${label}` : "");
+      const preview = previewOf(msg.message);
       let content = preview.text || preview.caption || Lang.MEDIA_MESSAGE;
       if (content.length > 30) content = content.substring(0, 30) + "...";
-      response += Lang.LIST_ITEM.format(index + 1, msg.id, msg.jid, formatTime(due), fromNow(due), content);
-      rows.push([msg.id, msg.jid, formatTime(due), fromNow(due), content]);
+      response += Lang.LIST_ITEM.format(index + 1, msg.id, msg.jid, time, fromNow(due), content);
+      rows.push([msg.id, msg.jid, time, fromNow(due), content]);
     });
     const footer = Lang.LIST_FOOTER.format(helpPrefix());
     response += footer;
@@ -231,7 +266,8 @@ Module(
         );
       }
     }
-    const scheduleTime = parseTime(timeStr);
+    const repeating = parseRepeat(timeStr);
+    const scheduleTime = repeating ? repeating.time : parseTime(timeStr);
     if (!scheduleTime) {
       return await m.sendReply(
         Lang.BAD_TIME
@@ -241,7 +277,7 @@ Module(
     if (originalTime <= new Date()) {
       return await m.sendReply(Lang.PAST);
     }
-    if (originalTime < new Date(Date.now() + 2 * 60000)) {
+    if (!repeating && originalTime < new Date(Date.now() + 2 * 60000)) {
       return await m.sendReply(
         Lang.TOO_SOON
       );
@@ -249,13 +285,14 @@ Module(
     try {
       const { json, media } = await createMessageObject(m.reply_message);
       try {
-        await scheduledMessages.add(jid, json, scheduleTime);
+        await scheduledMessages.add(jid, json, scheduleTime, repeating?.repeat);
       } catch (error) {
         if (media) await deleteMedia(media).catch(() => {});
         throw error;
       }
       await m.sendReply(
-        Lang.SCHEDULED.format(formatTime(originalTime), fromNow(originalTime), jid)
+        Lang.SCHEDULED.format(formatTime(originalTime), fromNow(originalTime), jid) +
+          (repeating ? Lang.REPEATS.format(repeatLabel(repeating.repeat)).replaceAll("{p}", prefix) : "")
       );
     } catch (error) {
       if (error.message === "MEDIA_TOO_LARGE") {
@@ -302,4 +339,4 @@ Module(
   }
 );
 
-module.exports = { parseTime };
+module.exports = { parseTime, parseRepeat };

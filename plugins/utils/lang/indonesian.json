@@ -1,5 +1,22 @@
 {
   "STRINGS": {
+    "guards": {
+      "SPAM_BLOCKED": "_Spam terdeteksi, kamu telah diblokir!_",
+      "SPAM_REPORT": "_*=== Laporan blokir spam ===*_\n\n_Pengguna:_ @{}\n_Jenis pesan: {}_\n_Waktu: {}_",
+      "SPAM_KICKED": "_Spam terdeteksi! @{} dikeluarkan!_",
+      "SPAM_KICK_FAILED": "_Spam terdeteksi! Tidak dapat mengeluarkan @{}._",
+      "SPAM_ADMIN": "_Spam terdeteksi! @{} adalah admin!_",
+      "BOT_DETECTED": "_Bot terdeteksi!_",
+      "COMMAND_DISABLED": "_Perintah yang kamu coba jalankan sedang dinonaktifkan oleh pemilik!_"
+    },
+    "antidelete": {
+      "TITLE": "Anti-hapus 🛡️",
+      "STATUS": "Status",
+      "CHAT": "Chat: {}",
+      "SENDER": "Pengirim: {}",
+      "SENT": "Dikirim: {}",
+      "FAILED": "_Anti-hapus 🛡️: sebuah pesan dihapus tetapi tidak dapat dipulihkan_\n\n{}\n_Alasan: {}_"
+    },
     "converters": {
       "STICKER_DESC": "Membuat stiker. Balas media.",
       "STICKER_NEED_REPLY": "_Balas foto atau video pendek!_",
@@ -41,8 +58,6 @@
       "SPED": "Cepat",
       "NO_VIDEO_FILES_IN_ALBUM_3": "_Tidak ada file video di album. Bass membutuhkan file video/audio._",
       "ADDING_BASS_TO_FILES": "_Menambahkan bass ke {} file..._",
-      "TEXT_TO_ANIMATED_STICKER": "Teks ke stiker animasi",
-      "NEED_TEXT": "*Butuh teks*",
       "AI_TTS_FAILED": "AI TTS gagal",
       "CONVERTS_REPLIED_MEDIA_TO_DOCUMENT": "Mengubah media yang dibalas ke format dokumen",
       "REPLY_TO_A_MEDIA_FILE": "_Balas file media (gambar, video, audio, stiker, atau dokumen)_",
@@ -837,6 +852,9 @@
       "USERS_FAILED": "_Gagal mengambil data pengguna. Silakan coba lagi._"
     },
     "schedule": {
+      "EVERY_DAY": "setiap hari",
+      "EVERY_WEEK": "setiap minggu",
+      "REPEATS": "\n🔁 *Berulang:* {}\n\n_Untuk menghentikannya, lihat ID dengan {p}schedule list lalu kirim {p}cancel <id>_",
       "FEW_SECONDS": "beberapa detik",
       "MINUTE": "{} menit",
       "MINUTES": "{} menit",
@@ -856,12 +874,12 @@
       "TABLE_TIME": "Waktu",
       "TABLE_IN": "Dalam",
       "TABLE_CONTENT": "Isi",
-      "DESC": "Jadwalkan pesan untuk dikirim nanti. Balas pesan dengan: schedule <jid> <waktu> atau schedule <waktu> <jid>. `schedule list` menampilkan pesan yang menunggu",
-      "NEED_REPLY": "_Balas pesan yang ingin dijadwalkan_\n\n*Penggunaan:*\n• {p}schedule <jid> <waktu>\n• {p}schedule <waktu> <jid>\n• {p}schedule list\n\n*Format waktu:*\n• 2h30m (2 jam 30 menit)\n• 1d (1 hari)\n• 30m (30 menit)\n• 14:30 (pukul 14:30 hari ini)\n• 2:45pm (pukul 2:45 PM hari ini)",
+      "DESC": "Jadwalkan pesan untuk dikirim nanti. Balas pesan dengan: schedule <jid> <waktu> atau schedule <waktu> <jid>. `schedule list` menampilkan pesan yang menunggu. Tambahkan daily atau weekly untuk mengulang: schedule <jid> daily 9am",
+      "NEED_REPLY": "_Balas pesan yang ingin dijadwalkan_\n\n*Penggunaan:*\n• {p}schedule <jid> <waktu>\n• {p}schedule <waktu> <jid>\n• {p}schedule list\n\n*Format waktu:*\n• 2h30m (2 jam 30 menit)\n• 1d (1 hari)\n• 30m (30 menit)\n• 14:30 (pukul 14:30 hari ini)\n• 2:45pm (pukul 2:45 PM hari ini)\n• daily 9am (setiap hari pukul 9:00)\n• weekly mon 9:30am (setiap Senin pukul 9:30)",
       "NEED_INPUT": "_Harap berikan JID dan waktu_\n\n*Contoh:*\n• {p}schedule 919876543210@s.whatsapp.net 2h\n• {p}schedule 919876543210@lid 2h\n• {p}schedule 30m 919876543210@s.whatsapp.net",
       "NEED_BOTH": "_Harap berikan JID dan waktu_",
       "BAD_JID": "_Format JID tidak valid. JID harus diakhiri @g.us, @s.whatsapp.net, atau @lid_",
-      "BAD_TIME": "_Format waktu tidak valid_\n\n*Format yang didukung:*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• YYYY-MM-DD HH:mm",
+      "BAD_TIME": "_Format waktu tidak valid_\n\n*Format yang didukung:*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• YYYY-MM-DD HH:mm\n• daily 9am, weekly mon 9:30am",
       "PAST": "_Waktu jadwal harus di masa depan_",
       "TOO_SOON": "_Waktu penjadwalan minimal 2 menit. Harap jadwalkan setidaknya 2 menit dari sekarang._",
       "SCHEDULED": "✅ *Pesan berhasil dijadwalkan!*\n\n📅 *Waktu:* {}\n⏰ *Dari sekarang:* {}\n📱 *Tujuan:* {}",

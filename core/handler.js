@@ -38,16 +38,17 @@ const groupUpdate = async (client, update) => {
     try {
       await cmd.function(processor);
     } catch (error) {
+      const reason = String(error?.message || error);
       if (
         ["connect", "rate", "Connect", "Timed", "auth", "forb", "busy"].some(
-          (e) => error.message.includes(e),
+          (e) => reason.includes(e),
         )
       )
-        return;
-      if (config.NOLOG === "true") return;
+        continue;
+      if (config.NOLOG === "true") continue;
       console.error(
         `[GroupUpdate] Error in handler for ${update.id}:`,
-        error.message,
+        reason,
       );
     }
   }

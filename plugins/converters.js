@@ -10,7 +10,6 @@ const {
   bass,
   sticker,
   addExif,
-  attp,
   gtts,
   gis,
   getBuffer,
@@ -152,14 +151,6 @@ Module(
     desc: Lang.STICKER_DESC,
   },
   async (message, match) => {
-    if (match[1] && match[1].trim() !== "") {
-      var result = await attp(match[1].trim());
-      return await message.sendMessage(
-        await withExif(result, stickerExif(message)),
-        "sticker"
-      );
-    }
-
     if (message.reply_message === false)
       return await message.send(Lang.STICKER_NEED_REPLY);
 
@@ -512,21 +503,6 @@ Module(
         }
         await message.sendReply(fs.readFileSync(out), "image");
       })
-    );
-  }
-);
-Module(
-  {
-    pattern: "attp ?(.*)",
-    use: "utility",
-    desc: Lang.TEXT_TO_ANIMATED_STICKER,
-  },
-  async (message, match) => {
-    if (match[1] == "") return await message.send(Lang.NEED_TEXT);
-    var result = await attp(match[1]);
-    await message.sendMessage(
-      await withExif(result, stickerExif(message)),
-      "sticker"
     );
   }
 );

@@ -14,6 +14,7 @@ const cron = require("node-cron");
 const {
   automute,
   autounmute,
+  timedMutes,
   scheduledMessages,
 } = require("./db/models/schedules");
 const localPackageJson = require("../package.json");
@@ -103,12 +104,52 @@ function muteTask(client, jid, row, sessionId, inSession, setting, text) {
     });
 }
 
+const UNMUTE_RETRY_MS = 60 * 1000;
+const CONNECTION_LOST = [408, 428];
+
+function scheduleUnmute(client, row, sessionId, inSession) {
+  if (!mayHandle(sessionId, row)) return;
+  const jid = row.chat;
+  const unmute = async () => {
+    try {
+      if (!(await timedMutes.claim(row.id))) return;
+      try {
+        await client.groupSettingUpdate(jid, "not_announcement");
+      } catch (error) {
+        if (CONNECTION_LOST.includes(error?.output?.statusCode)) {
+          await timedMutes.set(jid, new Date(Date.now() + UNMUTE_RETRY_MS));
+        }
+        throw error;
+      }
+      await client.sendMessage(jid, { text: require("../plugins/utils/lang").getString("group").UNMUTED });
+    } catch (error) {
+      console.error(`Scheduled unmute failed for ${jid}:`, error.message);
+    }
+  };
+  const timer = setTimeout(() => inSession(unmute), Math.max(0, new Date(row.until) - Date.now()));
+  timer.unref?.();
+  trackTask(sessionId, { destroy: () => clearTimeout(timer) });
+}
+
 // sent messages whose row could not be deleted yet
 const delivered = new Set();
 
-async function finish(id) {
+const REPEAT_DAYS = { daily: 1, weekly: 7 };
+const REPEAT_LATE_MS = 60 * 60 * 1000;
+
+function nextRun({ repeat, scheduleTime }, now = Date.now()) {
+  const days = REPEAT_DAYS[repeat];
+  if (!days) return null;
+  const next = new Date(scheduleTime);
+  do next.setDate(next.getDate() + days);
+  while (next <= now);
+  return next;
+}
+
+async function finish(id, next = null) {
   delivered.add(id);
-  await scheduledMessages.markAsSent(id);
+  if (next) await scheduledMessages.reschedule(id, next);
+  else await scheduledMessages.markAsSent(id);
   delivered.delete(id);
 }
 
@@ -118,14 +159,20 @@ async function sendDueMessages(client, sessionId) {
     for (const msg of messagesToSend) {
       if (!mayHandle(sessionId, msg.dataValues)) continue;
       const { id } = msg.dataValues;
+      const next = nextRun(msg.dataValues);
       let claimed = false;
       try {
         if (delivered.has(id)) {
-          await finish(id);
+          await finish(id, next);
           continue;
         }
         claimed = await scheduledMessages.claim(id);
         if (!claimed) continue;
+        // the bot was off or sending kept failing: a morning message shouldn't arrive at night
+        if (next && Date.now() - new Date(msg.dataValues.scheduleTime) > REPEAT_LATE_MS) {
+          await scheduledMessages.reschedule(id, next);
+          continue;
+        }
         const jid = msg.dataValues.jid;
         let messageData;
 
@@ -159,7 +206,7 @@ async function sendDueMessages(client, sessionId) {
         }
 
         await client.sendMessage(jid, messageData);
-        await finish(id);
+        await finish(id, next);
         console.log(`✅ Sent scheduled message to ${jid}`);
       } catch (error) {
         console.error(
@@ -178,9 +225,14 @@ async function sendDueMessages(client, sessionId) {
 
 const signatures = new Map();
 
-function signatureOf(mutes, unmutes, pending) {
+function signatureOf(mutes, unmutes, pending, timed) {
   const rows = (list) => list.map((r) => [r.dataValues.id, r.dataValues.chat, r.dataValues.time]);
-  return JSON.stringify([rows(mutes), rows(unmutes), pending.length > 0]);
+  return JSON.stringify([
+    rows(mutes),
+    rows(unmutes),
+    pending.length > 0,
+    timed.map((r) => [r.dataValues.id, r.dataValues.until]),
+  ]);
 }
 
 async function buildTasks(client, session, sessionId, { force = false } = {}) {
@@ -190,12 +242,12 @@ async function buildTasks(client, session, sessionId, { force = false } = {}) {
     signatures.delete(sessionId);
   }
 
-  const [mutes, unmutes, pending] = await inSession(() =>
-    Promise.all([automute.get(), autounmute.get(), scheduledMessages.getAllPending()])
+  const [mutes, unmutes, pending, timed] = await inSession(() =>
+    Promise.all([automute.get(), autounmute.get(), scheduledMessages.getAllPending(), timedMutes.get()])
   );
   if (sessions.get(sessionId)?.client !== client) return false;
 
-  const signature = signatureOf(mutes || [], unmutes || [], pending || []);
+  const signature = signatureOf(mutes || [], unmutes || [], pending || [], timed || []);
   if (!force && signatures.get(sessionId) === signature) return false;
 
   destroyTasks(sessionId);
@@ -220,6 +272,8 @@ async function buildTasks(client, session, sessionId, { force = false } = {}) {
       add(`${mins} ${hours} * * *`, muteTask(client, row.chat, row, sessionId, inSession, setting, text), `${setting} for ${row.chat}`);
     }
   }
+
+  for (const record of timed || []) scheduleUnmute(client, record.dataValues, sessionId, inSession);
 
   if (pending && pending.length > 0) {
     add("* * * * *", () => inSession(() => sendDueMessages(client, sessionId)), "scheduled messages");

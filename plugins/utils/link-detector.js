@@ -3,331 +3,75 @@
 // Part of Raganork-MD, free software under version 3 of the GNU General Public
 // License with additional terms. See the LICENSE and NOTICE files.
 
-const validTLDs = [
-  "com",
-  "org",
-  "net",
-  "edu",
-  "gov",
-  "mil",
-  "int",
-  "info",
-  "biz",
-  "name",
-  "pro",
-  "museum",
-  "coop",
-  "aero",
-  "jobs",
-  "mobi",
-  "travel",
-  "tel",
-  "cat",
-  "asia",
-  "post",
-  "xxx",
-  "arpa",
-  "online",
-  "tech",
-  "store",
-  "app",
-  "dev",
-  "ai",
-  "io",
-  "co",
-  "me",
-  "tv",
-  "cc",
-  "tk",
-  "ml",
-  "ga",
-  "cf",
-  "business",
-  "site",
-  "website",
-  "blog",
-  "news",
-  "media",
-  "social",
-  "email",
-  "shop",
-  "money",
-  "finance",
-  "health",
-  "fitness",
-  "sports",
-  "games",
-  "music",
-  "video",
-  "photo",
-  "art",
-  "design",
-  "fashion",
-  "food",
-  "travel",
-  "hotel",
-  "book",
-  "club",
-  "community",
-  "forum",
-  "wiki",
-  "live",
-  "stream",
-  "chat",
-  "link",
-  "click",
-  "today",
-  "now",
+const words = (text) => text.trim().split(/\s+/);
 
-  "us",
-  "uk",
-  "ca",
-  "au",
-  "de",
-  "fr",
-  "it",
-  "es",
-  "nl",
-  "be",
-  "ch",
-  "at",
-  "se",
-  "no",
-  "dk",
-  "fi",
-  "is",
-  "ie",
-  "pt",
-  "gr",
-  "tr",
-  "ru",
-  "ua",
-  "pl",
-  "cz",
-  "sk",
-  "hu",
-  "ro",
-  "bg",
-  "hr",
-  "si",
-  "rs",
-  "ba",
-  "mk",
-  "al",
-  "mt",
-  "cy",
-  "lu",
-  "li",
-  "ad",
-  "mc",
-  "sm",
-  "va",
-  "by",
-  "md",
-  "ee",
-  "lv",
-  "lt",
-  "jp",
-  "kr",
-  "cn",
-  "hk",
-  "tw",
-  "sg",
-  "my",
-  "th",
-  "ph",
-  "id",
-  "vn",
-  "bd",
-  "pk",
-  "lk",
-  "np",
-  "bt",
-  "mm",
-  "kh",
-  "la",
-  "bn",
-  "mv",
-  "af",
-  "ir",
-  "iq",
-  "sy",
-  "lb",
-  "jo",
-  "ps",
-  "il",
-  "sa",
-  "ae",
-  "qa",
-  "bh",
-  "kw",
-  "om",
-  "ye",
-  "eg",
-  "ly",
-  "tn",
-  "dz",
-  "ma",
-  "sd",
-  "et",
-  "ke",
-  "tz",
-  "ug",
-  "rw",
-  "bi",
-  "mw",
-  "zm",
-  "zw",
-  "za",
-  "na",
-  "bw",
-  "sz",
-  "ls",
-  "mg",
-  "mu",
-  "sc",
-  "km",
-  "dj",
-  "so",
-  "er",
-  "cf",
-  "td",
-  "cm",
-  "gq",
-  "ga",
-  "cg",
-  "cd",
-  "ao",
-  "st",
-  "cv",
-  "gw",
-  "gn",
-  "sl",
-  "lr",
-  "ci",
-  "gh",
-  "tg",
-  "bj",
-  "ne",
-  "bf",
-  "ml",
-  "sn",
-  "gm",
-  "mr",
-  "br",
-  "ar",
-  "cl",
-  "pe",
-  "ec",
-  "co",
-  "ve",
-  "gy",
-  "sr",
-  "uy",
-  "py",
-  "bo",
-  "mx",
-  "gt",
-  "bz",
-  "sv",
-  "hn",
-  "ni",
-  "cr",
-  "pa",
-  "cu",
-  "jm",
-  "ht",
-  "do",
-  "pr",
-  "vi",
-  "ag",
-  "bb",
-  "dm",
-  "gd",
-  "kn",
-  "lc",
-  "vc",
-  "tt",
-  "aw",
-  "cw",
-  "sx",
-  "bq",
-  "in",
-];
+// a bare name.tld with one of these is a link
+const DOMAIN_TLDS = words(`
+  com org net edu gov mil int info biz xyz online site website store shop tech app dev club vip casino
+  icu cyou cfd sbs buzz blog agency digital network solutions cloud host page asia mobi aero coop museum
+  ai io co cc tk ga cf gq fm ly ws ac au ch dk gr ru ua cz sk hu ro bg ba al mt lu li mc sm ee lv lt jp
+  kr cn hk tw sg th ph vn bd pk lk bt mm kh bn mv af ir iq sy ae qa bh kw eg tn dz sd tz ug rw bi mw zm
+  zw za bw sz ls mg sc dj td cg cd ao gw sl lr ci gh tg bj sn br ar cl ec uy bo mx gt bz sv hn cr pa jm
+  ht vi ag bb kn lc tt cw sx bq gl ge kz uz tj tm nz fj nr ax
+`);
+
+// also ordinary words, chat shorthand or file types ("ok.so", "thanks.np", "main.py"):
+// only a link with a path, or on top of another domain ending ("site.co.in")
+const WORD_TLDS = words(`
+  in so it is me no at be do my to us am as by la de es se si ne et eu il ma sa na ca ad id ke ki ni ve
+  im om mu re mo st tr ms mr dm pm kg km cm hr nu uk ps sh py md rs pl fr tf gg np gn gm gf bf tc vc
+  ye aw cv cu sr jo ml er pr pt fi ie nl cy va kp lb mk pe gd gy ng cat post name pro
+  jobs travel tel xxx arpa business news media social email money finance health fitness sports games game
+  music video photo photos art design fashion food hotel book community forum wiki live stream chat link
+  click today now top win bet zone space fun life world work best cool one run fan fans guru expert group
+  team center style tips tools support help plus red blue pink black gold city land house home love
+  zip mov lol wtf men women kim bar beer pizza cafe party dance movie show tv
+`);
+
+const wordTLDs = new Set(WORD_TLDS);
+const validTLDs = [...DOMAIN_TLDS, ...WORD_TLDS];
+const validSet = new Set(validTLDs);
+
+const LINK = new RegExp(
+  "https?:\\/\\/\\S+" +
+    "|\\bwww\\.[^\\s.]+\\.\\S+" +
+    "|(?<![a-z0-9-]|[a-z0-9-]\\.)(?:[a-z0-9][a-z0-9-]*\\.)+" +
+    `(?:${validTLDs.join("|")})(?![a-z0-9])(?::\\d+)?(?:\\/\\S*)?`,
+  "gi"
+);
+
+// a regex for this would be slow on a long run of dots
+const TRAILING = new Set(")]}>.,!?;:'\"*_~`");
 
 function isValidTLD(tld) {
-  return validTLDs.includes(tld.toLowerCase());
+  return validSet.has(tld.toLowerCase());
 }
 
 function getValidTLDs() {
   return [...validTLDs];
 }
 
-function createLinkPatterns() {
-  const tldPattern = validTLDs.join("|");
-
-  return [
-    /\bhttps?:\/\/\S+/gi,
-    /\bwww\.\S+\.\S+/gi,
-    new RegExp(
-      `\\b(?:[a-zA-Z0-9][a-zA-Z0-9-]*\\.)+(${tldPattern})(?:\\/\\S*)?\\b`,
-      "gi"
-    ),
-    new RegExp(
-      `\\b(?:[a-zA-Z0-9][a-zA-Z0-9-]*\\.)+(${tldPattern})\\b`,
-      "gi"
-    ),
-  ];
-}
-
-function isValidLink(link) {
-  if (/^https?:\/\/$/.test(link)) {
-    return false;
-  }
-
-  if (/^\w+\.\w+$/.test(link) && !link.includes("/")) {
-    const parts = link.split(".");
-    const tld = parts[parts.length - 1].toLowerCase();
-    if (!validTLDs.includes(tld)) {
-      return false;
-    }
-  }
-
-  if (/^\d+\.\d+(\.\d+)?(\.\d+)?$/.test(link)) {
-    return false;
-  }
-
-  if (link.length < 4) {
-    return false;
-  }
-
-  return true;
+function isBareLink(link, before) {
+  if (link.includes("/")) return true;
+  if (before === "@") return false;
+  const labels = link.toLowerCase().replace(/:\d+$/, "").split(".");
+  const tld = labels.pop();
+  if (!wordTLDs.has(tld)) return true;
+  const second = labels.pop();
+  return labels.length > 0 && validSet.has(second) && !wordTLDs.has(second);
 }
 
 function detectLinks(text) {
-  if (!text || typeof text !== "string") {
-    return [];
+  if (!text || typeof text !== "string") return [];
+  const links = new Set();
+  for (const { 0: match, index } of text.matchAll(LINK)) {
+    let end = match.length;
+    while (end && TRAILING.has(match[end - 1])) end--;
+    const link = match.slice(0, end);
+    if (/^https?:?\/*$/i.test(link)) continue;
+    if (/^(?:https?:\/\/|www\.)/i.test(link) || isBareLink(link, text[index - 1])) links.add(link);
   }
-
-  const spans = [];
-  for (const pattern of createLinkPatterns()) {
-    for (const m of text.matchAll(pattern)) {
-      if (isValidLink(m[0])) spans.push({ start: m.index, end: m.index + m[0].length, link: m[0] });
-    }
-  }
-
-  // a match inside a longer one is the same link seen twice
-  const kept = spans.filter(
-    (a) =>
-      !spans.some(
-        (b) =>
-          b !== a &&
-          b.start <= a.start &&
-          b.end >= a.end &&
-          (b.end - b.start > a.end - a.start || (b.end - b.start === a.end - a.start && spans.indexOf(b) < spans.indexOf(a)))
-      )
-  );
-  return [...new Set(kept.sort((x, y) => x.start - y.start).map((s) => s.link))];
+  return [...links];
 }
 
 function hasLinks(text) {
@@ -356,8 +100,6 @@ module.exports = {
   validTLDs,
   isValidTLD,
   getValidTLDs,
-  createLinkPatterns,
-  isValidLink,
   detectLinks,
   hasLinks,
   extractDomain,

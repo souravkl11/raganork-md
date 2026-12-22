@@ -228,6 +228,7 @@ Module(
 
       if (warnData.exceeded) {
         const kicked = await kickMember(message.client, message.jid, targetUser);
+        if (kicked) await resetWarn(message.jid, targetUser).catch((error) => console.error("Could not reset warnings:", error.message));
         await message.client.sendMessage(message.jid, {
           text: kicked
             ? Lang.KICKED.format(targetNumericId, reason, currentWarns, getWarnLimit())

@@ -187,7 +187,6 @@ async function pinterestDl(url) {
   return res;
 }
 const pinterestSearch = (query, limit) => priv.pinterestSearch(query, limit);
-const lyrics = (query) => priv.lyrics(query);
 const fb = (url) => priv.facebook(url);
 const igStalk = (username) => priv.igStalk(username);
 const tiktok = (url) => priv.tiktok(url);
@@ -262,7 +261,6 @@ module.exports = {
   story,
   gtts,
   getBuffer,
-  lyrics,
   apiCall,
   spotifyTrack,
 };

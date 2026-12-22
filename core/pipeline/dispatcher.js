@@ -185,7 +185,7 @@ async function prepare(cmd, env, disabled, pattern) {
     if (answersTo(env)) {
       await sock.sendMessage(
         jid,
-        { text: "_The command you are trying to execute is currently disabled by owner!_" },
+        { text: require("../../plugins/utils/lang").getString("guards").COMMAND_DISABLED },
         { quoted: msg },
       );
     }

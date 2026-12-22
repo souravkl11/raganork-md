@@ -1,5 +1,22 @@
 {
   "STRINGS": {
+    "guards": {
+      "SPAM_BLOCKED": "_Spam détecté, vous avez été bloqué !_",
+      "SPAM_REPORT": "_*=== Rapport de blocage pour spam ===*_\n\n_Utilisateur :_ @{}\n_Type de message : {}_\n_Heure : {}_",
+      "SPAM_KICKED": "_Spam détecté ! @{} a été expulsé !_",
+      "SPAM_KICK_FAILED": "_Spam détecté ! Impossible d'expulser @{}._",
+      "SPAM_ADMIN": "_Spam détecté ! @{} est administrateur !_",
+      "BOT_DETECTED": "_Bot détecté !_",
+      "COMMAND_DISABLED": "_La commande que vous essayez d'utiliser est désactivée par le propriétaire !_"
+    },
+    "antidelete": {
+      "TITLE": "Anti-suppression 🛡️",
+      "STATUS": "Statut",
+      "CHAT": "Discussion : {}",
+      "SENDER": "Expéditeur : {}",
+      "SENT": "Envoyé : {}",
+      "FAILED": "_Anti-suppression 🛡️ : un message a été supprimé mais n'a pas pu être récupéré_\n\n{}\n_Raison : {}_"
+    },
     "converters": {
       "STICKER_DESC": "Crée des stickers. Réponds à un média.",
       "STICKER_NEED_REPLY": "_Réponds à une photo ou à une courte vidéo !_",
@@ -41,8 +58,6 @@
       "SPED": "Accéléré",
       "NO_VIDEO_FILES_IN_ALBUM_3": "_Aucune vidéo dans l’album. Le renforcement des basses nécessite des vidéos ou des fichiers audio._",
       "ADDING_BASS_TO_FILES": "_Renforcement des basses sur {} fichiers…_",
-      "TEXT_TO_ANIMATED_STICKER": "Convertit du texte en sticker animé",
-      "NEED_TEXT": "*Indique du texte*",
       "AI_TTS_FAILED": "La synthèse vocale par IA a échoué",
       "CONVERTS_REPLIED_MEDIA_TO_DOCUMENT": "Convertit le média auquel tu réponds en document",
       "REPLY_TO_A_MEDIA_FILE": "_Réponds à un média (image, vidéo, audio, sticker ou document)_",
@@ -837,6 +852,9 @@
       "USERS_FAILED": "_Impossible de récupérer les données des utilisateurs. Réessaie._"
     },
     "schedule": {
+      "EVERY_DAY": "tous les jours",
+      "EVERY_WEEK": "toutes les semaines",
+      "REPEATS": "\n🔁 *Répétition :* {}\n\n_Pour l’arrêter, trouve l’ID avec {p}schedule list puis envoie {p}cancel <id>_",
       "FEW_SECONDS": "quelques secondes",
       "MINUTE": "{} minute",
       "MINUTES": "{} minutes",
@@ -856,12 +874,12 @@
       "TABLE_TIME": "Heure",
       "TABLE_IN": "Dans",
       "TABLE_CONTENT": "Contenu",
-      "DESC": "Programme l’envoi d’un message. Réponds à un message avec : schedule <jid> <time> ou schedule <time> <jid>. `schedule list` affiche les messages en attente.",
-      "NEED_REPLY": "_Réponds au message que tu veux programmer_\n\n*Utilisation :*\n• {p}schedule <jid> <time>\n• {p}schedule <time> <jid>\n• {p}schedule list\n\n*Formats horaires :*\n• 2h30m (2 heures 30 minutes)\n• 1d (1 jour)\n• 30m (30 minutes)\n• 14:30 (14 h 30 aujourd’hui)\n• 2:45pm (14 h 45 aujourd’hui)",
+      "DESC": "Programme l’envoi d’un message. Réponds à un message avec : schedule <jid> <time> ou schedule <time> <jid>. `schedule list` affiche les messages en attente. Ajoute daily ou weekly pour le répéter : schedule <jid> daily 9am",
+      "NEED_REPLY": "_Réponds au message que tu veux programmer_\n\n*Utilisation :*\n• {p}schedule <jid> <time>\n• {p}schedule <time> <jid>\n• {p}schedule list\n\n*Formats horaires :*\n• 2h30m (2 heures 30 minutes)\n• 1d (1 jour)\n• 30m (30 minutes)\n• 14:30 (14 h 30 aujourd’hui)\n• 2:45pm (14 h 45 aujourd’hui)\n• daily 9am (tous les jours à 9 h)\n• weekly mon 9:30am (tous les lundis à 9 h 30)",
       "NEED_INPUT": "_Indique le JID et l’heure_\n\n*Exemple :*\n• {p}schedule 919876543210@s.whatsapp.net 2h\n• {p}schedule 919876543210@lid 2h\n• {p}schedule 30m 919876543210@s.whatsapp.net",
       "NEED_BOTH": "_Indique à la fois le JID et l’heure_",
       "BAD_JID": "_JID invalide. Le JID doit se terminer par @g.us, @s.whatsapp.net ou @lid_",
-      "BAD_TIME": "_Format horaire invalide_\n\n*Formats pris en charge :*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• YYYY-MM-DD HH:mm",
+      "BAD_TIME": "_Format horaire invalide_\n\n*Formats pris en charge :*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• YYYY-MM-DD HH:mm\n• daily 9am, weekly mon 9:30am",
       "PAST": "_L’heure d’envoi doit être dans le futur_",
       "TOO_SOON": "_Programme l’envoi au moins 2 minutes à l’avance._",
       "SCHEDULED": "✅ *Message programmé !*\n\n📅 *Date et heure :* {}\n⏰ *Délai :* {}\n📱 *Destinataire :* {}",

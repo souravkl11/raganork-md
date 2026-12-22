@@ -1,5 +1,22 @@
 {
   "STRINGS": {
+    "guards": {
+      "SPAM_BLOCKED": "_Spam mila, aapko block kar diya gaya hai!_",
+      "SPAM_REPORT": "_*=== Spam block report ===*_\n\n_User:_ @{}\n_Message type: {}_\n_Time: {}_",
+      "SPAM_KICKED": "_Spam mila! @{} ko kick kar diya!_",
+      "SPAM_KICK_FAILED": "_Spam mila! @{} ko remove nahi kar paya._",
+      "SPAM_ADMIN": "_Spam mila! @{} admin hai!_",
+      "BOT_DETECTED": "_Bot mila!_",
+      "COMMAND_DISABLED": "_Jo command aap chala rahe hain, use owner ne disable kiya hai!_"
+    },
+    "antidelete": {
+      "TITLE": "Anti-delete 🛡️",
+      "STATUS": "Status",
+      "CHAT": "Chat: {}",
+      "SENDER": "Bhejne wala: {}",
+      "SENT": "Bheja gaya: {}",
+      "FAILED": "_Anti-delete 🛡️: ek message delete hua, lekin recover nahi ho paya_\n\n{}\n_Wajah: {}_"
+    },
     "converters": {
       "STICKER_DESC": "Stickers banata hai. Media pe reply karo.",
       "STICKER_NEED_REPLY": "_Ek photo ya chhote video pe reply karo!_",
@@ -41,8 +58,6 @@
       "SPED": "Sped",
       "NO_VIDEO_FILES_IN_ALBUM_3": "_Album mein koi video file nahi hai. Bass ke liye video/audio files chahiye._",
       "ADDING_BASS_TO_FILES": "_{} files mein bass add kar raha hoon..._",
-      "TEXT_TO_ANIMATED_STICKER": "Text ko animated sticker mein badlo",
-      "NEED_TEXT": "*Text chahiye*",
       "AI_TTS_FAILED": "AI TTS fail ho gaya",
       "CONVERTS_REPLIED_MEDIA_TO_DOCUMENT": "Replied media ko document format mein convert karta hai",
       "REPLY_TO_A_MEDIA_FILE": "_Media file pe reply karo (image, video, audio, sticker, ya document)_",
@@ -837,6 +852,9 @@
       "USERS_FAILED": "_User data fetch karne mein dikkat aayi. Dobara try karo._"
     },
     "schedule": {
+      "EVERY_DAY": "har din",
+      "EVERY_WEEK": "har hafte",
+      "REPEATS": "\n🔁 *Repeat:* {}\n\n_Band karne ke liye {p}schedule list se ID dekho aur {p}cancel <id> bhejo_",
       "FEW_SECONDS": "kuch seconds",
       "MINUTE": "{} minute",
       "MINUTES": "{} minute",
@@ -856,12 +874,12 @@
       "TABLE_TIME": "Time",
       "TABLE_IN": "Kitne mein",
       "TABLE_CONTENT": "Content",
-      "DESC": "Message ko baad mein bhejne ke liye schedule karo. Kisi message pe reply karke likho: schedule <jid> <time> ya schedule <time> <jid>. `schedule list` pending messages dikhata hai",
-      "NEED_REPLY": "_Jo message schedule karna hai uspe reply karo_\n\n*Use karne ka tarika:*\n• {p}schedule <jid> <time>\n• {p}schedule <time> <jid>\n• {p}schedule list\n\n*Time ke formats:*\n• 2h30m (2 ghante 30 minute)\n• 1d (1 din)\n• 30m (30 minute)\n• 14:30 (aaj 2:30 PM)\n• 2:45pm (aaj 2:45 PM)",
+      "DESC": "Message ko baad mein bhejne ke liye schedule karo. Kisi message pe reply karke likho: schedule <jid> <time> ya schedule <time> <jid>. `schedule list` pending messages dikhata hai. Repeat karne ke liye daily ya weekly likho: schedule <jid> daily 9am",
+      "NEED_REPLY": "_Jo message schedule karna hai uspe reply karo_\n\n*Use karne ka tarika:*\n• {p}schedule <jid> <time>\n• {p}schedule <time> <jid>\n• {p}schedule list\n\n*Time ke formats:*\n• 2h30m (2 ghante 30 minute)\n• 1d (1 din)\n• 30m (30 minute)\n• 14:30 (aaj 2:30 PM)\n• 2:45pm (aaj 2:45 PM)\n• daily 9am (har din subah 9 baje)\n• weekly mon 9:30am (har Monday subah 9:30 baje)",
       "NEED_INPUT": "_JID aur time dono batao_\n\n*Example:*\n• {p}schedule 919876543210@s.whatsapp.net 2h\n• {p}schedule 919876543210@lid 2h\n• {p}schedule 30m 919876543210@s.whatsapp.net",
       "NEED_BOTH": "_JID aur time dono zaroori hain_",
       "BAD_JID": "_JID format galat hai. JID @g.us, @s.whatsapp.net, ya @lid pe khatam hona chahiye_",
-      "BAD_TIME": "_Time format galat hai_\n\n*Supported formats:*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• YYYY-MM-DD HH:mm",
+      "BAD_TIME": "_Time format galat hai_\n\n*Supported formats:*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• YYYY-MM-DD HH:mm\n• daily 9am, weekly mon 9:30am",
       "PAST": "_Schedule ka time future mein hona chahiye_",
       "TOO_SOON": "_Minimum schedule time 2 minute hai. Kam se kam abhi se 2 minute baad ka time do._",
       "SCHEDULED": "✅ *Message schedule ho gaya!*\n\n📅 *Time:* {}\n⏰ *Abhi se:* {}\n📱 *Target:* {}",

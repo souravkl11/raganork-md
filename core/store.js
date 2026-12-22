@@ -281,12 +281,14 @@ function aggregateBatch(batch) {
         name: null,
       });
     }
-    if (!users.has(sender)) {
-      users.set(sender, {
-        jid: sender,
-        name: msgData.pushName || null,
-        lastSeen: new Date(),
-      });
+    // the message's own time (never in the future), so offline catch-up doesn't look like activity now
+    const at = ts.getTime() > Date.now() ? new Date() : ts;
+    if (!users.has(sender)) users.set(sender, { jid: sender, name: null, lastSeen: null });
+    // our own message in a DM is filed under the other person, but the name on it is ours
+    if (isGroup || !msgData.key.fromMe) {
+      const user = users.get(sender);
+      if (msgData.pushName) user.name = msgData.pushName;
+      if (!user.lastSeen || at > user.lastSeen) user.lastSeen = at;
     }
 
     const accountId = msgData._accountId || null;
@@ -314,8 +316,6 @@ function aggregateBatch(batch) {
     const typeField = msgData._mappedType + "Messages";
     if (STAT_FIELDS.includes(typeField)) stat[typeField]++;
     else stat.otherMessages++;
-    // the message's own time (never in the future), so offline catch-up doesn't look like activity now
-    const at = ts.getTime() > Date.now() ? new Date() : ts;
     if (!stat.lastMessageAt || at > stat.lastMessageAt) stat.lastMessageAt = at;
   }
 
@@ -325,6 +325,26 @@ function aggregateBatch(batch) {
     cacheRows: [...cacheRows.values()],
     stats: [...stats.values()],
   };
+}
+
+async function upsertUsers(users, transaction) {
+  const qg = config.sequelize.getQueryInterface().queryGenerator;
+  const q = (name) => qg.quoteIdentifier(name);
+  const table = qg.quoteTable(User.getTableName());
+  const cols = ["jid", "name", "lastSeen", "createdAt", "updatedAt"];
+  const now = new Date();
+  const replacements = users.flatMap((u) => [u.jid, u.name, u.lastSeen, now, now]);
+  const saved = `${table}.${q("lastSeen")}`;
+  const seen = `excluded.${q("lastSeen")}`;
+  const latest = config.sequelize.getDialect() === "postgres" ? "GREATEST" : "max";
+  await config.sequelize.query(
+    `INSERT INTO ${table} (${cols.map(q).join(",")}) VALUES ${users.map(() => "(?,?,?,?,?)").join(",")} ` +
+      `ON CONFLICT (${q("jid")}) DO UPDATE SET ` +
+      `${q("name")} = COALESCE(excluded.${q("name")}, ${table}.${q("name")}), ` +
+      `${q("lastSeen")} = ${latest}(COALESCE(${saved}, ${seen}), COALESCE(${seen}, ${saved})), ` +
+      `${q("updatedAt")} = excluded.${q("updatedAt")}`,
+    { replacements, transaction },
+  );
 }
 
 // needs accountId on every row: NULL never conflicts, so it would re-insert each flush
@@ -378,7 +398,7 @@ async function persistBatch(batch) {
   const { chats, users, cacheRows, stats } = aggregateBatch(fresh);
   await config.sequelize.transaction(async (transaction) => {
     await Chat.bulkCreate(chats, { ignoreDuplicates: true, transaction });
-    await User.bulkCreate(users, { ignoreDuplicates: true, transaction });
+    await upsertUsers(users, transaction);
     await AntiDeleteCache.bulkCreate(cacheRows, { ignoreDuplicates: true, transaction });
     const withAccount = stats.filter((s) => s.accountId);
     const withoutAccount = stats.filter((s) => !s.accountId);
@@ -715,6 +735,14 @@ async function getFullMessage(messageKeyIdOnly) {
   }
 }
 
+async function updateStoredMessage(msgData) {
+  await flushMessageQueue();
+  await AntiDeleteCache.update(
+    { fullContent: JSON.parse(JSON.stringify(msgData, stripForStorage)) },
+    { where: { msgId: msgData.key.id, chatJid: msgData.key.remoteJid } },
+  );
+}
+
 async function getNearestMessage(chatJid, at, excludeIds) {
   try {
     await flushMessageQueue();
@@ -974,6 +1002,7 @@ module.exports = {
   getGlobalTopUsers,
   ensureFullContentColumnExists,
   getFullMessage,
+  updateStoredMessage,
   getNearestMessage,
   reviveBuffers,
   fetchRecentChats,

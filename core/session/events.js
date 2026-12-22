@@ -10,7 +10,8 @@ const { handleCall } = require("./features/calls");
 const { wireVoicemail } = require("./features/voicemail");
 const { callsFor } = require("../calls/manager");
 const { ANTI_DELETE_MODES } = require("./features/antidelete");
-const { isSecretEnvelope, trackOwnEdits, isOwnEdit } = require("./features/message-edit");
+const { getFullMessage, updateStoredMessage } = require("../store");
+const { isSecretEnvelope, trackOwnEdits, isOwnEdit, sameSender, mergeEdit } = require("./features/message-edit");
 const { logGroupFrames } = require("./features/status-stanza");
 const { debugOn } = require("../helpers");
 const { trackOwnChannelPosts, markOwnChannelPost, patchChannelSend } = require("./features/channels");
@@ -19,6 +20,12 @@ const { trackOffline } = require("./features/offline");
 const { patchDisappearing } = require("../disappearing");
 
 const STALE_EDIT_SECONDS = 5 * 60;
+
+async function findOriginal(bot, key) {
+  const original =
+    bot.messageCache.get(`${key.remoteJid}_${key.id}`) || (await getFullMessage(key.id)).messageData;
+  return original?.message && sameSender(original.key, key) ? original : null;
+}
 
 function wireEvents(bot) {
   logGroupFrames(bot.sock);
@@ -52,8 +59,9 @@ function wireEvents(bot) {
   wireVoicemail(bot);
 
   bot._on("group-participants.update", async (update) => {
+    // before the handlers: a welcome sent with the old list can't be read by the new member
+    bot.groupCache.del(update.id);
     try {
-      await groupUpdate(bot.sock, update);
       const metadata = await bot.sock.groupMetadata(update.id);
       bot.groupCache.set(update.id, metadata);
       logger.debug(
@@ -64,6 +72,14 @@ function wireEvents(bot) {
       logger.warn(
         { session: bot.sessionId, jid: update.id, err },
         `Failed to update group participants`,
+      );
+    }
+    try {
+      await groupUpdate(bot.sock, update);
+    } catch (err) {
+      logger.warn(
+        { session: bot.sessionId, jid: update.id, err },
+        `Group update handler failed`,
       );
     }
   });
@@ -120,11 +136,20 @@ function wireEvents(bot) {
           if (isOwnEdit(bot, update.key.id)) continue;
           const editedAt = Number(update.update.messageTimestamp);
           if (Number.isFinite(editedAt) && editedAt > 0 && Date.now() / 1000 - editedAt > STALE_EDIT_SECONDS) continue;
+          const edited = update.update.message.editedMessage.message;
+          const original = await findOriginal(bot, update.key);
           const newMessageObject = {
             key: update.key,
-            message: update.update.message.editedMessage.message,
+            message: original ? mergeEdit(original.message, edited) : edited,
+            messageTimestamp: original?.messageTimestamp ?? update.update.messageTimestamp,
+            pushName: original?.pushName,
           };
-          bot.sock.ev.emit("messages.upsert", {
+          if (original) {
+            updateStoredMessage({ ...original, message: newMessageObject.message }).catch((err) =>
+              logger.warn({ session: bot.sessionId, key: update.key, err }, `Failed to store an edit`),
+            );
+          }
+          bot.sock?.ev.emit("messages.upsert", {
             messages: [newMessageObject],
             type: "notify",
           });

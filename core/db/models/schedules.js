@@ -72,6 +72,32 @@ const autounmute = {
   },
 };
 
+const TimedMuteDB = sequelize.define("timed_mute", {
+  accountId,
+  chat: { type: DataTypes.STRING, allowNull: false },
+  until: { type: DataTypes.DATE, allowNull: false },
+}, accountOptions("timed_mutes"));
+
+const timedMutes = {
+  async get() {
+    return await TimedMuteDB.findAll();
+  },
+  async set(jid, until) {
+    const done = await updateOrCreate(TimedMuteDB, { chat: jid }, { chat: jid, until });
+    changed("timedMute");
+    return done;
+  },
+  async delete(jid) {
+    const result = await TimedMuteDB.destroy({ where: { chat: jid } });
+    if (result) changed("timedMute");
+    return result > 0;
+  },
+  // true for one caller only, so a rebuild can't unmute twice
+  async claim(id) {
+    return (await TimedMuteDB.destroy({ where: { id } })) === 1;
+  },
+};
+
 const StickyCmdDB = sequelize.define("stickcmd", {
   accountId,
   command: { type: DataTypes.STRING(1000), allowNull: false },
@@ -116,6 +142,7 @@ const ScheduledMessageDB = sequelize.define("scheduled_messages", {
   message: { type: DataTypes.TEXT, allowNull: false },
   scheduleTime: { type: DataTypes.DATE, allowNull: false },
   isSent: { type: DataTypes.BOOLEAN, defaultValue: false },
+  repeat: { type: DataTypes.STRING, allowNull: true },
 }, accountOptions("scheduled_messages"));
 
 async function dropMedia(id) {
@@ -149,15 +176,19 @@ const scheduledMessages = {
   async release(messageId) {
     await ScheduledMessageDB.update({ isSent: false }, { where: { id: messageId } });
   },
+  async reschedule(messageId, scheduleTime) {
+    await ScheduledMessageDB.update({ scheduleTime, isSent: false }, { where: { id: messageId } });
+  },
   async getAllPending() {
     return await ScheduledMessageDB.findAll();
   },
-  async add(jid, message, scheduleTime) {
+  async add(jid, message, scheduleTime, repeat = null) {
     await ScheduledMessageDB.create({
       jid,
       message,
       scheduleTime,
       isSent: false,
+      repeat,
     });
     changed("scheduledMessages");
     return true;
@@ -179,15 +210,17 @@ const scheduledMessages = {
   },
 };
 
-[AutoMuteDB, AutoUnMuteDB, StickyCmdDB, ScheduledMessageDB].forEach(scoped);
+[AutoMuteDB, AutoUnMuteDB, TimedMuteDB, StickyCmdDB, ScheduledMessageDB].forEach(scoped);
 
 module.exports = {
   automute,
   autounmute,
+  timedMutes,
   stickcmd,
   scheduledMessages,
   AutoMuteDB,
   AutoUnMuteDB,
+  TimedMuteDB,
   StickyCmdDB,
   ScheduledMessageDB,
 };

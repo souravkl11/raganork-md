@@ -1,5 +1,22 @@
 {
   "STRINGS": {
+    "guards": {
+      "SPAM_BLOCKED": "_Spam algılandı, engellendiniz!_",
+      "SPAM_REPORT": "_*=== Spam engelleme raporu ===*_\n\n_Kullanıcı:_ @{}\n_Mesaj türü: {}_\n_Saat: {}_",
+      "SPAM_KICKED": "_Spam algılandı! @{} gruptan atıldı!_",
+      "SPAM_KICK_FAILED": "_Spam algılandı! @{} çıkarılamadı._",
+      "SPAM_ADMIN": "_Spam algılandı! @{} yönetici!_",
+      "BOT_DETECTED": "_Bot algılandı!_",
+      "COMMAND_DISABLED": "_Çalıştırmaya çalıştığınız komut sahibi tarafından devre dışı bırakıldı!_"
+    },
+    "antidelete": {
+      "TITLE": "Silme koruması 🛡️",
+      "STATUS": "Durum",
+      "CHAT": "Sohbet: {}",
+      "SENDER": "Gönderen: {}",
+      "SENT": "Gönderildi: {}",
+      "FAILED": "_Silme koruması 🛡️: bir mesaj silindi ama kurtarılamadı_\n\n{}\n_Neden: {}_"
+    },
     "converters": {
       "STICKER_DESC": "Yanıt verdiğiniz fotoğraf veya videoyu çıkartmaya çevirin.",
       "STICKER_NEED_REPLY": "❗️ *Bir fotoğraf veya videoya yanıt veriniz!*",
@@ -41,8 +58,6 @@
       "SPED": "Hızlı",
       "NO_VIDEO_FILES_IN_ALBUM_3": "_Albümde video dosyası yok. Bass için video/ses dosyası gerekir._",
       "ADDING_BASS_TO_FILES": "_{} dosyaya bass ekleniyor..._",
-      "TEXT_TO_ANIMATED_STICKER": "Metinden animasyonlu çıkartma",
-      "NEED_TEXT": "*Metin gerekli*",
       "AI_TTS_FAILED": "AI TTS başarısız oldu",
       "CONVERTS_REPLIED_MEDIA_TO_DOCUMENT": "Yanıtlanan medyayı belge formatına dönüştürür",
       "REPLY_TO_A_MEDIA_FILE": "_Bir medya dosyasını yanıtlayın (görsel, video, ses, çıkartma veya belge)_",
@@ -842,6 +857,9 @@
       "USERS_FAILED": "_Kullanıcı verileri alınamadı. Lütfen tekrar deneyin._"
     },
     "schedule": {
+      "EVERY_DAY": "her gün",
+      "EVERY_WEEK": "her hafta",
+      "REPEATS": "\n🔁 *Tekrar:* {}\n\n_Durdurmak için {p}schedule list ile ID'yi bulun ve {p}cancel <id> gönderin_",
       "FEW_SECONDS": "birkaç saniye",
       "MINUTE": "{} dakika",
       "MINUTES": "{} dakika",
@@ -861,12 +879,12 @@
       "TABLE_TIME": "Zaman",
       "TABLE_IN": "Kalan",
       "TABLE_CONTENT": "İçerik",
-      "DESC": "Mesajı daha sonra gönderilmek üzere zamanlayın. Bir mesajı şu şekilde yanıtlayın: schedule <jid> <time> veya schedule <time> <jid>. `schedule list` bekleyen mesajları gösterir",
-      "NEED_REPLY": "_Zamanlamak istediğiniz mesajı yanıtlayın_\n\n*Kullanım:*\n• {p}schedule <jid> <time>\n• {p}schedule <time> <jid>\n• {p}schedule list\n\n*Zaman formatları:*\n• 2h30m (2 saat 30 dakika)\n• 1d (1 gün)\n• 30m (30 dakika)\n• 14:30 (bugün 14:30)\n• 2:45pm (bugün 14:45)",
+      "DESC": "Mesajı daha sonra gönderilmek üzere zamanlayın. Bir mesajı şu şekilde yanıtlayın: schedule <jid> <time> veya schedule <time> <jid>. `schedule list` bekleyen mesajları gösterir. Tekrarlamak için daily veya weekly ekleyin: schedule <jid> daily 9am",
+      "NEED_REPLY": "_Zamanlamak istediğiniz mesajı yanıtlayın_\n\n*Kullanım:*\n• {p}schedule <jid> <time>\n• {p}schedule <time> <jid>\n• {p}schedule list\n\n*Zaman formatları:*\n• 2h30m (2 saat 30 dakika)\n• 1d (1 gün)\n• 30m (30 dakika)\n• 14:30 (bugün 14:30)\n• 2:45pm (bugün 14:45)\n• daily 9am (her gün 09:00)\n• weekly mon 9:30am (her pazartesi 09:30)",
       "NEED_INPUT": "_Lütfen JID ve zamanı girin_\n\n*Örnek:*\n• {p}schedule 919876543210@s.whatsapp.net 2h\n• {p}schedule 919876543210@lid 2h\n• {p}schedule 30m 919876543210@s.whatsapp.net",
       "NEED_BOTH": "_Lütfen hem JID hem de zamanı girin_",
       "BAD_JID": "_Geçersiz JID formatı. JID @g.us, @s.whatsapp.net veya @lid ile bitmelidir_",
-      "BAD_TIME": "_Geçersiz zaman formatı_\n\n*Desteklenen formatlar:*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• YYYY-MM-DD HH:mm",
+      "BAD_TIME": "_Geçersiz zaman formatı_\n\n*Desteklenen formatlar:*\n• 2h30m, 1d, 30m, 5s\n• 14:30, 2:45pm\n• YYYY-MM-DD HH:mm\n• daily 9am, weekly mon 9:30am",
       "PAST": "_Zamanlama saati gelecekte olmalıdır_",
       "TOO_SOON": "_En kısa zamanlama süresi 2 dakikadır. Lütfen şu andan itibaren en az 2 dakika sonrası için zamanlayın._",
       "SCHEDULED": "✅ *Mesaj başarıyla zamanlandı!*\n\n📅 *Zaman:* {}\n⏰ *Şu andan itibaren:* {}\n📱 *Hedef:* {}",

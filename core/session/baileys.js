@@ -25,12 +25,23 @@ async function liveWebVersion() {
 }
 
 let waVersionPromise = null;
+let versionRefused = false;
+
+function retireWaVersion() {
+  waVersionPromise = null;
+  versionRefused = true;
+}
+
 function resolveWaVersion() {
   if (!waVersionPromise) {
-    waVersionPromise = (async () => {
+    const lookup = (async () => {
       if (process.env.WA_VERSION) {
         const parts = process.env.WA_VERSION.split(/[.,]/).map(Number);
         if (parts.length === 3 && parts.every(Number.isFinite)) return parts;
+      }
+      if (versionRefused) {
+        const live = await liveWebVersion().catch(() => null);
+        if (live) return live;
       }
       try {
         const latest = await Promise.race([
@@ -47,8 +58,12 @@ function resolveWaVersion() {
       } catch (_) {}
       return undefined;
     })();
+    waVersionPromise = lookup;
+    lookup.then((version) => {
+      if (!version && waVersionPromise === lookup) waVersionPromise = null;
+    });
   }
   return waVersionPromise;
 }
 
-module.exports = { bindings, ready, resolveWaVersion };
+module.exports = { bindings, ready, resolveWaVersion, retireWaVersion };

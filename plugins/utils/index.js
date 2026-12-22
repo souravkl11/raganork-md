@@ -35,7 +35,6 @@ const {
   bass,
   circle,
   blur,
-  attp,
   sticker,
   rotate,
   avMix,
@@ -63,7 +62,6 @@ const {
   story,
   gtts,
   getBuffer,
-  lyrics,
   pinterestSearch,
 } = utils;
 
@@ -107,7 +105,6 @@ module.exports = {
   bass,
   circle,
   blur,
-  attp,
   sticker,
   rotate,
   avMix,
@@ -145,7 +142,6 @@ module.exports = {
   uploadToCatbox,
 
   linkDetector,
-  lyrics,
 
   ...guards,
 };

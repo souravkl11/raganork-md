@@ -9,7 +9,7 @@ const { logger } = config;
 const { CustomAuthState } = require("../auth");
 const { startEvent } = require("../handler");
 const Schedule = require("../schedulers");
-const { bindings } = require("./baileys");
+const { bindings, retireWaVersion } = require("./baileys");
 const { STABLE_CONNECTION_MS } = require("./reconnect");
 const { sendStartMessage } = require("./start-message");
 const { handlePairing, isLocalSession } = require("./terminal-login");
@@ -17,6 +17,9 @@ const { isHatchedId, forgetHatched, removeHatched } = require("./hatchery");
 
 const isBanned = (statusCode, error) =>
   statusCode === bindings.DisconnectReason.forbidden && error?.data?.reason === "403";
+
+// WhatsApp no longer accepts our web version
+const VERSION_REFUSED = 405;
 
 const closedSockets = new WeakSet();
 
@@ -60,6 +63,7 @@ async function handleConnectionUpdate(bot, update) {
       `Connection closed.`,
     );
 
+    if (statusCode === VERSION_REFUSED) retireWaVersion();
     bot.isConnected = false;
     bot._clearConnectionTimers();
     await Schedule.cleanup(bot.sessionId);

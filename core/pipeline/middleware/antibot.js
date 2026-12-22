@@ -24,7 +24,7 @@ module.exports = async function antibotGuard(env, next) {
       if (!admins.includes(senderJid)) {
         await sock.sendMessage(
           jid,
-          { text: `_Bot detected!_`, mentions: [senderJid] },
+          { text: require("../../../plugins/utils/lang").getString("guards").BOT_DETECTED, mentions: [senderJid] },
           { quoted: msg },
         );
         await sock.groupParticipantsUpdate(jid, [senderJid], "remove");

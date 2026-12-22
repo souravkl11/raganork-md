@@ -14,9 +14,8 @@ const baileysPromise = loadBaileys()
   .catch((err) => {
     console.error("Failed to load baileys:", err.message);
   });
-const fs = require("fs");
 const Base = require("./base");
-const { uniqueTempPath } = require("../helpers");
+const { uniqueTempPath, saveStream } = require("../helpers");
 const { isSpoiler, isZap, isStickerAudio } = require("../session/features/new-media");
 
 const DOC_KINDS = [
@@ -161,12 +160,7 @@ class ReplyMessage extends Base {
               imgMsg.message.imageMessage?.mimetype?.split("/")[1] || "jpg";
             const filename = uniqueTempPath(`album_img_${imgMsg.key.id}.${ext}`);
             const stream = await downloadMediaMessage(msgData, "stream");
-            const writeStream = fs.createWriteStream(filename);
-            stream.pipe(writeStream);
-            await new Promise((resolve, reject) => {
-              writeStream.on("finish", resolve);
-              writeStream.on("error", reject);
-            });
+            await saveStream(stream, filename);
             result.images.push(filename);
           }
         } catch (err) {
@@ -188,12 +182,7 @@ class ReplyMessage extends Base {
               vidMsg.message.videoMessage?.mimetype?.split("/")[1] || "mp4";
             const filename = uniqueTempPath(`album_vid_${vidMsg.key.id}.${ext}`);
             const stream = await downloadMediaMessage(msgData, "stream");
-            const writeStream = fs.createWriteStream(filename);
-            stream.pipe(writeStream);
-            await new Promise((resolve, reject) => {
-              writeStream.on("finish", resolve);
-              writeStream.on("error", reject);
-            });
+            await saveStream(stream, filename);
             result.videos.push(filename);
           }
         } catch (err) {
@@ -227,13 +216,7 @@ class ReplyMessage extends Base {
       return buffer;
     } else {
       const stream = await downloadMediaMessage(this.data, "stream");
-      const writeStream = fs.createWriteStream(filename);
-      stream.pipe(writeStream);
-      await new Promise((resolve, reject) => {
-        writeStream.on("finish", resolve);
-        writeStream.on("error", reject);
-      });
-      return filename;
+      return await saveStream(stream, filename);
     }
   }
 }
