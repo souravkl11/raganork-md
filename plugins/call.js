@@ -13,6 +13,7 @@ const { maleVoices, femaleVoices, RANDOM_VOICE, resolveVoice } = require("../cor
 const audio = require("../core/calls/audio");
 const video = require("../core/calls/video");
 const { createScreen, liveMessage, outgoingInstruction, END_OUTGOING } = require("../core/session/features/call-screen");
+const { voicemailExcluded } = require("../core/session/features/calls");
 const { helpPrefix } = require("../core/plugins/registry");
 const { setVar, delVar } = require("./manage");
 const { getString } = require("./utils/lang");
@@ -318,6 +319,64 @@ async function saveGreetingAudio(message, reply) {
   return await message.sendReply(Lang.VOICEMAIL_GREETING_SET);
 }
 
+const bareId = (jid) => String(jid).split("@")[0].split(":")[0];
+
+function excludeTarget(message, value) {
+  // a typed mention has the lid's digits, not a number
+  const mentioned = value && message.mention?.[0];
+  if (mentioned) return mentioned;
+  if (value) {
+    const digits = value.replace(/[^0-9]/g, "");
+    return digits.length >= 7 ? `${digits}@s.whatsapp.net` : null;
+  }
+  const target = message.reply_message?.jid || (message.jid.endsWith("@g.us") ? null : message.jid);
+  const { lidNumber, pnNumber } = botIds(message.client);
+  return target && ![lidNumber, pnNumber].includes(bareId(target)) ? target : null;
+}
+
+async function callerIds(sock, jid) {
+  const mapping = sock.signalRepository?.lidMapping;
+  const isLid = jid.endsWith("@lid");
+  const other = await (isLid ? mapping?.getPNForLID(jid) : mapping?.getLIDForPN(jid))?.catch(() => null);
+  const pn = isLid ? other : jid;
+  const lid = isLid ? jid : other;
+  return [pn && bareId(pn), lid && `${bareId(lid)}@lid`].filter(Boolean);
+}
+
+const labelFor = async (message, ids) => (await phoneLabel(message.client, ids[0])) || Lang.UNKNOWN_NUMBER;
+
+async function changeExcluded(message, action, value) {
+  const say = (text, ...args) => message.sendReply(p(text).format(...args));
+  const list = voicemailExcluded();
+  const save = (entries) =>
+    setVar("CALL_VOICEMAIL_EXCLUDED", entries.map((ids) => ids.join("/")).join(","), false);
+
+  if (action === "exclude" && /^list$/i.test(value)) {
+    if (!list.length) return await say(Lang.VOICEMAIL_EXCLUDE_EMPTY);
+    const labels = await Promise.all(list.map((ids) => labelFor(message, ids)));
+    return await say(Lang.VOICEMAIL_EXCLUDE_LIST, labels.map((label, i) => `${i + 1}. ${label}`).join("\n"));
+  }
+  if (action === "include" && /^all$/i.test(value)) {
+    await save([]);
+    return await say(Lang.VOICEMAIL_INCLUDED_ALL);
+  }
+
+  const target = excludeTarget(message, value);
+  if (!target) return await say(Lang.VOICEMAIL_EXCLUDE_WHO);
+  const ids = await callerIds(message.client, target);
+  const label = await labelFor(message, ids);
+  const same = (entry) => entry.some((id) => ids.includes(id));
+  const listed = list.some(same);
+  const others = list.filter((entry) => !same(entry));
+  if (action === "include") {
+    if (!listed) return await say(Lang.VOICEMAIL_NOT_EXCLUDED, label);
+    await save(others);
+    return await say(Lang.VOICEMAIL_INCLUDED, label);
+  }
+  await save([...others, ids]);
+  return await say(listed ? Lang.VOICEMAIL_ALREADY_EXCLUDED : Lang.VOICEMAIL_EXCLUDED, label);
+}
+
 const status = (on) => (on ? Lang.ENABLED : Lang.DISABLED);
 
 Module(
@@ -344,9 +403,13 @@ Module(
             ? Lang.VOICEMAIL_GREETING_AUDIO
             : config.CALL_VOICEMAIL_GREETING || Lang.VOICEMAIL_GREETING,
           status(config.CALL_VOICEMAIL_AI === true),
+          voicemailExcluded().length,
         ));
       case "voice":
         return await changeVoice(message, value);
+      case "exclude":
+      case "include":
+        return await changeExcluded(message, action.toLowerCase(), value);
       case "ai": {
         const state = value.toLowerCase();
         if (state === "off") {

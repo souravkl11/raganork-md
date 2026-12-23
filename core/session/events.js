@@ -11,7 +11,7 @@ const { wireVoicemail } = require("./features/voicemail");
 const { callsFor } = require("../calls/manager");
 const { ANTI_DELETE_MODES } = require("./features/antidelete");
 const { getFullMessage, updateStoredMessage } = require("../store");
-const { isSecretEnvelope, trackOwnEdits, isOwnEdit, sameSender, mergeEdit } = require("./features/message-edit");
+const { isSecretEnvelope, trackOwnEdits, isOwnEdit, sameSender, mergeEdit, isPreviewEdit } = require("./features/message-edit");
 const { logGroupFrames } = require("./features/status-stanza");
 const { debugOn } = require("../helpers");
 const { trackOwnChannelPosts, markOwnChannelPost, patchChannelSend } = require("./features/channels");
@@ -138,6 +138,7 @@ function wireEvents(bot) {
           if (Number.isFinite(editedAt) && editedAt > 0 && Date.now() / 1000 - editedAt > STALE_EDIT_SECONDS) continue;
           const edited = update.update.message.editedMessage.message;
           const original = await findOriginal(bot, update.key);
+          if (original && isPreviewEdit(original.message, edited)) continue;
           const newMessageObject = {
             key: update.key,
             message: original ? mergeEdit(original.message, edited) : edited,

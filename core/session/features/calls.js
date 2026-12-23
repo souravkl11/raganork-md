@@ -19,6 +19,21 @@ function isAllowedCaller(from, callerPn) {
 
 const willReject = (from, callerPn) => config.REJECT_CALLS === true && !isAllowedCaller(from, callerPn);
 
+// "number/lid@lid" entries, an offer may carry only the lid
+const voicemailExcluded = () =>
+  String(config.CALL_VOICEMAIL_EXCLUDED || "")
+    .split(",")
+    .map((entry) => entry.split("/").map((id) => id.trim().replace(/^\+/, "")).filter(Boolean))
+    .filter((ids) => ids.length);
+
+function isVoicemailExcluded(from, callerPn) {
+  const numbers = callerNumbers(from, callerPn);
+  return voicemailExcluded().some((ids) => callerNumbers(...ids).some((id) => numbers.includes(id)));
+}
+
+const voicemailTakes = (from, callerPn) =>
+  config.CALL_VOICEMAIL === true && !willReject(from, callerPn) && !isVoicemailExcluded(from, callerPn);
+
 async function handleCall(bot, callUpdate) {
   try {
     logger.info({ session: bot.sessionId }, `Incoming call.`);
@@ -86,4 +101,4 @@ async function handleCall(bot, callUpdate) {
   }
 }
 
-module.exports = { handleCall, isAllowedCaller, willReject };
+module.exports = { handleCall, isAllowedCaller, willReject, voicemailExcluded, voicemailTakes };

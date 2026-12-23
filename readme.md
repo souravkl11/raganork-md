@@ -176,6 +176,7 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `CALL_REJECT_MESSAGE` | | message sent after rejecting a call |
 | `ALLOWED_CALLS` | | comma-separated numbers whose calls are never rejected |
 | `CALL_VOICEMAIL` | `false` | answer missed calls and record a message (manage with `.voicemail`) |
+| `CALL_VOICEMAIL_EXCLUDED` | | comma-separated numbers voicemail never answers (manage with `.voicemail exclude`) |
 | `CALL_VOICEMAIL_AI` | `false` | an AI assistant talks to the caller instead of the greeting (needs `GEMINI_API_KEY`) |
 | `CALL_AI_VOICE` | | voice for AI calls and screening (`.call voice` lists them), or `random` for a different one each call |
 | `GEMINI_API_KEY` | | Gemini key for AI calls and AI screening |
@@ -261,6 +262,7 @@ Use `.mem` to see the bot's memory usage. On container platforms where every MB 
 - `.call <number>` calls someone and records their side; reply to an audio or video to play it to them.
 - `.call <number> ai <what to say or ask>` lets an AI make the call and report back. `.call voice` picks its voice.
 - `.voicemail on` answers missed calls and records a message. `.voicemail ai on` has an AI take the message and send you a summary.
+- `.voicemail exclude <number>` keeps voicemail from answering that person; `.voicemail include <number>` undoes it.
 - `.callreject on` declines calls, with a whitelist.
 
 AI features need `GEMINI_API_KEY`. Send `.call` or `.voicemail` for all options.

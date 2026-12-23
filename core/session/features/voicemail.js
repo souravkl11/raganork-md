@@ -5,7 +5,7 @@
 
 const config = require("../../../config");
 const { callsFor } = require("../../calls/manager");
-const { willReject } = require("./calls");
+const { voicemailTakes } = require("./calls");
 const audio = require("../../calls/audio");
 const { ownerTarget, phoneLabel } = require("../../identity");
 const { loadMedia, mediaRef } = require("../../db/models/media");
@@ -131,7 +131,7 @@ function handleVoicemail(bot, call) {
   call.once("ready", playGreeting);
   const answerTimer = setTimeout(() => {
     if (!bot.sock) return;
-    if (call.ended || !(config.CALL_VOICEMAIL === true && !willReject(call.from, call.callerPn))) return;
+    if (call.ended || !voicemailTakes(call.from, call.callerPn)) return;
     screen?.connect();
     call.answer();
     setTimeout(playGreeting, 3000).unref?.();
@@ -177,7 +177,7 @@ function wireVoicemail(bot) {
   bot._voicemailWired = true;
   callsFor(bot).onIncoming(
     (call) => handleVoicemail(bot, call),
-    (from, callerPn) => config.CALL_VOICEMAIL === true && !willReject(from, callerPn),
+    voicemailTakes,
   );
 }
 

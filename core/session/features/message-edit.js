@@ -37,6 +37,17 @@ function mergeEdit(original, edited) {
   return merged;
 }
 
+const plainText = (message) => {
+  const content = unwrap(message);
+  return content?.conversation || content?.extendedTextMessage?.text;
+};
+
+// phones add a link's preview by editing the sent message
+function isPreviewEdit(original, edited) {
+  const text = plainText(edited);
+  return Boolean(text) && text === plainText(original);
+}
+
 const MAX_OWN_EDITS = 500;
 const ownEditsByBot = new WeakMap();
 const trackedSocks = new WeakSet();
@@ -79,4 +90,4 @@ function trackOwnEdits(bot) {
   };
 }
 
-module.exports = { isSecretEnvelope, trackOwnEdits, isOwnEdit, sameSender, mergeEdit };
+module.exports = { isSecretEnvelope, trackOwnEdits, isOwnEdit, sameSender, mergeEdit, isPreviewEdit };
