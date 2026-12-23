@@ -1,31 +1,28 @@
-# Raganork-MD
-
 <p align="center">
   <a href="https://raganork.site">
-    <img src="https://i.ibb.co/QL4BQQ6/Untitled-1.png" alt="Get Session" width="300"/>
+    <img src="https://github.com/user-attachments/assets/cc7d2468-44c7-4a61-b3de-6410d74ded0d" alt="Raganork-MD preview" width="854">
   </a>
 </p>
 
-A lightweight WhatsApp bot framework with multi-session support and extensive configuration options. Complete rewrite of the original Raganork project for better stability and performance.
-
-## Get Started
-
-#### 1. Get Your Session String
+<h1 align="center">Raganork-MD</h1>
 
 <p align="center">
-  <a href="https://raganork.site">
-    <img src="https://i.ibb.co/fVWcycPc/get-session.png" alt="Get Session" width="200"/>
-  </a>
+A lightweight WhatsApp bot framework with ai call assist, multi-session support and extensive configuration options.
+
 </p>
 
-**Important for Cloud Deployments:** If you're deploying on platforms like Render, Koyeb, Railway, or similar cloud services, you'll need a `DATABASE_URL` (PostgreSQL) for persistent storage. VPS deployments can use local file storage.
-
-#### 2. Deploy and setup your bot
+<p align="center">
+  <a href="https://github.com/souravkl11/raganork-md/stargazers"><img src="https://img.shields.io/github/stars/souravkl11/raganork-md?style=flat-square&color=2230f5" alt="Stars"></a>
+  <a href="https://github.com/souravkl11/raganork-md/forks"><img src="https://img.shields.io/github/forks/souravkl11/raganork-md?style=flat-square&color=2230f5" alt="Forks"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2230f5?style=flat-square" alt="License: GPL-3.0"></a>
+</p>
 
 <p align="center">
-  <a href="https://raganork.site">
-    <img src="https://i.ibb.co/fVsfPsjk/deploy-bot.png" alt="Get Session" width="200"/>
-  </a>
+  <a href="https://raganork.site"><b>Get session</b></a> ·
+  <a href="https://raganork.site/plugins"><b>Plugins</b></a> ·
+  <a href="#configuration"><b>Configuration</b></a> ·
+  <a href="#commands"><b>Commands</b></a> ·
+  <a href="https://t.me/raganork_in"><b>Telegram</b></a>
 </p>
 
 ## Features
@@ -37,7 +34,17 @@ A lightweight WhatsApp bot framework with multi-session support and extensive co
 - Media downloads, stickers and editing
 - Plugins installable from a URL
 
-## Prerequisites
+## Get started
+
+1. **Get your session string** at [raganork.site](https://raganork.site).
+2. **Deploy the bot** from the [same site](https://raganork.site), or [install it yourself](#installation).
+
+> [!IMPORTANT]
+> If you're deploying on platforms like Render, Koyeb, Railway, or similar cloud services, you'll need a `DATABASE_URL` (PostgreSQL) for persistent storage. VPS deployments can use local file storage.
+
+## Installation
+
+**You need**
 
 - Node.js 22.22, 24.15 or newer
 - Git
@@ -46,9 +53,7 @@ A lightweight WhatsApp bot framework with multi-session support and extensive co
 - PM2 (for process management)
 - Database URL (postgreSQL - for cloud deployments)
 
-## Installation
-
-### Clone Repository
+**1. Clone the repository**
 
 ```bash
 npm install -g yarn pm2
@@ -56,17 +61,51 @@ git clone --depth 1 https://github.com/souravkl11/raganork-md.git
 cd raganork-md
 ```
 
-### Install Dependencies
+**2. Install dependencies**
 
 ```bash
 yarn install
 ```
 
-### Configuration
+**3. Create `config.env`** in the root directory. See [Configuration](#configuration).
+
+**4. Start the bot**
+
+```bash
+npm start
+```
+
+### Manage the process
+
+```bash
+# Stop bot
+pm2 stop raganork-md
+
+# Restart bot
+pm2 restart raganork-md
+```
+
+## Configuration
 
 Create a `config.env` file in the root directory (on hosting platforms, set the same names as environment variables):
 
-#### Session Configuration
+### Required variables
+
+```
+# Bot Configuration
+BOT_NAME=Your Bot Name
+HANDLERS=.,!
+SUDO=919876543210
+
+# Database (Required for cloud platforms)
+DATABASE_URL=your_database_url
+
+# Localization
+LANGUAGE=english
+TZ=Asia/Kolkata
+```
+
+### Session
 
 Single session:
 
@@ -80,7 +119,8 @@ Multi-session:
 SESSION=RGNK~d7a5s66,RGNK~7ad8cW
 ```
 
-#### Logging in from the terminal (no session generator)
+<details>
+<summary><b>Log in from the terminal (no session generator)</b></summary>
 
 Instead of a session string, set `SESSION` to `qr` or `pair`:
 
@@ -108,33 +148,23 @@ To be able to change a terminal login later, give it a name: `qr:main` or `pair:
 
 Unlinking the device from your phone (Linked Devices → log out) also clears a terminal login; the next restart shows a new code.
 
-#### Adding bots from chat
+</details>
+
+<details>
+<summary><b>Add bots from chat with .hatch</b></summary>
 
 `.hatch` links another number as a new bot from chat, by QR or pairing code, with no restart. Hatched bots are kept in the database and start with the `SESSION` bots. Only `SESSION` bots can use it. See `.hatch list`, `.hatch remove <n>`.
 
 To unlink every hatched bot without using chat, set `LOGOUT_HATCHED=true` in `config.env` or your platform's environment settings and restart. Each hatched bot is logged out (removed from the phone's Linked Devices) once it connects. Remove the variable afterwards. Bots hatched while it is still set are not affected.
 
-#### Required Variables
+</details>
 
-```
-# Bot Configuration
-BOT_NAME=Your Bot Name
-HANDLERS=.,!
-SUDO=919876543210
-
-# Database (Required for cloud platforms)
-DATABASE_URL=your_database_url
-
-# Localization
-LANGUAGE=english
-TZ=Asia/Kolkata
-```
-
-#### All Variables
+### All variables
 
 Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart needed except for `LANGUAGE`). `.settings` shows most of them as a menu. Booleans take `true` or `false`.
 
-**General**
+<details>
+<summary><b>General</b></summary>
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -151,7 +181,10 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `ALIASES` | | extra command names, like `steal=take` (manage with `.alias`) |
 | `BLOCK_CHAT` | | comma-separated chat ids the bot ignores |
 
-**Presence and reading**
+</details>
+
+<details>
+<summary><b>Presence and reading</b></summary>
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -163,7 +196,10 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `AUTO_LIKE_STATUS` | `false` | like statuses automatically |
 | `STATUS_LIKE_EMOJI` | `❤️` | emoji used to like statuses |
 
-**Private chats and calls**
+</details>
+
+<details>
+<summary><b>Private chats and calls</b></summary>
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -181,7 +217,10 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `CALL_AI_VOICE` | | voice for AI calls and screening (`.call voice` lists them), or `random` for a different one each call |
 | `GEMINI_API_KEY` | | Gemini key for AI calls and AI screening |
 
-**Groups**
+</details>
+
+<details>
+<summary><b>Groups</b></summary>
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -192,14 +231,20 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `AUTOMUTE_MSG` | `_Group automuted!_` | message when a group is auto muted |
 | `AUTOUNMUTE_MSG` | `_Group auto unmuted!_` | message when a group is auto unmuted |
 
-**Media**
+</details>
+
+<details>
+<summary><b>Media</b></summary>
 
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `STICKER_DATA` | `Raganork` | `packname;author;emoji` for stickers (`.sticker` uses the sender's name as pack name) |
 | `AUDIO_DATA` | `default` | `title;artist;image url` for `.take` on audio |
 
-**System**
+</details>
+
+<details>
+<summary><b>System</b></summary>
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -208,25 +253,14 @@ Set these in `config.env`, or from WhatsApp with `.setvar KEY=VALUE` (no restart
 | `NOLOG` | `false` | don't log command errors or reply with them |
 | `SUPPORT_GROUP` | `https://t.me/raganork_in` | link shown in update notices |
 
+</details>
+
 Some variables are changed through their commands rather than by hand: `CHATBOT` (`.chatbot`) and `ANTI_DELETE_JID` (`.antidelete`). Performance and hosting variables are listed below; they only work in `config.env` or your platform's environment settings, as do `SESSION`, `PAIRING_NUMBER` and `DATABASE_URL`.
 
-## Running the Bot
+### Advanced
 
-```bash
-npm start
-```
-
-## Process Management
-
-```bash
-# Stop bot
-pm2 stop raganork-md
-
-# Restart bot
-pm2 restart raganork-md
-```
-
-## Performance Tuning (optional)
+<details>
+<summary><b>Performance tuning</b></summary>
 
 ```
 MAX_HEAP=512              # V8 heap cap in MB used by npm start (lower = earlier GC, less RAM)
@@ -242,7 +276,10 @@ WA_VERSION=2.3000.x       # pin a WhatsApp web version (default: latest publishe
 WA_BROWSER=android        # linked device type; chrome uses the old identity (android is needed for view-once media)
 ```
 
-#### Other optional settings
+</details>
+
+<details>
+<summary><b>Other optional settings</b></summary>
 
 ```
 DATABASE_SSL=true         # set false for a PostgreSQL server without SSL (default true)
@@ -256,6 +293,23 @@ RENDER_API_KEY=           # Render only: lets `.update` redeploy the service
 ```
 
 Use `.mem` to see the bot's memory usage. On container platforms where every MB counts, running `node --max-old-space-size=384 index.js` directly instead of `npm start` skips the PM2 daemon (~50-70 MB).
+
+</details>
+
+## Commands
+
+Default prefix: `.`
+
+- `.list` – Show available commands
+- `.menu` – Commands by category
+- `.settings` – Change settings from a menu
+- `.ping` – Check response time
+- `.call` / `.voicemail` – Calls, AI calls and voicemail
+- `.hatch` – Link another number as a new bot
+- `.install <url>` – Install a plugin
+- `.restart` – Restart bot (sudo only)
+- `.shutdown` – Stop bot (sudo only)
+- `.mem` – Show memory usage (sudo only)
 
 ## Calls
 
@@ -276,22 +330,10 @@ The built-in web server answers on `PORT`:
 
 Plugins can add their own pages and endpoints with `Module({ on: "/path", http: true }, handler)`. These need `HTTP_KEY` (`Authorization: Bearer <key>` or `?key=<key>`) unless the plugin marks them public. With several bots, put the phone number first: `/919876543210/path`. The key can be any random mix of letters and numbers, at least 16 characters. Only open `PORT` to the internet over HTTPS.
 
-## Commands
+## File structure
 
-Default prefix: `.`
-
-- `.list` – Show available commands
-- `.menu` – Commands by category
-- `.settings` – Change settings from a menu
-- `.ping` – Check response time
-- `.call` / `.voicemail` – Calls, AI calls and voicemail
-- `.hatch` – Link another number as a new bot
-- `.install <url>` – Install a plugin
-- `.restart` – Restart bot (sudo only)
-- `.shutdown` – Stop bot (sudo only)
-- `.mem` – Show memory usage (sudo only)
-
-## File Structure
+<details>
+<summary><b>Show the project layout</b></summary>
 
 ```
 raganork-md/
@@ -319,19 +361,22 @@ raganork-md/
 └── package.json      # Dependencies
 ```
 
+</details>
+
 ## Support
 
 - [Telegram Group](https://t.me/raganork_in)
 - [Official Website](https://raganork.site)
 
-## Legal Notice
+## Legal notice
 
-⚠️ **Use at your own risk.** This bot uses unofficial WhatsApp Web API methods and may result in temporary or permanent account bans.
-
-- This code is in no way affiliated, authorized, maintained, sponsored or endorsed by WhatsApp or any of its affiliates.
-- WhatsApp is a trademark of WhatsApp Inc., registered in the U.S. and other countries.
-- This software is provided for educational and research purposes only
-- Powered by [Baileys](https://github.com/WhiskeySockets/Baileys)
+> [!WARNING]
+> **Use at your own risk.** This bot uses unofficial WhatsApp Web API methods and may result in temporary or permanent account bans.
+>
+> - This code is in no way affiliated, authorized, maintained, sponsored or endorsed by WhatsApp or any of its affiliates.
+> - WhatsApp is a trademark of WhatsApp Inc., registered in the U.S. and other countries.
+> - This software is provided for educational and research purposes only
+> - Powered by [Baileys](https://github.com/WhiskeySockets/Baileys)
 
 ## License
 
