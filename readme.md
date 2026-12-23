@@ -4,11 +4,14 @@
   </a>
 </p>
 
-<h1 align="center">Raganork-MD</h1>
+<p align="center">
+  <a href="https://raganork.site">
+    <img src="https://i.ibb.co/QL4BQQ6/Untitled-1.png" alt="Raganork-MD" width="300">
+  </a>
+</p>
 
 <p align="center">
-A lightweight WhatsApp bot framework with ai call assist, multi-session support and extensive configuration options.
-
+  A lightweight WhatsApp bot framework with ai call assist,<br> multi-session support and extensive configuration options.
 </p>
 
 <p align="center">
@@ -36,8 +39,23 @@ A lightweight WhatsApp bot framework with ai call assist, multi-session support 
 
 ## Get started
 
-1. **Get your session string** at [raganork.site](https://raganork.site).
-2. **Deploy the bot** from the [same site](https://raganork.site), or [install it yourself](#installation).
+### 1. Get your session string
+
+<p align="center">
+  <a href="https://raganork.site">
+    <img src="https://i.ibb.co/fVWcycPc/get-session.png" alt="Get session" width="200">
+  </a>
+</p>
+
+### 2. Deploy and set up your bot
+
+<p align="center">
+  <a href="https://raganork.site">
+    <img src="https://i.ibb.co/fVsfPsjk/deploy-bot.png" alt="Deploy bot" width="200">
+  </a>
+</p>
+
+Or [install it yourself](#installation).
 
 > [!IMPORTANT]
 > If you're deploying on platforms like Render, Koyeb, Railway, or similar cloud services, you'll need a `DATABASE_URL` (PostgreSQL) for persistent storage. VPS deployments can use local file storage.
