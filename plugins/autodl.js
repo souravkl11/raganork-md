@@ -17,9 +17,8 @@ const {
   searchYoutube,
   sendYoutubeAudio,
   youtubeUrlFrom,
-  videoIdOf,
   assertWithinLimits,
-  qualityMenuText,
+  qualityList,
   failureText,
 } = require("./utils/yt");
 
@@ -93,12 +92,12 @@ async function downloadYoutube(message, text, link) {
 
     const info = await getVideoInfo(url);
     assertWithinLimits(info);
-    const menu = qualityMenuText(info, videoIdOf(url) || info.videoId || "");
-    if (!menu) {
+    const list = qualityList(info, url);
+    if (!list) {
       await message.react("❌");
       return;
     }
-    await message.sendReply(menu);
+    await message.sendList(list);
   } catch (err) {
     if (config.DEBUG) console.error("[AutoDL YT]", err?.message || err);
     if (err.code === "YT_LIMIT" || err.code === "YT_LOGIN_REQUIRED") await message.sendReply(failureText(err));

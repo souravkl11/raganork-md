@@ -345,6 +345,31 @@ function qualityMenuText(info, videoId) {
   return text + Lang.QUALITY_FOOTER;
 }
 
+// null when the video has no formats to pick from
+function qualityList(info, url) {
+  const text = qualityMenuText(info, videoIdOf(url) || info.videoId || "");
+  if (!text) return null;
+  const ui = require("../../core/ui");
+  const strings = getString("youtube");
+  return {
+    text,
+    header: strings.SELECT_QUALITY,
+    body: strings.QUALITY_BODY.format(info.title),
+    footer: "YouTube",
+    button: strings.CHOOSE_QUALITY,
+    sections: [
+      {
+        title: strings.QUALITIES,
+        rows: qualityOptions(info).map((o) => ({
+          title: o.audio ? strings.AUDIO_ONLY : o.quality,
+          description: o.size ? `~ ${formatBytes(o.size)}` : "",
+          id: o.audio ? ui.cmd("yta", url) : ui.cmd("video", url, o.quality),
+        })),
+      },
+    ],
+  };
+}
+
 async function fetchCover(thumbnail, files) {
   try {
     if (!(await isPublicHttpUrl(thumbnail))) return null;
@@ -540,6 +565,7 @@ module.exports = {
   assertWithinLimits,
   qualityMenuText,
   qualityOptions,
+  qualityList,
   formatBytes,
   parseSize,
   failureText,

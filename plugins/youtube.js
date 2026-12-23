@@ -15,9 +15,7 @@ const {
   youtubeUrlFrom,
   videoIdOf,
   assertWithinLimits,
-  qualityMenuText,
-  qualityOptions,
-  formatBytes,
+  qualityList,
   failureText,
 } = require("./utils/yt");
 const ui = require("../core/ui");
@@ -201,28 +199,11 @@ Module(
       const info = await getVideoInfo(url);
       assertWithinLimits(info);
 
-      const menu = qualityMenuText(info, videoIdOf(url) || info.videoId || "");
-      if (!menu || !buttons) {
-        return await showResult(message, infoMsg, menu || Lang.NO_FORMATS);
+      const list = qualityList(info, url);
+      if (!list || !buttons) {
+        return await showResult(message, infoMsg, list?.text || Lang.NO_FORMATS);
       }
-      const options = qualityOptions(info);
-      await message.sendList({
-        text: menu,
-        header: Lang.SELECT_QUALITY,
-        body: Lang.QUALITY_BODY.format(info.title),
-        footer: "YouTube",
-        button: Lang.CHOOSE_QUALITY,
-        sections: [
-          {
-            title: Lang.QUALITIES,
-            rows: options.map((o) => ({
-              title: o.audio ? Lang.AUDIO_ONLY : o.quality,
-              description: o.size ? `~ ${formatBytes(o.size)}` : "",
-              id: o.audio ? ui.cmd("yta", url) : ui.cmd("video", url, o.quality),
-            })),
-          },
-        ],
-      });
+      await message.sendList(list);
     } catch (error) {
       console.error("YTV info error:", error);
       const text = failureText(error);
