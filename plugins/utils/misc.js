@@ -170,6 +170,7 @@ async function processOnwa(message, match) {
 
 const findMusic = (file) => priv.identifyMusic(file);
 const downloadGram = (url) => priv.instagram(url);
+const igAudio = (url) => priv.instagramAudio(url);
 async function pinterestDl(url) {
   const res = await priv.pinterestDl(url);
   const guess = String(res?.result).match(/^(.+\/videos\/\w+\/)720p\/(.+)\.mp4$/);
@@ -253,6 +254,7 @@ module.exports = {
   processOnwa,
   findMusic,
   downloadGram,
+  igAudio,
   pinterestDl,
   pinterestSearch,
   fb,

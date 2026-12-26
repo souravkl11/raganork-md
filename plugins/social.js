@@ -7,6 +7,7 @@ const { Module } = require("../main");
 const {
   pinterestSearch,
   downloadGram,
+  igAudio,
   pinterestDl,
   tiktok,
   igStalk,
@@ -24,6 +25,15 @@ function hostOf(url) {
   } catch (_) {
     return "";
   }
+}
+
+const isInstagramAudio = (url) =>
+  /^https?:\/\/(?:www\.)?instagram\.com\/reels?\/audio\/\d+/i.test(url);
+
+async function sendInstagramAudio(message, url, quoted) {
+  const audio = await igAudio(url);
+  if (!audio?.url) throw new Error("no audio found");
+  await message.sendMessage({ url: audio.url }, "audio", { quoted });
 }
 
 // share links redirect to the post; only Instagram's own hosts are followed, at every hop
@@ -73,6 +83,11 @@ Module(
 
       if (!INSTAGRAM_HOSTS.has(hostOf(url))) continue;
 
+      if (isInstagramAudio(url)) {
+        instagramUrls.push(url);
+        continue;
+      }
+
       if (instagramRegex.test(url)) {
         const mediaId = url.match(/\/([\w-]+)\/?$/)?.[1];
         if (mediaId && mediaId.length > 20) continue;
@@ -86,12 +101,18 @@ Module(
 
     try {
       const allMediaUrls = [];
+      let audioSent = false;
       const quotedMessage = message.reply_message
         ? message.quoted
         : message.data;
 
       for (const url of instagramUrls) {
         try {
+          if (isInstagramAudio(url)) {
+            await sendInstagramAudio(message, url, quotedMessage);
+            audioSent = true;
+            continue;
+          }
           const downloadResult = await downloadGram(url);
           if (downloadResult && downloadResult.length) {
             allMediaUrls.push(...downloadResult);
@@ -101,6 +122,7 @@ Module(
         }
       }
 
+      if (!allMediaUrls.length && audioSent) return;
       if (!allMediaUrls.length)
         return await message.sendReply(
           Lang.WRONG
@@ -368,4 +390,4 @@ Module(
   }
 );
 
-module.exports = { checkRedirect };
+module.exports = { checkRedirect, isInstagramAudio, sendInstagramAudio };
