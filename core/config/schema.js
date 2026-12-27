@@ -93,6 +93,8 @@ const entries = {
   LOG_LEVEL: { type: "string", default: "warn", scope: "global", external: true },
   HTTP_KEY: { type: "string", default: "", scope: "global" },
   RENDER_API_KEY: { type: "string", default: "", scope: "global", external: true },
+  HEROKU_API_KEY: { type: "string", default: "", scope: "global", external: true },
+  HEROKU_APP_NAME: { type: "string", default: "", scope: "global", external: true },
 };
 
 const FALLBACK = Object.freeze({ type: "string", scope: "session", restart: false });

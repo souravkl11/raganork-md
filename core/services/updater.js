@@ -9,7 +9,9 @@ const axios = require("axios");
 const simpleGit = require("simple-git");
 const { spawn } = require("child_process");
 const config = require("../../config");
+const platform = require("../platform");
 const renderDeploy = require("./render-api");
+const herokuDeploy = require("./heroku-api");
 const localPackageJson = require("../../package.json");
 
 const REPO_URL = "https://github.com/souravkl11/raganork-md.git";
@@ -93,6 +95,7 @@ function createUpdater(overrides = {}) {
     git: simpleGit({ timeout: { block: GIT_SILENCE_MS } }),
     axios,
     renderDeploy,
+    herokuDeploy,
     config,
     localVersion: localPackageJson.version,
     runYarnInstall,
@@ -257,10 +260,21 @@ function createUpdater(overrides = {}) {
     return { updated: true, dirty, installed, installError, moved };
   }
 
-  async function deployOnRender() {
-    if (!deps.config.RENDER_API_KEY) return { started: false, reason: "no-key" };
-    await deps.renderDeploy(process.env.RENDER_SERVICE_ID, deps.config.RENDER_API_KEY);
-    return { started: true };
+  // null when no api key lets the host rebuild the bot
+  function deployHost() {
+    const { RENDER_API_KEY, HEROKU_API_KEY, HEROKU_APP_NAME } = deps.config;
+    const { name, label } = platform.current();
+    if (name === "render" && RENDER_API_KEY) return label;
+    // the template has no worker, a build could stop that dyno
+    const onWeb = String(process.env.DYNO || "").startsWith("web.");
+    if (name === "heroku" && onWeb && HEROKU_API_KEY && HEROKU_APP_NAME) return label;
+    return null;
+  }
+
+  async function deployOnHost() {
+    const { RENDER_API_KEY, HEROKU_API_KEY, HEROKU_APP_NAME } = deps.config;
+    if (platform.current().name === "heroku") await deps.herokuDeploy(HEROKU_APP_NAME, HEROKU_API_KEY);
+    else await deps.renderDeploy(process.env.RENDER_SERVICE_ID, RENDER_API_KEY);
   }
 
   async function resetVersion(version) {
@@ -286,7 +300,8 @@ function createUpdater(overrides = {}) {
     check,
     dirtyFiles,
     applyLocal,
-    deployOnRender,
+    deployHost,
+    deployOnHost,
     describeDirty,
     resetVersion,
   };

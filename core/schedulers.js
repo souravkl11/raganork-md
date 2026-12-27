@@ -38,7 +38,7 @@ let updateTimer = null;
 let updaterNotified = false;
 let updateRun = null;
 let replacingFiles = false;
-let renderDeployStarted = false;
+let hostDeployStarted = false;
 let redeployNotified = false;
 
 const { isNewerVersion } = require("./services/updater");
@@ -329,11 +329,10 @@ const inContainer = () => {
   const where = platform.current();
   return where.name !== "local" || where.inKoyebImage;
 };
-const deploysOnRender = () => detectPlatform() === "render" && !!config.RENDER_API_KEY;
 
 // callers that overlap share one run
 function performAutoUpdate(run = {}) {
-  if (!config.AUTO_UPDATE || renderDeployStarted) return Promise.resolve(false);
+  if (!config.AUTO_UPDATE || hostDeployStarted) return Promise.resolve(false);
   updateRun ??= runAutoUpdate(run).finally(() => {
     updateRun = null;
     replacingFiles = false;
@@ -341,8 +340,26 @@ function performAutoUpdate(run = {}) {
   return updateRun;
 }
 
+async function deployNewVersion(host, run) {
+  const { localVersion } = updater.deps;
+  const remoteVersion = await updater.getRemoteVersion();
+  if (run.cancelled || !isNewerVersion(remoteVersion, localVersion)) return false;
+  console.log(`🔄 Auto-update started: ${localVersion} → ${remoteVersion} (platform: ${host})`);
+  try {
+    await updater.deployOnHost();
+    hostDeployStarted = true;
+    console.log(`✅ Auto-update: ${host} deploy initiated`);
+    return true;
+  } catch (err) {
+    console.error(`❌ Auto-update failed on ${host}:`, err.message);
+    return false;
+  }
+}
+
 async function runAutoUpdate(run) {
   try {
+    const host = updater.deployHost();
+    if (host) return await deployNewVersion(host, run);
     if (!(await updater.adoptZip())) return false;
 
     const info = await updater.check();
@@ -356,22 +373,6 @@ async function runAutoUpdate(run) {
     console.log(
       `🔄 Auto-update started: ${localVersion} → ${remoteVersion} (platform: ${platform})`
     );
-
-    if (deploysOnRender()) {
-      try {
-        const result = await updater.deployOnRender();
-        if (!result.started) {
-          console.error("❌ Auto-update failed: RENDER_API_KEY not set");
-          return false;
-        }
-        renderDeployStarted = true;
-        console.log("✅ Auto-update: Render deploy initiated");
-        return true;
-      } catch (err) {
-        console.error("❌ Auto-update failed on Render:", err.message);
-        return false;
-      }
-    }
 
     try {
       const result = await updater.applyLocal({ install: !inContainer() });
@@ -450,8 +451,8 @@ async function checkUpdates() {
       const platform = detectPlatform();
       // mark first so a failing socket cannot loop git fetch forever
       updaterNotified = true;
-      if (supportsAutoUpdate() && !deploysOnRender() && (await performAutoUpdate())) return;
-      const autoUpdateSupported = supportsAutoUpdate() && deploysOnRender();
+      if (supportsAutoUpdate() && !updater.deployHost() && (await performAutoUpdate())) return;
+      const autoUpdateSupported = supportsAutoUpdate() && !!updater.deployHost();
 
       let changelog = `*_UPDATE AVAILABLE_*\n\nYour current version: *${localVersion}*\nNew version: *${remoteVersion}*\n\n`;
 

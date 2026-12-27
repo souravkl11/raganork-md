@@ -253,9 +253,11 @@ USE_SERVER=true           # set false to skip the built-in web server (health, s
 PORT=3000                 # port of that web server
 HTTP_KEY=                 # key for plugin pages and endpoints, at least 16 characters
 RENDER_API_KEY=           # Render only: lets `.update` redeploy the service
+HEROKU_API_KEY=           # Heroku web dynos only: lets `.update` and auto update rebuild the app
+HEROKU_APP_NAME=          # the app's name on Heroku, needed with HEROKU_API_KEY
 ```
 
-Use `.mem` to see the bot's memory usage. On container platforms where every MB counts, running `node --max-old-space-size=384 index.js` directly instead of `npm start` skips the PM2 daemon (~50-70 MB).
+Use `.mem` to see the bot's memory usage. On container platforms where every MB counts, running `node --max-old-space-size=384 index.js` directly instead of `npm start` skips the PM2 daemon (~50-70 MB). Set `AUTO_UPDATE=false` with it: without PM2 a restart brings back the old files, so the bot would update and restart forever.
 
 ## Calls
 

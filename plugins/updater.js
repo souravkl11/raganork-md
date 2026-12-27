@@ -87,14 +87,15 @@ Module(
 
         await edit(beta ? Lang.STARTING_BETA : Lang.STARTING);
 
-        if (process.env.RENDER_SERVICE_ID && updater.deps.config.RENDER_API_KEY) {
+        const host = updater.deployHost();
+        if (host) {
           try {
-            await updater.deployOnRender();
+            await updater.deployOnHost();
           } catch (error) {
-            return await edit(Lang.RENDER_FAILED.format(error.message));
+            return await edit(Lang.DEPLOY_FAILED.format(host, error.message));
           }
           return await edit(
-            beta ? Lang.RENDER_BETA : Lang.RENDER
+            (beta ? Lang.DEPLOY_BETA : Lang.DEPLOY).format(host)
           );
         }
 

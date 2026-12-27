@@ -84,6 +84,17 @@ async function boot() {
     return null;
   }
 
+  const manager = new BotManager();
+  let server = null;
+  if (process.env.USE_SERVER !== "false") {
+    const PORT = process.env.PORT || 3000;
+    server = createServer(manager);
+    server.listen(PORT, () => {
+      logger.info(`Web server listening on port ${PORT}`);
+    });
+  }
+  lifecycle.onShutdown(() => closeServer(server));
+
   try {
     await initializeDatabase();
     console.log("- Database initialized");
@@ -106,10 +117,6 @@ async function boot() {
   await loadBaileys();
   await require("./handler").ready;
 
-  const manager = new BotManager();
-  let server = null;
-  // first, so no page runs while the database closes
-  lifecycle.onShutdown(() => closeServer(server));
   lifecycle.onShutdown(() => cleanupKickBot());
   lifecycle.onShutdown(() => manager.shutdown());
 
@@ -117,12 +124,7 @@ async function boot() {
   console.log("- Bot initialization complete.");
   logger.info("Bot initialization complete");
 
-  if (process.env.USE_SERVER !== "false") {
-    const PORT = process.env.PORT || 3000;
-    server = createServer(manager);
-    server.listen(PORT, () => {
-      logger.info(`Web server listening on port ${PORT}`);
-    });
+  if (server) {
     const warning = keyWarning();
     if (warning) console.warn(`⚠️ ${warning}`);
   }
