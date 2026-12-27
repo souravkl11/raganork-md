@@ -52,7 +52,7 @@ const PROTECTED_KEYS = ["SESSION", "LOCAL_SESSIONS", "LOGIN_METHODS", "DATABASE_
 
 const isSecretKey = (key) => {
   const name = String(key).trim().toUpperCase();
-  return PROTECTED_KEYS.includes(name) || /_(KEY|TOKEN|SECRET)$/.test(name);
+  return PROTECTED_KEYS.includes(name) || /_(KEY|TOKEN|SECRET|COOKIE)$/.test(name);
 };
 
 // a short HTTP_KEY saves fine but every plugin page then refuses its callers

@@ -7,6 +7,7 @@ const { Module } = require("../main");
 const axios = require("axios");
 const { helpPrefix } = require("../core/plugins/registry");
 const { queue } = require("../core/pipeline/dispatcher");
+const platform = require("../core/platform");
 const {
   searchYoutube,
   getVideoInfo,
@@ -491,6 +492,9 @@ Module(
     const loggedIn = await ytEngine.isLoggedIn();
     if (arg === "status") {
       return await message.sendReply(loggedIn ? Lang.SIGNED_IN : Lang.NOT_SIGNED_IN);
+    }
+    if (platform.current().isRender && arg !== "force") {
+      return await message.sendReply(YT.COOKIE_REQUIRED);
     }
     if (loggedIn && arg !== "force") {
       return await message.sendReply(

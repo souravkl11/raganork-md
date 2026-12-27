@@ -457,6 +457,9 @@ function failureText(error) {
   if (error.code === "YT_LOGIN_REQUIRED") {
     return Lang.LOGIN_REQUIRED;
   }
+  if (error.code === "YT_COOKIE_REQUIRED") return Lang.COOKIE_REQUIRED;
+  if (error.code === "YT_COOKIE_EXPIRED") return Lang.COOKIE_EXPIRED;
+  if (error.code === "YT_RATE_LIMITED") return Lang.RATE_LIMITED;
   const message = error.primary || error.message || "";
   if (/LOGIN_REQUIRED|not a bot/i.test(message)) return Lang.SIGNIN_CHECK;
   if (/AGE_CHECK_REQUIRED|AGE_VERIFICATION_REQUIRED|confirm your age/i.test(message)) return Lang.AGE_RESTRICTED;

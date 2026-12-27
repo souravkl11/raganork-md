@@ -9,7 +9,9 @@ const { Readable } = require("stream");
 const { pipeline } = require("stream/promises");
 const config = require("../../config");
 const { getTempSubdir } = require("../../core/helpers");
+const platform = require("../../core/platform");
 const auth = require("./yt-auth");
+const watchPage = require("./yt-page");
 
 const tempDir = () => getTempSubdir("yt");
 const BOTGUARD_REQUEST_KEY = "O43z0dpjhgX20SCx4KAo";
@@ -277,19 +279,36 @@ const isFinal = (err) => err.playability && !["LOGIN_REQUIRED", "UNPLAYABLE", "A
 // every client gets the same, login included
 const isIpBlock = (err) => /youtubei\/v1\/\S* failed with status code 403/i.test(err.message);
 
+const isRefusal = (err, credentials) =>
+  isIpBlock(err) || isBotCheck(err) || (credentials && /needs to be reloaded/i.test(err.message));
+
 let anonBlockedUntil = 0;
 let ipBlockedUntil = 0;
 
-function ipBlockedError(detail) {
-  const error = new Error(detail || "YouTube refuses this server's IP (HTTP 403)");
-  error.code = "YT_IP_BLOCKED";
-  error.primary = error.message;
-  return error;
+auth.onCredentialsChange(() => {
+  ipBlockedUntil = 0;
+});
+
+async function viaPage(fn, detail) {
+  if (!cookie()) {
+    const error = new Error(detail || "YouTube refuses this server's IP (HTTP 403)");
+    error.primary = error.message;
+    const loginWontHelp = platform.current().isRender || (await auth.getCredentials());
+    error.code = loginWontHelp ? "YT_COOKIE_REQUIRED" : "YT_LOGIN_REQUIRED";
+    throw error;
+  }
+  try {
+    return await fn({ label: "watch page", page: true });
+  } catch (err) {
+    const error = new Error([detail, `watch page: ${err.message}`].filter(Boolean).join("; "));
+    error.primary = err.message;
+    error.code = err.code;
+    throw error;
+  }
 }
 
 async function withClients(fn) {
-  // all clients 403'd recently: fail at once instead of redoing every slow attempt per request
-  if (Date.now() < ipBlockedUntil) throw ipBlockedError();
+  if (Date.now() < ipBlockedUntil || (platform.current().isRender && cookie())) return viaPage(fn);
   const credentials = await auth.getCredentials();
   const attempts = [];
   if (!credentials || Date.now() > anonBlockedUntil) {
@@ -315,13 +334,12 @@ async function withClients(fn) {
     }
   }
   const detail = failures.map(({ attempt, err }) => `${attempt.label}: ${err.message}`).join("; ");
-  if (failures.length && failures.every(({ err }) => isIpBlock(err))) {
-    ipBlockedUntil = Date.now() + IP_BLOCK_MS;
-    throw ipBlockedError(detail);
-  }
+  if (failures.length && failures.every(({ err }) => isIpBlock(err))) ipBlockedUntil = Date.now() + IP_BLOCK_MS;
+  const last = failures.at(-1);
+  const deciding = credentials ? failures.filter(({ attempt }) => attempt.credentials) : failures;
+  if (last && !isFinal(last.err) && deciding.some(({ err }) => isRefusal(err, credentials))) return viaPage(fn, detail);
   const error = new Error(detail);
-  error.primary = failures.at(-1)?.err.message;
-  if (!credentials && failures.some(({ err }) => isBotCheck(err))) error.code = "YT_LOGIN_REQUIRED";
+  error.primary = last?.err.message;
   throw error;
 }
 
@@ -335,6 +353,19 @@ async function playerResponse(innertube, videoId, withPoToken) {
     throw err;
   }
   return { info, page };
+}
+
+async function decipherWith(url, playerId) {
+  const { yt } = await libs();
+  const innertube = await yt.Innertube.create({ generate_session_locally: true, player_id: playerId });
+  return innertube.session.player.decipher(url);
+}
+
+async function pageResponse(videoId) {
+  const { yt } = await libs();
+  const { response, streamingUrl, clientVersion } = await watchPage.getPage(videoId, cookie(), decipherWith);
+  const info = new yt.YT.VideoInfo([{ data: response }], null, "");
+  return { info, page: info.page[0], streamingUrl, clientVersion };
 }
 
 const labelOf = (format) => {
@@ -438,7 +469,11 @@ const infoCache = new Map();
 async function getInfo(videoId) {
   const hit = infoCache.get(videoId);
   if (hit && Date.now() - hit.at < INFO_TTL_MS) return hit.value;
-  const value = await withClients(async ({ client, credentials, profile }) => {
+  const value = await withClients(async ({ client, credentials, profile, page: usePage }) => {
+    if (usePage) {
+      const { info, page } = await pageResponse(videoId);
+      return describe(info, page, videoId);
+    }
     const innertube = await innertubeFor(client, credentials, profile);
     const { info, page } = await playerResponse(innertube, videoId, !credentials);
     return describe(info, page, videoId);
@@ -449,23 +484,48 @@ async function getInfo(videoId) {
   return value;
 }
 
-async function sabrDownload({ client, credentials, profile }, videoId, kind, quality, { bestAudio = false } = {}) {
-  const { yt, SabrStream, gvUtils } = await libs();
-  const innertube = await innertubeFor(client, credentials, profile);
-  const withPoToken = !credentials;
+const ustreamerConfig = (page) =>
+  page.player_config?.media_common_config?.media_ustreamer_request_config?.video_playback_ustreamer_config;
 
-  const loadPlayer = async () => {
-    const { info, page } = await playerResponse(innertube, videoId, withPoToken);
-    const url = page.streaming_data?.server_abr_streaming_url;
-    const ustreamer = page.player_config?.media_common_config?.media_ustreamer_request_config?.video_playback_ustreamer_config;
-    if (!url || !ustreamer) throw new Error("no SABR stream in the player response");
-    return {
-      info,
-      page,
-      serverAbrStreamingUrl: await innertube.session.player.decipher(url),
-      videoPlaybackUstreamerConfig: ustreamer,
-    };
+async function apiSource({ client, credentials, profile }, videoId) {
+  const innertube = await innertubeFor(client, credentials, profile);
+  return {
+    context: innertube.session.context.client,
+    fetchFunction: (url, init) => innertube.session.http.fetch(url, init),
+    loadPlayer: async () => {
+      const { info, page } = await playerResponse(innertube, videoId, !credentials);
+      const url = page.streaming_data?.server_abr_streaming_url;
+      const ustreamer = ustreamerConfig(page);
+      if (!url || !ustreamer) throw new Error("no SABR stream in the player response");
+      return {
+        info,
+        page,
+        serverAbrStreamingUrl: await innertube.session.player.decipher(url),
+        videoPlaybackUstreamerConfig: ustreamer,
+      };
+    },
   };
+}
+
+async function pageSource(videoId) {
+  const { clientVersion } = await pageResponse(videoId);
+  return {
+    context: { clientName: "WEB", clientVersion },
+    fetchFunction: watchPage.mediaFetch,
+    loadPlayer: async (reload = false) => {
+      if (reload) watchPage.forgetPage(videoId);
+      const { info, page, streamingUrl } = await pageResponse(videoId);
+      const ustreamer = ustreamerConfig(page);
+      if (!ustreamer) throw new Error("no SABR stream in the watch page");
+      return { info, page, serverAbrStreamingUrl: streamingUrl, videoPlaybackUstreamerConfig: ustreamer };
+    },
+  };
+}
+
+async function sabrDownload(attempt, videoId, kind, quality, { bestAudio = false } = {}) {
+  const { yt, SabrStream, gvUtils } = await libs();
+  const { context, fetchFunction, loadPlayer } = await (attempt.page ? pageSource(videoId) : apiSource(attempt, videoId));
+  const withPoToken = !attempt.credentials;
 
   const player = await loadPlayer();
   const formats = player.page.streaming_data.adaptive_formats.map(gvUtils.buildSabrFormat);
@@ -474,7 +534,6 @@ async function sabrDownload({ client, credentials, profile }, videoId, kind, qua
   if (!audioFormat) throw new Error("no audio format");
   if (kind === "video" && !videoFormat) throw new Error("no video format");
 
-  const context = innertube.session.context.client;
   const stream = new SabrStream({
     videoId,
     formats,
@@ -486,11 +545,11 @@ async function sabrDownload({ client, credentials, profile }, videoId, kind, qua
       ...Object.fromEntries(DEVICE_FIELDS.filter((f) => context[f]).map((f) => [f, context[f]])),
     },
     poToken: withPoToken ? await mintPoToken(videoId) : undefined,
-    fetchFunction: (url, init) => innertube.session.http.fetch(url, init),
+    fetchFunction,
     callbacks: {
       onMintPoToken: withPoToken ? () => mintPoToken(videoId, false) : undefined,
       onReloadPlayerResponse: async () => {
-        const { serverAbrStreamingUrl, videoPlaybackUstreamerConfig } = await loadPlayer();
+        const { serverAbrStreamingUrl, videoPlaybackUstreamerConfig } = await loadPlayer(true);
         return { serverAbrStreamingUrl, videoPlaybackUstreamerConfig };
       },
     },
@@ -522,6 +581,7 @@ async function sabrDownload({ client, credentials, profile }, videoId, kind, qua
     if (!fs.statSync(audioPath).size) throw new Error("downloaded stream is empty");
   } catch (err) {
     stream.abort().catch(() => {});
+    if (attempt.page) watchPage.forgetPage(videoId);
     await Promise.all([audioPath, videoPath].filter(Boolean).map((f) => fs.promises.unlink(f).catch(() => {})));
     throw stalled || err;
   }
@@ -576,6 +636,7 @@ module.exports = {
     labelOf,
     parseProfiles,
     tvProfiles,
+    withClients,
     useProfiles: (list) => (forcedProfiles = list),
     BUILTIN_PROFILES,
   },

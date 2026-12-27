@@ -22,6 +22,14 @@ const {
   failureText,
 } = require("./utils/yt");
 
+const EXPLAINED_ERRORS = new Set([
+  "YT_LIMIT",
+  "YT_LOGIN_REQUIRED",
+  "YT_COOKIE_REQUIRED",
+  "YT_COOKIE_EXPIRED",
+  "YT_RATE_LIMITED",
+]);
+
 const URL_PATTERNS = {
   instagram:
     /^https?:\/\/(?:www\.)?instagram\.com\/(?:p\/[A-Za-z0-9_-]+\/?|share\/(?:(?:p|reel|tv)\/)?[A-Za-z0-9_-]+\/?|reels?\/audio\/\d+\/?|reel\/[A-Za-z0-9_-]+\/?|tv\/[A-Za-z0-9_-]+\/?|stories\/[A-Za-z0-9_.-]+\/\d+\/?)(?:[?&].*)?$/i,
@@ -100,7 +108,7 @@ async function downloadYoutube(message, text, link) {
     await message.sendList(list);
   } catch (err) {
     if (config.DEBUG) console.error("[AutoDL YT]", err?.message || err);
-    if (err.code === "YT_LIMIT" || err.code === "YT_LOGIN_REQUIRED") await message.sendReply(failureText(err));
+    if (EXPLAINED_ERRORS.has(err.code)) await message.sendReply(failureText(err));
     else await message.react("❌");
   }
 }
